@@ -1,4 +1,4 @@
-"""Vercel-compatible FastAPI app for RailAI Sentinel X v6.1."""
+"""Vercel-compatible FastAPI app for RailAI Sentinel X v6.2."""
 
 from __future__ import annotations
 
@@ -12,28 +12,22 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parent
-# Vercel executes app.py as the function entrypoint; add the src-layout package explicitly.
 sys.path.insert(0, str(ROOT / "src"))
 
 from sentinelx import SAFETY_NOTICE, __version__
 from sentinelx.corridor import random_scenario, simulate
 from sentinelx.drift import run_drift_experiment
 from sentinelx.fusion import fuse_readings
-from sentinelx.service import benchmark_summary, predict_journey
+from sentinelx.service import REAL_MODEL_PATH, benchmark_summary, model_status, predict_journey
 
-app = FastAPI(
-    title="RailAI Sentinel X",
-    version=__version__,
-    description=SAFETY_NOTICE,
-    openapi_url="/openapi.json",
-    docs_url="/docs",
-)
+app = FastAPI(title="RailAI Sentinel X", version=__version__, description=SAFETY_NOTICE, docs_url="/docs")
 
 
 class JourneyInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     distance_km: float = Field(ge=0, le=1000)
     weather: Literal["Clear", "Rain", "Fog", "Storm"] = "Clear"
+    day_of_week: str = Field(default="Unknown", max_length=40)
     time_of_day: Literal["Day", "Evening", "Night", "Peak"] = "Day"
     train_type: Literal["Express", "Passenger", "Local", "Freight"] = "Express"
     congestion: Literal["Low", "Medium", "High", "Severe"] = "Medium"
@@ -81,15 +75,19 @@ async def home() -> FileResponse:
 
 @app.get("/api/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok", "version": __version__, "environment": "synthetic-demo", "safety": SAFETY_NOTICE}
+    return {"status": "ok", "version": __version__, "environment": "synthetic-demo-or-trained-model", "safety": SAFETY_NOTICE}
+
+
+@app.get("/api/model/status")
+async def get_model_status() -> dict:
+    return model_status(REAL_MODEL_PATH)
 
 
 @app.post("/api/predict")
 async def predict(payload: JourneyInput) -> dict:
     try:
-        row = payload.model_dump()
-        return predict_journey(row)
-    except Exception as exc:  # Return a safe error without exposing server internals.
+        return predict_journey(payload.model_dump())
+    except Exception as exc:
         raise HTTPException(status_code=422, detail=f"Prediction could not be computed: {type(exc).__name__}") from exc
 
 

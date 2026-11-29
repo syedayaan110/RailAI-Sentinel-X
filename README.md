@@ -1,64 +1,67 @@
-# RailAI Sentinel X v6.1
+# RailAI Sentinel X v6.2
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
-**Modular railway ETA and advisory decision-support research prototype.** This release combines a synthetic quantile delay model, interval calibration, range-based OOD warnings, sensor fusion, transparent heuristic risk factors, a toy corridor simulator and a sequential drift experiment.
+**Indian Railways delay-intelligence research platform.** V6.2 adds an auditable user-data ZIP training pipeline, quantile delay estimates with a calibration interval, a refreshed Indian Railways-inspired website and optional browser-side GPS/camera/depth capability checks.
 
 > [!CAUTION]
-> **Research/demo only.** Not certified, approved or validated for railway operations. Never use this software to control trains, signalling, interlocking, brakes or movement authority. The demo has no live rail feed or actuator/control interface. Read [Safety and Validation](docs/SAFETY_AND_VALIDATION.md).
-
-## Release provenance
-
-V6.1 is a rebuilt modular implementation based on the available project specification and recovered design notes. The previously supplied incremental V6 Git bundle did not contain all required Git objects, so this is not represented as a byte-for-byte recovery of that bundle. The old V5 Git state is preserved in the `v5-archive` branch.
+> Research/demo only. Not certified, approved or validated for railway operations. Never use this software to control trains, signalling, interlocking, brakes or movement authority. Browser GPS/camera/LiDAR are optional device observations, not certified trackside sensors or live railway feeds.
 
 ## Public demo
 
-A responsive browser UI is served by the FastAPI app. It includes an ETA lab, sensor-fusion lab, single-track corridor experiment, drift monitor and synthetic benchmark view. API documentation is at `/docs` and health is at `/api/health`.
+[Open the existing RailAI Sentinel X public demo](https://railai-sentinel-x.vercel.app)
 
-## What's included
+The existing production project and domain are retained. The Vercel deployment is immutable; publishing a changed version to that same project/domain requires a new production deployment. No replacement project or repository is created.
 
-| Module | Capability |
+## V6.2 additions
+
+- **User dataset pipeline:** inventories every ZIP member, validates ZIP CRCs, reads CSV/TSV files in bounded chunks, detects the documented labelled delay schema, hashes the archive and emits a per-member manifest.
+- **Row accounting:** duplicate observations are preserved; rows without numeric delay labels are counted and explicitly excluded from supervised fitting; valid labelled rows are allocated to fitting or interval calibration.
+- **Quantile regression:** P10/P50/P90 HistGradientBoosting models with an empirical conformal interval correction on held-out calibration rows.
+- **Real-model integration:** when `models/railai_delay_v6_2.joblib` exists, the API uses it; otherwise it explicitly identifies the synthetic demonstration fallback.
+- **Indian Railways design:** modern dark-navy / saffron / gold theme, Vande Bharat and Vande Bharat Sleeper imagery, luxury-rail gallery cards, scroll reveal, image zoom and responsive layout.
+- **Sensor hub:** browser Geolocation, camera preview and WebXR depth-sensing capability check. They do not automatically upload data or contribute to model training.
+
+## The first supported supervised schema
+
+The real-data trainer starts with the seven-column labelled schema documented in the project's earlier dataset pipeline:
+
+| Canonical field | Examples of accepted source headers |
 |---|---|
-| Delay model | P10/P50/P90 quantile gradient boosting with a held-out conformal interval correction |
-| OOD guard | Transparent category/range warnings |
-| Sensor fusion | Age, range and disagreement checks before confidence-weighted combination |
-| Risk layer | Human-readable heuristic review factors, never an accident probability |
-| Corridor lab | FCFS, priority, Smith and bounded look-ahead policy comparisons |
-| Drift lab | Seeded Page-Hinkley-like mean-shift experiment |
-| API/UI | FastAPI endpoints and responsive browser UI |
-| Tests | API validation, model, fusion, corridor, drift and safety-boundary tests |
+| Distance (km) | `Distance Between Stations (km)`, `distance_km` |
+| Weather | `Weather Conditions`, `weather` |
+| Day | `Day of the Week`, `day_of_week` |
+| Time | `Time of Day`, `time_of_day` |
+| Train type | `Train Type`, `train_type` |
+| Target delay (min) | `Historical Delay (min)`, `delay_minutes` |
+| Route congestion | `Route Congestion`, `congestion` |
 
-## Python versions
+If the uploaded ZIP has a different schema, the pipeline records its columns and fails closed rather than training against a guessed target. Timetables and reference tables are not treated as delay labels.
 
-- **Local development default:** Python 3.14 (`.python-version`).
-- **CI matrix:** Python 3.12 and 3.14.
-- **Vercel runtime:** Python 3.14. Vercel currently documents Python 3.12–3.14 support.
-
-## Run locally
+## Run data audit and training locally
 
 ```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
 python -m pip install -e ".[dev]"
+python -m sentinelx.realdata inspect "ir_train data.zip"
+python -m sentinelx.realdata train "ir_train data.zip" --output-dir .
 python -m pytest
-python -m uvicorn app:app --reload
 ```
 
-Open `http://127.0.0.1:8000` for the UI and `http://127.0.0.1:8000/docs` for the API explorer.
+Outputs:
+- `reports/dataset_manifest.json`: file/member inventory, compressed/uncompressed sizes, CRC validation, source columns, parsed row counts, missing labels, archive SHA-256 and row accounting.
+- `reports/training_metrics.json`: P50 MAE/RMSE/R² and raw/corrected interval coverage on the calibration sample.
+- `models/railai_delay_v6_2.joblib`: quantile model bundle with data hash, feature order, category maps and calibration correction.
 
-## CLI
+Raw user data is **not** committed to this public repository. Keep the original archive unchanged and store it privately.
 
-```bash
-sentinelx doctor
-sentinelx benchmark
-sentinelx simulate --seed 17
-sentinelx drift --seed 9
-```
+## Private Kaggle training workflow
+
+The manual GitHub Actions workflow `Train railway model from private Kaggle dataset` can download a private Kaggle dataset. Configure repository secrets `KAGGLE_USERNAME` and `KAGGLE_KEY`, then provide the private dataset slug `owner/name` when running the workflow. It uploads the resulting model and audit reports as a short-retention workflow artifact by default. Committing the model to the public repository is an explicit opt-in and should only be used after checking data rights and model-release implications.
 
 ## API
 
 - `GET /api/health`
+- `GET /api/model/status`
 - `POST /api/predict`
 - `POST /api/fusion`
 - `GET /api/corridor/sample`
@@ -66,10 +69,10 @@ sentinelx drift --seed 9
 - `POST /api/drift`
 - `GET /api/benchmarks`
 
-## Data and evidence
+## Important limits
 
-The app generates a reproducible synthetic dataset in memory. No live train feed or real railway records are bundled. Benchmark metrics are recalculated on a held-out synthetic sample and must not be presented as real railway accuracy. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/MODEL_CARD.md](docs/MODEL_CARD.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Deployment
-
-The FastAPI entrypoint is `app.py`; Vercel detects FastAPI projects with an `app` instance and supports Python 3.14. The `public/` folder contains the browser interface. Deploy the `main` branch to the Vercel project configured for this application. The previous V5 GitHub state is preserved on the `v5-archive` branch.
+- A model trained on historical patterns is not automatically a live ETA model. Prediction quality depends on a valid target definition and only using features known at prediction time.
+- A timetable gives scheduled service information; it is not an observed delay label.
+- GPS/camera/depth availability varies by device, browser and permissions. The current UI exposes capability checks/previews only; no sensor stream is automatically sent to the backend.
+- Generic browser LiDAR access is not universal. Supported WebXR depth sensing requires compatible hardware/browser; other devices need their vendor SDK or a secure sensor bridge.
+- The corridor simulator is a toy experiment, not operational dispatch optimisation.
