@@ -1,25 +1,9 @@
-# Safety and validation boundaries
+# Safety and validation boundary
 
-RailAI Sentinel X is an experimental research and demonstration prototype. It is not certified, railway-authorised, or validated for live railway operations.
+**Research/demo only. Not certified, approved or validated for railway operations.**
 
-## Hard safety boundary
+This application must never control trains, signals, interlocking, points, brakes, throttle, movement authority or any railway asset. It provides no control endpoint, actuator interface or live railway connection. Outputs are advisory synthetic examples only and must not replace qualified human judgement.
 
-Do not use this software to control or issue commands to railway signals, interlocking, brakes, throttle, movement authority, or train movement. All outputs are advisory and require qualified human review. Do not connect this prototype to operational railway control systems.
+The risk score is a heuristic indicator, not a probability of accident or failure. The model and all reported metrics use a synthetic generator, not real railway records. The corridor simulator is a toy model that omits signalling, interlocking, block occupancy, platform capacity, route conflicts, crew/rolling-stock constraints and dispatch procedures. Sensor examples are simulated browser inputs. Drift experiments assume immediate synthetic residuals; real target labels may be delayed, missing or revised.
 
-## Evidence required before stronger claims
-
-- Clearly define the prediction target, prediction horizon, and operating context.
-- Record provenance, licensing, schema, and data-quality checks for every dataset.
-- Use representative railway data and chronological train/validation/test splits where timestamps permit.
-- Check target quality, leakage, duplicates, missingness, and class/target distributions.
-- Compare against simple baselines and report appropriate metrics such as MAE/RMSE for delay estimates.
-- Evaluate uncertainty and robustness to stale, missing, noisy, contradictory, and out-of-distribution inputs.
-- Conduct railway-domain engineering, cybersecurity, human-factors, and regulatory reviews before any operational consideration.
-
-## Computer vision
-
-The optional generic pretrained detector is not trained or validated for railway-specific hazards. A webcam demo is not a trackside camera. Detection confidence is not accident probability, and missed detections are possible.
-
-## Data and credentials
-
-Keep API keys, access tokens, credentials, private sensor data, and restricted datasets out of source control. Check dataset and model licences before redistribution. Treat downloaded model files and serialized Python artifacts as untrusted until their source is verified.
+Any future work with real data would require data rights, cyber-security review, domain-expert validation, temporally correct evaluation, independent safety assessment, human-factors study, formal assurance, regulatory approval and a fully separate operational integration process. This repository does not claim to meet those requirements.

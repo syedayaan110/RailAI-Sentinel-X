@@ -1,149 +1,75 @@
-# RailAI Sentinel X
+# RailAI Sentinel X v6.1
 
-**Experimental railway delay-estimation and advisory decision-support prototype.**
+[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
-RailAI Sentinel X explores dataset inspection, historical delay-pattern modelling, ETA arithmetic, risk-oriented checks, data quality, provenance/audit records, adaptive simulation, optional weather enrichment, and an optional computer-vision demonstration.
+**Modular railway ETA and advisory decision-support research prototype.** This release combines a synthetic quantile delay model, interval calibration, range-based OOD warnings, sensor fusion, transparent heuristic risk factors, a toy corridor simulator and a sequential drift experiment.
 
 > [!CAUTION]
-> **Research/demo only.** This project is not certified, approved, or validated for railway operations. It must never control railway signals, interlocking, brakes, throttle, movement authority, or train movement. Outputs are advisory only and require qualified human review.
+> **Research/demo only.** Not certified, approved or validated for railway operations. Never use this software to control trains, signalling, interlocking, brakes or movement authority. The demo has no live rail feed or actuator/control interface. Read [Safety and Validation](docs/SAFETY_AND_VALIDATION.md).
 
-## Repository structure
+## Release provenance
 
-```text
-RailAI-Sentinel-X/
-├── RailAI_SentinelX_v5.py
-├── requirements.txt
-├── requirements-camera.txt
-├── requirements-adaptive.txt
-├── experiments/
-│   └── railai_v5_adaptive_ai.py
-├── archive/
-│   ├── RailAI_SentinelX_v4_FIXED.py
-│   └── railai_sentinel_x_v3.py
-├── data/README.md
-├── docs/
-│   ├── PROJECT_STATUS.md
-│   └── SAFETY_AND_VALIDATION.md
-└── .github/workflows/ci.yml
-```
+V6.1 is a rebuilt modular implementation based on the available project specification and recovered design notes. The previously supplied incremental V6 Git bundle did not contain all required Git objects, so this is not represented as a byte-for-byte recovery of that bundle. The old V5 Git state is preserved in the `v5-archive` branch.
 
-The v5 script is the primary entry point. The adaptive simulation is a separate experiment, not a module imported by the primary application. Earlier versions are retained for reference.
+## Public demo
 
-## Requirements
+A responsive browser UI is served by the FastAPI app. It includes an ETA lab, sensor-fusion lab, single-track corridor experiment, drift monitor and synthetic benchmark view. API documentation is at `/docs` and health is at `/api/health`.
 
-- **Python 3.15** (recommended/default; CI also checks Python 3.12)
-- Core: NumPy, pandas, scikit-learn, joblib
-- Optional camera demo: OpenCV and Ultralytics
-- Optional adaptive demo: requests
+## What's included
 
-## Setup
+| Module | Capability |
+|---|---|
+| Delay model | P10/P50/P90 quantile gradient boosting with a held-out conformal interval correction |
+| OOD guard | Transparent category/range warnings |
+| Sensor fusion | Age, range and disagreement checks before confidence-weighted combination |
+| Risk layer | Human-readable heuristic review factors, never an accident probability |
+| Corridor lab | FCFS, priority, Smith and bounded look-ahead policy comparisons |
+| Drift lab | Seeded Page-Hinkley-like mean-shift experiment |
+| API/UI | FastAPI endpoints and responsive browser UI |
+| Tests | API validation, model, fusion, corridor, drift and safety-boundary tests |
 
-### Windows (PowerShell)
+## Python versions
 
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
+- **Local development default:** Python 3.14 (`.python-version`).
+- **CI matrix:** Python 3.12 and 3.14.
+- **Vercel runtime:** Python 3.14. Vercel currently documents Python 3.12–3.14 support.
 
-### macOS / Linux
+## Run locally
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m venv .venv
+# Windows: .venv\\Scripts\\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python -m pytest
+python -m uvicorn app:app --reload
 ```
 
-## Verify
+Open `http://127.0.0.1:8000` for the UI and `http://127.0.0.1:8000/docs` for the API explorer.
+
+## CLI
 
 ```bash
-python RailAI_SentinelX_v5.py --doctor
-python RailAI_SentinelX_v5.py --self-test
+sentinelx doctor
+sentinelx benchmark
+sentinelx simulate --seed 17
+sentinelx drift --seed 9
 ```
 
-The built-in software self-test suite completed with **21 passed, 0 failed** in the preparation environment. GitHub Actions tests Python 3.15 (project default) and Python 3.12 (compatibility check). These checks do not establish prediction accuracy, railway safety, certification, or deployment readiness. GitHub Actions runs syntax and smoke checks on pushes and pull requests.
+## API
 
-## Run the primary v5 prototype
+- `GET /api/health`
+- `POST /api/predict`
+- `POST /api/fusion`
+- `GET /api/corridor/sample`
+- `POST /api/corridor`
+- `POST /api/drift`
+- `GET /api/benchmarks`
 
-Inspect project/data status:
+## Data and evidence
 
-```bash
-python RailAI_SentinelX_v5.py --status
-python RailAI_SentinelX_v5.py --profile-data
-python RailAI_SentinelX_v5.py --show-sources
-python RailAI_SentinelX_v5.py --manifest
-```
+The app generates a reproducible synthetic dataset in memory. No live train feed or real railway records are bundled. Benchmark metrics are recalculated on a held-out synthetic sample and must not be presented as real railway accuracy. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/MODEL_CARD.md](docs/MODEL_CARD.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-### Add a labelled dataset
+## Deployment
 
-Put a licensed CSV in `data/`, preferably named `train delay data.csv`. The default labelled schema expects:
-
-- `Distance Between Stations (km)`
-- `Weather Conditions`
-- `Day of the Week`
-- `Time of Day`
-- `Train Type`
-- `Historical Delay (min)` (target)
-- `Route Congestion`
-
-Train and compare models:
-
-```bash
-python RailAI_SentinelX_v5.py --train
-```
-
-For a small software smoke run:
-
-```bash
-python RailAI_SentinelX_v5.py --train --max-rows 500
-```
-
-A capped run is not appropriate for judging model quality. Check target definitions, timestamps, duplicates, missingness, dataset provenance, and possible leakage before interpreting results.
-
-### Generate synthetic demo data
-
-```bash
-python RailAI_SentinelX_v5.py --create-demo-data --demo-rows 150
-```
-
-Synthetic records are for software tests and demonstrations only. Do not present metrics from synthetic data as evidence of real railway performance.
-
-### Interactive estimate
-
-```bash
-python RailAI_SentinelX_v5.py --predict-interactive
-```
-
-This is a historical-pattern estimate, not a verified live train ETA or guaranteed arrival time.
-
-## Optional computer-vision demo
-
-Install optional dependencies and provide compatible model weights:
-
-```bash
-python -m pip install -r requirements-camera.txt
-python RailAI_SentinelX_v5.py --camera --yolo yolo11n.pt
-```
-
-The generic pretrained YOLO model is not railway-specific. A webcam demo is not a trackside camera, and missed or incorrect detections are possible.
-
-## Adaptive simulation
-
-```bash
-python -m pip install -r requirements-adaptive.txt
-python experiments/railai_v5_adaptive_ai.py
-```
-
-This is a separate simulation using generated scenarios and optional weather enrichment, not live railway telemetry.
-
-## Data, model files, and generated artifacts
-
-Large datasets, downloaded archives, model weights, trained model bundles, logs, caches, and local runtime state are intentionally excluded from Git. Add only data you are authorised to use and redistribute. Check each dataset's licence and provenance. Never commit API keys, credentials, private sensor data, or personal information.
-
-Read [data/README.md](data/README.md), [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md), and [docs/SAFETY_AND_VALIDATION.md](docs/SAFETY_AND_VALIDATION.md).
-
-## Current limitations
-
-No labelled railway dataset, operational sensor stream, or railway-specific labelled vision dataset was supplied with this repository. A full training benchmark has therefore not been claimed. The adaptive simulation and primary trainer are separate prototypes, not one integrated production system. No live railway deployment or certification is claimed.
+The FastAPI entrypoint is `app.py`; Vercel detects FastAPI projects with an `app` instance and supports Python 3.14. The `public/` folder contains the browser interface. Deploy the `main` branch to the Vercel project configured for this application. The previous V5 GitHub state is preserved on the `v5-archive` branch.
