@@ -75,7 +75,9 @@ async def home() -> FileResponse:
 
 @app.get("/api/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok", "version": __version__, "environment": "synthetic-demo-or-trained-model", "safety": SAFETY_NOTICE}
+    active = model_status(REAL_MODEL_PATH)
+    environment = "user-dataset-model" if active.get("status") == "ready" else "synthetic-demo"
+    return {"status": "ok", "version": __version__, "environment": environment, "safety": SAFETY_NOTICE}
 
 
 @app.get("/api/model/status")
