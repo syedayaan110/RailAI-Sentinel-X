@@ -34,13 +34,16 @@ jobs:
           python -m pip install kaggle
       - name: Download private dataset
         env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           DATASET_SLUG: ${{ inputs.dataset_slug }}
         run: |
           set -euo pipefail
-          test -n "$KAGGLE_USERNAME" || (echo "Missing KAGGLE_USERNAME repository secret" && exit 1)
-          test -n "$KAGGLE_KEY" || (echo "Missing KAGGLE_KEY repository secret" && exit 1)
+          if [ -z "${KAGGLE_API_TOKEN:-}" ] && { [ -z "${KAGGLE_USERNAME:-}" ] || [ -z "${KAGGLE_KEY:-}" ]; }; then
+            echo "Add KAGGLE_API_TOKEN (recommended) or both legacy secrets KAGGLE_USERNAME and KAGGLE_KEY."
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/railai-data"
           kaggle datasets download -d "$DATASET_SLUG" -p "$RUNNER_TEMP/railai-data"
           find "$RUNNER_TEMP/railai-data" -maxdepth 1 -type f -name '*.zip' -print
