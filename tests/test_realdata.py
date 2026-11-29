@@ -56,6 +56,12 @@ def test_no_matching_target_schema_fails_closed(tmp_path):
         zf.writestr("timetable.csv", "train_no,station,arrival\n123,ABC,10:00\n")
     with pytest.raises(ValueError, match="No CSV/TSV matched"):
         train_archive(archive, tmp_path)
+    manifest_path = tmp_path / "reports" / "dataset_manifest.json"
+    assert manifest_path.is_file()
+    import json
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["training_status"] == "audit_complete_training_not_started"
+    assert manifest["members"][0]["member"] == "timetable.csv"
 
 
 def test_unsafe_archive_path_is_rejected(tmp_path):

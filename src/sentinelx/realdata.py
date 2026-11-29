@@ -302,6 +302,12 @@ def train_archive(
     if not 0.10 <= calibration_fraction <= 0.35:
         raise ValueError("calibration_fraction must be in [0.10, 0.35]")
     manifest, candidate = inspect_archive(zip_path)
+    out = Path(output_dir)
+    reports_dir = out / "reports"
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = reports_dir / "dataset_manifest.json"
+    manifest["training_status"] = "audit_complete_training_not_started"
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     read_errors = [m["member"] for m in manifest["members"] if m.get("status") == "read_error"]
     if read_errors:
         raise ValueError("One or more tabular archive members could not be fully read: " + ", ".join(read_errors[:10]))
@@ -391,9 +397,7 @@ def train_archive(
         "validation_scope": "random holdout grouped by exact duplicate rows; no reliable timestamp is assumed",
     }
 
-    out = Path(output_dir)
     (out / "models").mkdir(parents=True, exist_ok=True)
-    (out / "reports").mkdir(parents=True, exist_ok=True)
     bundle_path = out / "models" / "railai_delay_v6_2.joblib"
     bundle = {
         "version": VERSION,
@@ -412,6 +416,7 @@ def train_archive(
     }
     joblib.dump(bundle, bundle_path, compress=3)
     manifest["row_accounting"] = accounting
+    manifest["training_status"] = "training_completed"
     manifest["training"] = {
         "version": VERSION,
         "completed_at_utc": utc_now(),
@@ -424,7 +429,7 @@ def train_archive(
         "duplicates_dropped": 0,
         "metrics": metrics,
     }
-    (out / "reports" / "dataset_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     (out / "reports" / "training_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     return {"manifest": manifest, "metrics": metrics, "model_path": str(bundle_path)}
 
