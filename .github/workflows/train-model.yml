@@ -62,8 +62,6 @@ jobs:
           git push
       - name: Summarize private training run without publishing data-derived artifacts
         if: ${{ !inputs.publish_model_to_repository }}
-        env:
-          SUMMARY_FILE: ${{ github.step_summary }}
         run: |
           python - <<'PY'
           import json, os
@@ -79,6 +77,6 @@ jobs:
               f"- Corrected interval coverage: {report['corrected_interval_coverage']:.3%}",
               "- Model and detailed manifest remain on the runner; no data-derived artifact was published.",
           ]
-          with open(os.environ["SUMMARY_FILE"], "a", encoding="utf-8") as f:
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
               f.write("\\n".join(lines) + "\\n")
           PY

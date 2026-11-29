@@ -40,7 +40,7 @@ CORE = {
     "delay_min": ("historical delay (min)", "delay minutes", "delay (min)", "delay_min", "delay_minutes", "historical delay"),
 }
 REQUIRED = tuple(CORE)
-STRUCTURED_UNSUPPORTED = {".parquet", ".pq", ".json", ".jsonl", ".ndjson", ".xlsx", ".xls", ".feather", ".orc"}
+STRUCTURED_UNSUPPORTED = {".parquet", ".pq", ".json", ".jsonl", ".ndjson", ".xlsx", ".xls", ".feather", ".orc", ".zip", ".gz", ".7z", ".rar"}
 
 
 def utc_now() -> str:
