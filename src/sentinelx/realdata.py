@@ -332,28 +332,61 @@ def train_archive(
     if cleaned["delay_min"].nunique() < 2:
         raise ValueError("The target has fewer than two distinct values; regression training is not meaningful.")
 
-    # Group exact duplicates into the same split to prevent duplicate leakage.
+    # Reserve an untouched test group before calibration; exact duplicate observations stay together.
     row_hash = pd.util.hash_pandas_object(cleaned[list(REQUIRED)], index=False).to_numpy()
     unique_groups = pd.Series(row_hash).factorize()[0]
-    if len(np.unique(unique_groups)) < 5:
-        raise ValueError("Too few distinct feature/target groups to create a meaningful holdout.")
-    splitter = GroupShuffleSplit(n_splits=1, test_size=calibration_fraction, random_state=seed)
-    train_idx, calibration_idx = next(
-        splitter.split(np.zeros(len(cleaned)), cleaned["delay_min"].to_numpy(), groups=unique_groups)
+    if len(np.unique(unique_groups)) < 8:
+        raise ValueError("Too few distinct feature/target groups to create fit, calibration and test partitions.")
+
+    test_fraction = 0.15
+    outer_splitter = GroupShuffleSplit(n_splits=1, test_size=test_fraction, random_state=seed)
+    fit_cal_idx, test_idx = next(
+        outer_splitter.split(np.zeros(len(cleaned)), cleaned["delay_min"].to_numpy(), groups=unique_groups)
     )
-    train_idx = np.asarray(train_idx, dtype=int)
-    calibration_idx = np.asarray(calibration_idx, dtype=int)
-    if set(unique_groups[train_idx]).intersection(set(unique_groups[calibration_idx])):
-        raise RuntimeError("Duplicate-group leakage detected across fit/calibration partitions.")
+    # calibration_fraction is a fraction of all labelled rows, not of the remainder.
+    calibration_within_fit_cal = calibration_fraction / (1.0 - test_fraction)
+    inner_splitter = GroupShuffleSplit(
+        n_splits=1, test_size=calibration_within_fit_cal, random_state=seed + 1
+    )
+    fit_relative, calibration_relative = next(
+        inner_splitter.split(
+            np.zeros(len(fit_cal_idx)),
+            cleaned.iloc[fit_cal_idx]["delay_min"].to_numpy(),
+            groups=unique_groups[fit_cal_idx],
+        )
+    )
+    train_idx = np.asarray(fit_cal_idx[fit_relative], dtype=int)
+    calibration_idx = np.asarray(fit_cal_idx[calibration_relative], dtype=int)
+    test_idx = np.asarray(test_idx, dtype=int)
+
+    group_sets = [
+        set(unique_groups[train_idx]),
+        set(unique_groups[calibration_idx]),
+        set(unique_groups[test_idx]),
+    ]
+    if (
+        group_sets[0].intersection(group_sets[1])
+        or group_sets[0].intersection(group_sets[2])
+        or group_sets[1].intersection(group_sets[2])
+    ):
+        raise RuntimeError("Duplicate-group leakage detected across fit/calibration/test partitions.")
 
     train = cleaned.iloc[train_idx]
     calibration = cleaned.iloc[calibration_idx]
-    categories = _make_categories(cleaned)
-    distance_median = accounting["distance_median_for_missing_values"]
+    test = cleaned.iloc[test_idx]
+    # Fit preprocessing metadata on fit rows only; the untouched test set cannot influence it.
+    categories = _make_categories(train)
+    distance_median = (
+        float(pd.to_numeric(train["distance_km"], errors="coerce").median())
+        if pd.to_numeric(train["distance_km"], errors="coerce").notna().any()
+        else 0.0
+    )
     X_train = _encode(train, categories, distance_median)
     X_cal = _encode(calibration, categories, distance_median)
+    X_test = _encode(test, categories, distance_median)
     y_train = train["delay_min"].to_numpy(dtype=np.float64)
     y_cal = calibration["delay_min"].to_numpy(dtype=np.float64)
+    y_test = test["delay_min"].to_numpy(dtype=np.float64)
     categorical_mask = [False, True, True, True, True, True]
     models: dict[float, HistGradientBoostingRegressor] = {}
     for quantile in (0.10, 0.50, 0.90):
@@ -371,30 +404,57 @@ def train_archive(
         estimator.fit(X_train, y_train)
         models[quantile] = estimator
 
-    p10 = models[0.10].predict(X_cal)
-    p50 = models[0.50].predict(X_cal)
-    p90 = models[0.90].predict(X_cal)
-    p10 = np.minimum(p10, p50)
-    p90 = np.maximum(p90, p50)
-    nonconformity = np.maximum.reduce([p10 - y_cal, y_cal - p90, np.zeros_like(y_cal)])
+    # The calibration partition determines the conformal correction.
+    cal_p10 = models[0.10].predict(X_cal)
+    cal_p50 = models[0.50].predict(X_cal)
+    cal_p90 = models[0.90].predict(X_cal)
+    cal_p10 = np.minimum(cal_p10, cal_p50)
+    cal_p90 = np.maximum(cal_p90, cal_p50)
+    nonconformity = np.maximum.reduce(
+        [cal_p10 - y_cal, y_cal - cal_p90, np.zeros_like(y_cal)]
+    )
     alpha = 0.10
-    rank = min(len(nonconformity) - 1, int(np.ceil((len(nonconformity) + 1) * (1 - alpha))) - 1)
+    rank = min(
+        len(nonconformity) - 1,
+        int(np.ceil((len(nonconformity) + 1) * (1 - alpha))) - 1,
+    )
     correction = float(np.partition(nonconformity, rank)[rank])
-    corrected_p10 = p10 - correction
-    corrected_p90 = p90 + correction
+
+    # Final metrics are reported on a third, untouched test partition.
+    test_p10 = models[0.10].predict(X_test)
+    test_p50 = models[0.50].predict(X_test)
+    test_p90 = models[0.90].predict(X_test)
+    test_p10 = np.minimum(test_p10, test_p50)
+    test_p90 = np.maximum(test_p90, test_p50)
+    corrected_test_p10 = test_p10 - correction
+    corrected_test_p90 = test_p90 + correction
+    corrected_cal_p10 = cal_p10 - correction
+    corrected_cal_p90 = cal_p90 + correction
+    rows_accounted = int(len(y_train) + len(y_cal) + len(y_test))
     metrics = {
-        "calibration_rows": int(len(y_cal)),
         "fit_rows": int(len(y_train)),
-        "all_valid_labelled_rows_accounted": int(len(y_train) + len(y_cal)) == int(len(cleaned)),
-        "p50_mae_min": float(mean_absolute_error(y_cal, p50)),
-        "p50_rmse_min": float(np.sqrt(mean_squared_error(y_cal, p50))),
-        "p50_r2": float(r2_score(y_cal, p50)) if len(np.unique(y_cal)) > 1 else None,
-        "raw_p10_p90_coverage": float(np.mean((y_cal >= p10) & (y_cal <= p90))),
-        "corrected_interval_coverage": float(np.mean((y_cal >= corrected_p10) & (y_cal <= corrected_p90))),
-        "corrected_interval_mean_width_min": float(np.mean(corrected_p90 - corrected_p10)),
+        "calibration_rows": int(len(y_cal)),
+        "test_rows": int(len(y_test)),
+        "all_valid_labelled_rows_accounted": rows_accounted == int(len(cleaned)),
+        "p50_mae_min": float(mean_absolute_error(y_test, test_p50)),
+        "p50_rmse_min": float(np.sqrt(mean_squared_error(y_test, test_p50))),
+        "p50_r2": float(r2_score(y_test, test_p50)) if len(np.unique(y_test)) > 1 else None,
+        "raw_p10_p90_coverage": float(np.mean((y_test >= test_p10) & (y_test <= test_p90))),
+        "calibration_corrected_interval_coverage": float(
+            np.mean((y_cal >= corrected_cal_p10) & (y_cal <= corrected_cal_p90))
+        ),
+        "corrected_interval_coverage": float(
+            np.mean((y_test >= corrected_test_p10) & (y_test <= corrected_test_p90))
+        ),
+        "corrected_interval_mean_width_min": float(
+            np.mean(corrected_test_p90 - corrected_test_p10)
+        ),
         "conformal_correction_min": correction,
         "nominal_interval_coverage": 0.90,
-        "validation_scope": "random holdout grouped by exact duplicate rows; no reliable timestamp is assumed",
+        "validation_scope": (
+            "untouched test holdout; exact duplicate rows grouped before fit/calibration/test split; "
+            "conformal correction estimated on a separate calibration partition"
+        ),
     }
 
     (out / "models").mkdir(parents=True, exist_ok=True)
@@ -412,6 +472,7 @@ def train_archive(
         "dataset_sha256": manifest["archive_sha256"],
         "training_rows": int(len(y_train)),
         "calibration_rows": int(len(y_cal)),
+        "test_rows": int(len(y_test)),
         "synthetic": False,
     }
     joblib.dump(bundle, bundle_path, compress=3)
@@ -424,7 +485,8 @@ def train_archive(
         "dataset_sha256": manifest["archive_sha256"],
         "rows_fit": int(len(y_train)),
         "rows_calibration": int(len(y_cal)),
-        "rows_accounted_for": int(len(y_train) + len(y_cal)),
+        "rows_test": int(len(y_test)),
+        "rows_accounted_for": rows_accounted,
         "rows_missing_target_excluded": accounting["missing_or_non_numeric_target_rows_excluded"],
         "duplicates_dropped": 0,
         "metrics": metrics,
@@ -489,6 +551,7 @@ def model_status(model_path: str | Path = "models/railai_delay_v6_2.joblib") -> 
             "dataset_sha256": bundle.get("dataset_sha256"),
             "training_rows": bundle.get("training_rows"),
             "calibration_rows": bundle.get("calibration_rows"),
+            "test_rows": bundle.get("test_rows"),
             "metrics": bundle.get("metrics"),
         }
     except Exception as exc:

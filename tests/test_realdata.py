@@ -46,6 +46,10 @@ def test_training_preserves_duplicates_and_accounts_for_all_labelled_rows(tmp_pa
     report = result["manifest"]
     assert report["training"]["rows_accounted_for"] == report["row_accounting"]["valid_labelled_rows"]
     assert report["training"]["duplicates_dropped"] == 0
+    assert report["training"]["rows_test"] > 0
+    assert report["training"]["rows_fit"] + report["training"]["rows_calibration"] + report["training"]["rows_test"] == report["row_accounting"]["valid_labelled_rows"]
+    assert report["training"]["metrics"]["validation_scope"].startswith("untouched test holdout")
+    assert report["training"]["metrics"]["corrected_interval_coverage"] is not None
     assert report["row_accounting"]["duplicate_rows_preserved"] >= 4
     assert (tmp_path / "models" / "railai_delay_v6_2.joblib").is_file()
 

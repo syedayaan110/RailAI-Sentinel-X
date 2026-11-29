@@ -47,6 +47,8 @@ python -m sentinelx.realdata train "ir_train data.zip" --output-dir .
 python -m pytest
 ```
 
+Data partitioning: valid labelled rows are accounted for across a 65% fit partition, 20% calibration partition and 15% untouched test partition by default. Exact duplicates stay within one partition. The conformal interval correction is estimated on calibration rows; headline MAE/RMSE/R² and corrected interval coverage are measured on the separate untouched test rows. All valid labelled observations are accounted for, but test observations are deliberately not fitted to the estimator.
+
 Outputs:
 - `reports/dataset_manifest.json`: file/member inventory, compressed/uncompressed sizes, CRC validation, source columns, parsed row counts, missing labels, archive SHA-256 and row accounting.
 - `reports/training_metrics.json`: P50 MAE/RMSE/R² and raw/corrected interval coverage on the calibration sample.
@@ -56,7 +58,7 @@ Raw user data is **not** committed to this public repository. Keep the original 
 
 ## Private Kaggle training workflow
 
-The manual GitHub Actions workflow `Train railway model from private Kaggle dataset` can download a private Kaggle dataset. Configure the repository secret `KAGGLE_API_TOKEN` (recommended by the current Kaggle CLI), or both legacy secrets `KAGGLE_USERNAME` and `KAGGLE_KEY`. Then provide the private dataset slug `owner/name` when running the workflow. By default it writes a short summary to the workflow run and does not publish the model or data-derived files. Committing the trained model and manifest to this public repository is an explicit opt-in; use it only after checking dataset rights, privacy and model-release implications.
+The manual GitHub Actions workflow [Train railway model from private Kaggle dataset](.github/workflows/train-model.yml) downloads a private Kaggle dataset. Upload the user's original ZIP to a private Kaggle dataset; keep it private. Configure the repository secret `KAGGLE_API_TOKEN` (or both legacy secrets `KAGGLE_USERNAME` and `KAGGLE_KEY`), then run the workflow with the Kaggle slug `owner/name`. The workflow safely expands nested ZIP archives, preserves source members under separate paths, builds a combined input archive, and runs CRC/schema/row accounting before training. By default, raw data, the trained model and detailed reports remain on the ephemeral runner; only a short metrics summary is written to the Actions run. Publishing the model is an explicit opt-in and should be used only after checking the dataset's license and privacy implications.
 
 ## API
 

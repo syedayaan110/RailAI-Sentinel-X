@@ -103,10 +103,10 @@
 </div></section>
 
 <section class="section alt" id="mission"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">ENGINEERING PRINCIPLES</div><h2>Built for evidence.<br>Designed for people.</h2></div><p>Data lineage, reproducibility and the limits of each subsystem matter more than a flashy prediction score.</p></div><div class="grid2">
-<div class="panel reveal"><h3>Data integrity first</h3><p class="hint">Archive members are inventoried, CRC-checked and mapped to a documented target schema. Duplicate rows are preserved. Files without labels are not turned into fake labels.</p></div>
+<div class="panel reveal"><h3>Data integrity first</h3><p class="hint">Archive members are inventoried, CRC-checked and mapped to a documented target schema. Duplicate rows are preserved. Files without labels are not turned into fake labels.</p><p class="hint">Large private datasets are trained through the existing repository's GitHub Actions workflow, not uploaded to the public website or committed as raw data.</p><a class="btn primary" href="https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/train-model.yml">OPEN PRIVATE DATA TRAINING ↗</a></div>
 <div class="panel reveal"><h3>Safety and human review</h3><p class="hint">Research/demo only. This system cannot operate trains, signals, interlocking, brakes or movement authority. Any future safety-facing use would require independent engineering validation and regulatory approval.</p></div></div></div></section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><span>© RailAI Sentinel X · Independent research prototype · V6.2</span><span><a href="/docs">API documentation</a> · <a href="/api/health">Health</a> · <a href="https://github.com/syedayaan110/RailAI-Sentinel-X">GitHub repository</a></span></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><span>© RailAI Sentinel X · Independent research prototype · V6.2</span><span><a href="/docs">API documentation</a> · <a href="/api/health">Health</a> · <a href="https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/train-model.yml">Private data training</a> · <a href="https://github.com/syedayaan110/RailAI-Sentinel-X">GitHub repository</a></span></div></footer>
 <div class="lightbox" id="lightbox"><button id="lightboxClose" aria-label="Close zoom">×</button><img id="lightboxImage" alt=""></div>
 <script>
 const el=id=>document.getElementById(id);

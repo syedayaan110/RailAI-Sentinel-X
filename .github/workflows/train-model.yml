@@ -33,6 +33,7 @@ jobs:
           python -m pip install -e ".[dev]"
           python -m pip install kaggle
       - name: Download private dataset
+        id: download
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
@@ -46,13 +47,83 @@ jobs:
           fi
           mkdir -p "$RUNNER_TEMP/railai-data"
           kaggle datasets download -d "$DATASET_SLUG" -p "$RUNNER_TEMP/railai-data"
-          find "$RUNNER_TEMP/railai-data" -maxdepth 1 -type f -name '*.zip' -print
-      - name: Audit and train all eligible labelled rows
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import os
+          import shutil
+          import zipfile
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "railai-data"
+          downloads = sorted(p for p in root.glob("*.zip") if p.name != "railai-training-input.zip")
+          if not downloads:
+              raise SystemExit("Kaggle download produced no ZIP archive.")
+          output_path = root / "railai-training-input.zip"
+          total_bytes = 0
+          member_count = 0
+          seen = set()
+
+          def safe_name(name: str) -> str:
+              normalized = name.replace("\\", "/")
+              path = PurePosixPath(normalized)
+              if normalized.startswith("/") or path.is_absolute() or any(p in ("..", "") for p in path.parts):
+                  raise ValueError(f"Unsafe ZIP member path: {name}")
+              if path.parts and ":" in path.parts[0]:
+                  raise ValueError(f"Unsafe ZIP member path: {name}")
+              return path.as_posix()
+
+          def add_archive(source_path: Path, destination, prefix: str = "", depth: int = 0):
+              global total_bytes, member_count
+              if depth > 4:
+                  raise ValueError("Nested archive depth exceeds the supported limit of 4.")
+              with zipfile.ZipFile(source_path) as archive:
+                  corrupt = archive.testzip()
+                  if corrupt:
+                      raise ValueError(f"ZIP CRC validation failed: {source_path.name}:{corrupt}")
+                  for info in archive.infolist():
+                      if info.is_dir():
+                          continue
+                      safe = safe_name(info.filename)
+                      total_bytes += info.file_size
+                      member_count += 1
+                      if total_bytes > 8 * 1024**3 or member_count > 20000:
+                          raise ValueError("Combined dataset exceeds the 8 GiB / 20,000-file safety limit.")
+                      if safe.lower().endswith(".zip"):
+                          nested_path = root / f"nested-{depth}-{member_count}.zip"
+                          with archive.open(info) as src, nested_path.open("wb") as dst:
+                              shutil.copyfileobj(src, dst, length=1024 * 1024)
+                          try:
+                              nested_prefix = prefix + str(PurePosixPath(safe).with_suffix("")) + "/"
+                              add_archive(nested_path, destination, nested_prefix, depth + 1)
+                          finally:
+                              nested_path.unlink(missing_ok=True)
+                          continue
+                      target_name = (prefix + safe).lstrip("/")
+                      if target_name in seen:
+                          target_name = f"{member_count:06d}/" + target_name
+                      seen.add(target_name)
+                      with archive.open(info) as src, destination.open(target_name, "w") as dst:
+                          shutil.copyfileobj(src, dst, length=1024 * 1024)
+
+          with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as combined:
+              for downloaded in downloads:
+                  add_archive(downloaded, combined, prefix=downloaded.stem + "/")
+          if member_count == 0:
+              raise SystemExit("Kaggle archive contained no files to process.")
+          print(f"Prepared {member_count} source members ({total_bytes:,} uncompressed bytes) in {output_path}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"archive={output_path}\n")
+          PY
+      - name: Verify combined training archive is ready
         run: |
           set -euo pipefail
-          ZIP="$(find "$RUNNER_TEMP/railai-data" -maxdepth 1 -type f -name '*.zip' | head -n 1)"
-          test -n "$ZIP"
-          python -m sentinelx.realdata train "$ZIP" --output-dir .
+          test -s "$RUNNER_TEMP/railai-data/railai-training-input.zip"
+      - name: Audit and train all eligible labelled rows
+        env:
+          DATA_ARCHIVE: ${{ steps.download.outputs.archive }}
+        run: |
+          set -euo pipefail
+          test -n "$DATA_ARCHIVE"
+          python -m sentinelx.realdata train "$DATA_ARCHIVE" --output-dir .
           python -m pytest
       - name: Commit model and audit reports (explicit opt-in only)
         if: inputs.publish_model_to_repository
@@ -76,8 +147,9 @@ jobs:
               f"- Valid labelled rows: {manifest['row_accounting']['valid_labelled_rows']:,}",
               f"- Fit rows: {manifest['training']['rows_fit']:,}",
               f"- Calibration rows: {manifest['training']['rows_calibration']:,}",
+              f"- Untouched test rows: {manifest['training']['rows_test']:,}",
               f"- P50 MAE: {report['p50_mae_min']:.3f} min",
-              f"- Corrected interval coverage: {report['corrected_interval_coverage']:.3%}",
+              f"- Corrected interval coverage (untouched test): {report['corrected_interval_coverage']:.3%}",
               "- Model and detailed manifest remain on the runner; no data-derived artifact was published.",
           ]
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
