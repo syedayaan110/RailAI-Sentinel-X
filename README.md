@@ -9,9 +9,9 @@
 
 ## Public demo
 
-[Open the existing RailAI Sentinel X public demo](https://railai-sentinel-x.vercel.app)
+[Open the existing RailAI Sentinel X public demo](https://railai-sentinel-x-8gk0h2aur-ayaan-hasan.vercel.app)
 
-The existing production project and domain are retained. The Vercel deployment is immutable; publishing a changed version to that same project/domain requires a new production deployment. No replacement project or repository is created.
+The new production deployment is published inside the existing Vercel project (no new Vercel project or GitHub repository). This README link points directly to the immutable V6.2 deployment built from the `main` source commit.
 
 ## V6.2 additions
 
