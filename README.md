@@ -9,9 +9,9 @@
 
 ## Public demo
 
-[Open the existing RailAI Sentinel X public demo](https://railai-sentinel-x-8gk0h2aur-ayaan-hasan.vercel.app)
+[Open the RailAI Sentinel X public demo](https://railai-sentinel-x.vercel.app) · [Open this exact V6.2 deployment](https://railai-sentinel-x-8gk0h2aur-ayaan-hasan.vercel.app)
 
-The new production deployment is published inside the existing Vercel project (no new Vercel project or GitHub repository). This README link points directly to the immutable V6.2 deployment built from the `main` source commit.
+The new production deployment is published inside the existing Vercel project (no new Vercel project or GitHub repository). The permanent `railai-sentinel-x.vercel.app` domain now points to the new deployment; the second link above is its immutable version-specific URL.
 
 ## V6.2 additions
 
