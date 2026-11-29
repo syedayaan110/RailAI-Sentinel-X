@@ -56,7 +56,7 @@ Raw user data is **not** committed to this public repository. Keep the original 
 
 ## Private Kaggle training workflow
 
-The manual GitHub Actions workflow `Train railway model from private Kaggle dataset` can download a private Kaggle dataset. Configure repository secrets `KAGGLE_USERNAME` and `KAGGLE_KEY`, then provide the private dataset slug `owner/name` when running the workflow. It uploads the resulting model and audit reports as a short-retention workflow artifact by default. Committing the model to the public repository is an explicit opt-in and should only be used after checking data rights and model-release implications.
+The manual GitHub Actions workflow `Train railway model from private Kaggle dataset` can download a private Kaggle dataset. Configure repository secrets `KAGGLE_USERNAME` and `KAGGLE_KEY`, then provide the private dataset slug `owner/name` when running the workflow. By default it writes a short summary to the workflow run and does not publish the model or data-derived files. Committing the trained model and manifest to this public repository is an explicit opt-in; use it only after checking dataset rights, privacy and model-release implications.
 
 ## API
 

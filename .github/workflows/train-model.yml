@@ -60,13 +60,25 @@ jobs:
           git add models/railai_delay_v6_2.joblib reports/dataset_manifest.json reports/training_metrics.json
           git diff --cached --quiet || git commit -m "Publish dataset-trained RailAI model and audit report"
           git push
-      - name: Upload private-run outputs
+      - name: Summarize private training run without publishing data-derived artifacts
         if: ${{ !inputs.publish_model_to_repository }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: railai-trained-model-and-audit
-          path: |
-            models/railai_delay_v6_2.joblib
-            reports/dataset_manifest.json
-            reports/training_metrics.json
-          retention-days: 7
+        env:
+          SUMMARY_FILE: ${{ github.step_summary }}
+        run: |
+          python - <<'PY'
+          import json, os
+          report = json.load(open("reports/training_metrics.json", encoding="utf-8"))
+          manifest = json.load(open("reports/dataset_manifest.json", encoding="utf-8"))
+          lines = [
+              "## RailAI model training",
+              f"- Dataset SHA-256: `{manifest['archive_sha256']}`",
+              f"- Valid labelled rows: {manifest['row_accounting']['valid_labelled_rows']:,}",
+              f"- Fit rows: {manifest['training']['rows_fit']:,}",
+              f"- Calibration rows: {manifest['training']['rows_calibration']:,}",
+              f"- P50 MAE: {report['p50_mae_min']:.3f} min",
+              f"- Corrected interval coverage: {report['corrected_interval_coverage']:.3%}",
+              "- Model and detailed manifest remain on the runner; no data-derived artifact was published.",
+          ]
+          with open(os.environ["SUMMARY_FILE"], "a", encoding="utf-8") as f:
+              f.write("\\n".join(lines) + "\\n")
+          PY

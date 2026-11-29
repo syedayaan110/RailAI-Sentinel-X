@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GroupShuffleSplit
 
 VERSION = "6.2.0"
 SEED = 42
@@ -302,6 +302,9 @@ def train_archive(
     if not 0.10 <= calibration_fraction <= 0.35:
         raise ValueError("calibration_fraction must be in [0.10, 0.35]")
     manifest, candidate = inspect_archive(zip_path)
+    read_errors = [m["member"] for m in manifest["members"] if m.get("status") == "read_error"]
+    if read_errors:
+        raise ValueError("One or more tabular archive members could not be fully read: " + ", ".join(read_errors[:10]))
     if manifest["unsupported_structured_members"]:
         raise ValueError(
             "Archive contains structured formats that this run has not parsed: "
@@ -328,23 +331,14 @@ def train_archive(
     unique_groups = pd.Series(row_hash).factorize()[0]
     if len(np.unique(unique_groups)) < 5:
         raise ValueError("Too few distinct feature/target groups to create a meaningful holdout.")
-    train_idx, calibration_idx = train_test_split(
-        np.arange(len(cleaned)),
-        test_size=calibration_fraction,
-        random_state=seed,
-        shuffle=True,
-        stratify=None,
+    splitter = GroupShuffleSplit(n_splits=1, test_size=calibration_fraction, random_state=seed)
+    train_idx, calibration_idx = next(
+        splitter.split(np.zeros(len(cleaned)), cleaned["delay_min"].to_numpy(), groups=unique_groups)
     )
-    # Move any exact-duplicate group wholly to one side, preserving every row.
-    train_groups = set(unique_groups[train_idx].tolist())
-    calibration_groups = set(unique_groups[calibration_idx].tolist())
-    overlap = train_groups & calibration_groups
-    if overlap:
-        train_idx = np.asarray([i for i in train_idx if unique_groups[i] not in overlap], dtype=int)
-        calibration_idx = np.asarray([i for i in calibration_idx if unique_groups[i] not in overlap], dtype=int)
-        # Deterministically assign each shared group to calibration; all group rows remain used.
-        shared_rows = np.asarray([i for i, g in enumerate(unique_groups) if g in overlap], dtype=int)
-        calibration_idx = np.concatenate([calibration_idx, shared_rows])
+    train_idx = np.asarray(train_idx, dtype=int)
+    calibration_idx = np.asarray(calibration_idx, dtype=int)
+    if set(unique_groups[train_idx]).intersection(set(unique_groups[calibration_idx])):
+        raise RuntimeError("Duplicate-group leakage detected across fit/calibration partitions.")
 
     train = cleaned.iloc[train_idx]
     calibration = cleaned.iloc[calibration_idx]
