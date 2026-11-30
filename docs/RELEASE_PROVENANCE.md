@@ -1,7 +1,28 @@
-# V6.1 release provenance
+# Release provenance and history
 
-This repository release is a rebuilt modular implementation based on the available project specification and recovered design notes. The supplied incremental V6 Git bundle did not contain all required Git objects and could not be reconstructed as the original V6 commit tree.
+## V5 archive
 
-The code currently on `main` is therefore identified as V6.1, a tested reconstruction, not a byte-for-byte recovery of the incomplete bundle. The prior V5 state is preserved by the `v5-archive` branch and in Git commit history.
+The V5 repository state is preserved on the v5-archive branch and in Git history. It is not the active implementation.
 
-The application is a synthetic research/demo prototype. It uses no live railway feed or real railway operating records and is not certified or validated for operational use.
+## V6.1 — compact research lab
+
+V6.1 is the modular reconstruction of the research/demo app with the compact tabbed ETA, sensor-fusion, corridor, drift and benchmark interface. An earlier successful Vercel snapshot is retained in the [deployment register](DEPLOYMENTS.md).
+
+The reconstructed implementation is not claimed to be a byte-for-byte recovery of an incomplete earlier Git bundle.
+
+## V6.2 — data pipeline and Indian Railways visual refresh
+
+V6.2 hardened the ZIP inventory and nested-archive workflow, added duplicate-aware fit/calibration/test partitioning, improved data manifests and held-out evaluation, and introduced the expanded Indian Railways visual refresh. The private training workflow is manual and does not publish source data by default.
+
+## V6.3 — compact UI and browser vision refresh
+
+V6.3 returns the frontend to the compact tabbed lab layout, keeps the railway gallery in a horizontal strip, adds a dedicated Camera AI tab and separates the device hub. Camera inference is browser-local TensorFlow.js + COCO-SSD; it is not a railway safety detector. The backend and user-data training implementation remain on the V6.2 Python package line.
+
+## Current production mapping
+
+- Permanent project domain: https://railai-sentinel-x.vercel.app
+- Current V6.3 version-specific deployment: https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app
+- V6.2 historical deployment: https://railai-sentinel-8gk0h2aur-ayaan-hasan.vercel.app
+- V6.1 historical deployment: https://railai-sentinel-frp0v8tda-ayaan-hasan.vercel.app
+
+See [DEPLOYMENTS.md](DEPLOYMENTS.md) for Vercel IDs, inspector links and READY status.

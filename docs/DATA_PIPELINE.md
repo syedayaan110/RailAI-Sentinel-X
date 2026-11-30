@@ -1,23 +1,37 @@
 # User dataset ingestion and training
 
-## No source data is silently merged
+## 1. Archive inventory and safety
 
-The ZIP audit records every file, CRC status, file sizes, file path and processing status. CSV/TSV members are read in 50,000-row chunks. Only a member whose headers map to the documented labelled delay schema is eligible to provide supervised target rows. Other timetable, station, image or document members remain visible in the manifest and are not assumed to be labelled delay observations.
+The ZIP audit inventories members, checks archive CRCs, records compressed/uncompressed sizes and source paths, and emits a manifest. Nested archives are expanded by the private Kaggle workflow before the combined input archive is inspected. Unsafe paths and excessive archive nesting are rejected.
 
-Structured formats that are not parsed by this version (Parquet, JSON, JSONL, Excel, Feather and ORC) cause training to stop. This is deliberate: a pipeline should not claim it used every dataset when it skipped a format.
+CSV/TSV members are read in bounded chunks. Supported labelled files are identified through documented header aliases. Unsupported structured formats such as Parquet, JSON, JSONL, Excel, Feather and ORC are not silently treated as training data; they are recorded or cause training to stop.
 
-## Label semantics
+## 2. Label semantics
 
-The initial target is `Historical Delay (min)`. Negative delays are retained because early arrivals can be meaningful. Missing or non-numeric targets cannot participate in supervised regression; they are counted explicitly. Negative distances are treated as missing and imputed from the training data's median. Duplicate rows are not dropped or compressed.
+The initial supervised target is Historical Delay (min), mapped to delay_min. Negative delay values are retained because early arrivals can be meaningful. Missing or non-numeric targets are counted and excluded from supervised fitting. Timetables, station lists and reference tables are not assumed to contain observed delay labels.
 
-## Fit/calibration accounting
+The currently documented feature fields are distance, weather, day, time of day, train type and route congestion. If a source file does not match the supported schema, the pipeline fails closed rather than guessing which column is the target.
 
-All valid numeric-target rows are split into a model-fit partition and a calibration partition. The P10/P50/P90 models use the fit partition. The calibration partition measures held-out errors and supplies the conformal interval correction. The manifest proves that every valid target row was assigned to exactly one of those partitions.
+## 3. Row accounting and duplicate handling
 
-## Chronology and leakage
+All valid numeric-target rows are accounted for across three disjoint partitions. Exact duplicate feature/target rows are assigned to the same group so duplicate copies cannot leak across the fit, calibration and test sets. Duplicate observations are preserved; the pipeline does not silently deduplicate the source.
 
-This first version uses a seeded random split and keeps exact duplicate records together. It does not claim chronological validation because the documented seven-column schema does not include a reliable event timestamp. Before deployment claims, a real timestamp and route/service identifiers should be mapped and a chronological, route-held-out evaluation should be added.
+## 4. Fit, calibration and untouched test partitions
 
-## Data privacy and reproducibility
+The default fractions are 65% fit, 20% calibration and 15% untouched test. The calibration fraction is configurable within the range enforced by the trainer. GroupShuffleSplit is used to keep exact duplicate groups together.
 
-The original archive is not modified. Its SHA-256, every member CRC and the row-accounting summary are stored in the report. The raw archive is not committed to the public source repository. Keep confidential, personal or licensed data in private storage. Do not publish model artifacts from restricted data without checking the source terms.
+- **Fit partition:** trains the P10, P50 and P90 HistGradientBoostingRegressor models and fits preprocessing metadata.
+- **Calibration partition:** estimates the conformal correction for the lower and upper quantile interval.
+- **Test partition:** remains untouched until final evaluation. MAE, RMSE, R², raw interval coverage and corrected interval coverage/width are reported on this holdout.
+
+The manifest records fit, calibration, test, excluded-target and total-row accounting. The split is seeded and group-aware, but it is not chronological or route-held-out because the documented seven-column schema has no reliable event timestamp or route/service identifier. The pipeline does not claim time-based generalization.
+
+## 5. Outputs
+
+- reports/dataset_manifest.json — member inventory, CRC status, archive SHA-256, source columns, parsed rows and row accounting.
+- reports/training_metrics.json — P50 point metrics and raw/corrected interval metrics on the untouched test partition, with separate calibration diagnostics.
+- models/railai_delay_v6_2.joblib — quantile estimators, feature metadata, dataset hash and calibration correction.
+
+## 6. Privacy and reproducibility
+
+The original archive is not modified. Raw archives are not committed to this public repository. The Kaggle workflow keeps source data, model artifacts and detailed reports on the runner by default; only a short metrics summary is written to the Actions summary. Publishing a model artifact is an explicit opt-in and must only be used after checking the dataset's license, privacy and redistribution terms.

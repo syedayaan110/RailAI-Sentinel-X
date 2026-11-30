@@ -1,17 +1,41 @@
 # Architecture
 
-RailAI Sentinel X v6.1 is a modular research/demo application with a FastAPI service layer and a static browser UI.
+RailAI Sentinel X is a compact browser research UI backed by a FastAPI service and a modular Python package. The current browser release is labelled V6.3; the Python API/package and supervised training pipeline retain the V6.2 implementation line.
 
-```text
-Browser UI
-  ├── ETA request ──> synthetic quantile model ──> OOD guard ──> heuristic review factors
-  ├── sensor readings ──> range / age / disagreement gates ──> confidence-weighted fusion
-  ├── sample train requests ──> FCFS / Priority / Smith / bounded Look-ahead simulator
-  └── synthetic residuals ──> sequential drift monitor
+~~~text
+Browser UI (public/index.html)
+  ├── ETA lab ─────────────> POST /api/predict ─────> model service / OOD guards
+  ├── Sensor fusion ───────> POST /api/fusion ──────> confidence and age-aware fusion
+  ├── Camera AI ───────────> TensorFlow.js + COCO-SSD in browser only
+  ├── Device hub ──────────> browser Geolocation / WebXR capability check
+  ├── Corridor lab ────────> GET /api/corridor/sample -> scheduling simulator
+  ├── Drift monitor ───────> POST /api/drift ───────> synthetic drift experiment
+  └── Benchmarks ──────────> /api/model/status and /api/benchmarks
 
-FastAPI routes: /api/health, /api/predict, /api/fusion, /api/corridor, /api/drift, /api/benchmarks
-```
+FastAPI (app.py)
+  └── sentinelx package (src/sentinelx/)
+       ├── service.py / delay_model.py / ood.py / risk.py
+       ├── fusion.py / corridor.py / drift.py
+       └── realdata.py / archive_bundle.py / data.py
+~~~
 
-The quantile model is fitted to a deterministic synthetic generator. A held-out calibration partition supplies a split-conformal correction for the P10/P90 band. This is an educational demonstration of uncertainty handling; it does not estimate the performance of a railway system.
+## Browser boundary
 
-The corridor simulator schedules at most eight requests on a single abstract resource. It has no signalling, block sections, route conflicts, platform constraints, crew or rolling-stock constraints, safety interlocking, timetable recovery rules or operational dispatch interface.
+The static UI is served by FastAPI from public/index.html. ETA, fusion, corridor, drift, health and model operations call the API. Camera object detection is deliberately separate: TensorFlow.js and COCO-SSD run inside the browser tab and camera frames are not sent to the FastAPI API. Geolocation remains a local browser observation. The WebXR feature checks depth-sensing availability but does not ingest depth maps into the prediction model.
+
+## Backend boundary
+
+- app.py defines request schemas and the public HTTP routes.
+- src/sentinelx/service.py loads the installed model bundle or the explicit fallback.
+- delay_model.py, ood.py and risk.py implement the synthetic baseline and review signals.
+- fusion.py, corridor.py and drift.py implement isolated research experiments.
+- realdata.py audits labelled archive contents and trains quantile models.
+- archive_bundle.py expands nested private ZIP input safely for the Kaggle workflow.
+
+## Prediction model variants
+
+The default service can run the synthetic demonstration model. An authorized user-data model is loaded only when the expected model artifact exists and passes the service's model checks. The browser's COCO-SSD camera model is an entirely separate object detector and is not used by ETA prediction.
+
+## Important omissions
+
+There is no live train-position feed, signalling or interlocking integration, actuator/control endpoint, train movement authority interface or safety assurance case. The corridor simulator is an abstract single-resource experiment and omits real operational constraints.

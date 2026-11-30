@@ -1,0 +1,41 @@
+# Documentation index
+
+This is the ordered reading path for RailAI Sentinel X. Start at the top if you are new to the repository; use the later sections as implementation references.
+
+## A. Get running
+
+1. [Quickstart](QUICKSTART.md) — prerequisites, installation, local server and tests.
+2. [Feature guide](FEATURES.md) — UI tabs, camera AI, device capabilities and boundaries.
+
+## B. Understand the system
+
+3. [Architecture](ARCHITECTURE.md) — browser UI, FastAPI routes and Python modules.
+4. [Model card](MODEL_CARD.md) — model types, intended use and known limits.
+5. [Benchmark methodology](BENCHMARKS.md) — how synthetic and user-data metrics differ.
+
+## C. Understand data and risk
+
+6. [Data pipeline](DATA_PIPELINE.md) — archive inventory, CRC checks, supported schema, row accounting and fit/calibration/test split.
+7. [Data policy](../data/README.md) — what data is and is not included.
+8. [Safety and validation](SAFETY_AND_VALIDATION.md) — prohibited uses and required future assurance.
+
+## D. Operate and evolve
+
+9. [Roadmap](ROADMAP.md) — outstanding engineering and validation work.
+10. [Release provenance](RELEASE_PROVENANCE.md) — V5 archive, V6.1, V6.2 and V6.3 history.
+11. [Deployment register](DEPLOYMENTS.md) — all three successful production Vercel snapshots.
+
+## Repository entry points
+
+| Location | Responsibility |
+|---|---|
+| ../app.py | FastAPI app, request schemas and API routes |
+| ../public/index.html | Browser interface, gallery, Camera AI and device controls |
+| ../src/sentinelx/ | Model, data, fusion, drift, corridor and archive modules |
+| ../tests/ | Automated tests for API, core modules, archive bundling and real-data pipeline |
+| ../.github/workflows/ci.yml | Continuous integration test matrix |
+| ../.github/workflows/train-model.yml | Manually triggered private Kaggle training |
+| ../pyproject.toml | Python package metadata and development dependencies |
+| ../vercel.json | Vercel platform configuration |
+
+Source paths are intentionally kept stable. This index organizes how the repository is read; it does not change runtime import paths.

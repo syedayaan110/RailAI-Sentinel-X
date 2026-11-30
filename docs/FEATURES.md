@@ -1,0 +1,51 @@
+# Feature guide
+
+This guide describes what the current compact V6.3 browser UI actually exposes. It separates working research tools from capability checks and limitations.
+
+## 1. ETA lab
+
+Submits journey features to POST /api/predict. The service validates the request and returns the current prediction output. Check the Model Status/Benchmarks tab before interpreting it: the API may be using the synthetic demonstration model rather than a model trained on the user's data.
+
+## 2. Sensor fusion
+
+Submits example axle, GPS and vision readings to POST /api/fusion. The fusion module considers confidence, observation age, plausible ranges and disagreement. The screen's inputs are examples unless a sensor integration explicitly supplies actual readings.
+
+## 3. Camera AI
+
+The Camera AI tab provides:
+
+- Start/stop camera and pause/resume inference.
+- Rear/front camera selection when the browser exposes both.
+- TensorFlow.js runtime and COCO-SSD MobileNet V2 loaded on demand.
+- Per-frame object predictions with bounding boxes and class labels.
+- Minimum confidence threshold and object-class filters.
+- Detection count, approximate processing FPS and sorted object list.
+- Save an annotated still frame to the local device.
+
+**Processing and privacy:** detection runs inside the browser tab. This UI does not post camera frames to the FastAPI backend. TensorFlow.js and model weights are downloaded from the CDN on first use.
+
+**Model boundary:** COCO-SSD is a general-purpose object detector trained on common COCO classes. It may identify people, trains, cars, buses, trucks, bicycles and other everyday objects when they are visible enough. It is not trained or validated to identify broken rails, signal states, track defects, stones, trespass risk or every possible obstruction. The filter labelled for rail-related objects is only a class filter; it does not turn COCO-SSD into a railway-specific model.
+
+## 4. Device hub
+
+- **GPS:** uses the browser Geolocation API after explicit permission. Coordinates are displayed locally and are not uploaded automatically.
+- **LiDAR/depth:** checks whether the browser/device can start a WebXR immersive AR depth-sensing session. This is a compatibility check only; it does not stream a depth map into the delay model.
+- **Local processing:** camera images are not uploaded by this UI; model weights are fetched from a CDN.
+
+Device support depends on secure context, browser implementation, hardware and user permissions.
+
+## 5. Corridor lab
+
+Generates a synthetic single-track request list and compares simplified scheduling policies. It is an abstract experiment, not a timetable recovery or dispatch tool.
+
+## 6. Drift monitor
+
+Runs a seeded synthetic distribution-shift experiment. It demonstrates a monitoring concept and does not consume real live sensor residuals.
+
+## 7. Benchmarks
+
+Shows model status, provenance and available metrics. Do not compare synthetic-demo metrics with real-world railway performance. A user-data model must have a documented dataset, valid target and appropriate held-out evaluation.
+
+## Safety boundary
+
+The application is a research/demo prototype. It does not control trains, signals, points, interlocking, brakes or movement authority. No detection result should be used to make safety-critical railway decisions.

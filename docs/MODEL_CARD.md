@@ -1,13 +1,26 @@
 # Model card
 
 ## Intended use
-Educational exploration of uncertainty-aware delay estimation, input-range guards and synthetic scheduling/drift experiments.
 
-## Model
-Three `HistGradientBoostingRegressor` models estimate the 10th, 50th and 90th percentiles of a deterministic synthetic delay target. A held-out calibration split applies a symmetric conformal correction to the outer quantiles.
+Educational exploration of uncertainty-aware delay estimation, input-range checks, sensor-fusion logic, synthetic corridor scheduling and drift-monitoring concepts.
+
+## Prediction model
+
+The synthetic fallback uses three HistGradientBoostingRegressor estimators for the 10th, 50th and 90th percentiles of a deterministic synthetic delay target. The synthetic benchmark is not evidence of real railway accuracy.
+
+The optional user-data trainer creates the same quantile outputs from supported labelled CSV/TSV rows. It fits on a dedicated fit partition, estimates the interval correction on a separate calibration partition, and reports final metrics on an untouched test partition. Exact duplicate observations are grouped into a single partition.
 
 ## Training data
-Generated in memory from seeded mathematical rules. No real rail operations data is included.
+
+- Synthetic fallback: generated in memory from seeded mathematical rules.
+- User-data model: only present after an authorized training run from a documented, labelled archive. No such private archive or dataset-trained model artifact is bundled in the public repository by default.
+
+## Separate camera model
+
+The Camera AI tab loads TensorFlow.js and COCO-SSD MobileNet V2 in the browser. It detects general COCO object classes from camera frames. This model is independent from the delay estimator and its outputs do not train or feed ETA prediction.
 
 ## Limitations
-The generator is not a validated simulator of Indian Railways. The model does not consume live position, schedule, route, weather or railway sensor feeds. Quantile calibration on synthetic data does not guarantee coverage after real-world distribution shift. The risk score is a heuristic review-priority indicator, not an accident probability. Out-of-range checks are transparent guards, not a full OOD detector.
+
+The synthetic generator is not a validated simulator of Indian Railways. A user-data model is only as valid as its target definition, feature timing, data rights, quality and evaluation split. The default split is group-aware but not chronological or route-held-out. Quantile calibration on one dataset does not guarantee coverage after real-world distribution shift.
+
+The risk score is a heuristic review-priority indicator, not an accident probability. COCO-SSD is not a rail hazard detector and is not validated for broken rails, signals, track defects, stones or all obstacles. GPS and WebXR depth checks are device capabilities, not certified railway telemetry.
