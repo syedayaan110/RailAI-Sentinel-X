@@ -1,5 +1,15 @@
 # RailAI Sentinel X
 
+<p align="center">
+  <img src="assets/ultra-instinct-banner.svg" alt="Ultra Instinct inspired RailAI Sentinel X banner" width="100%">
+</p>
+
+<p align="center">
+  <a href="docs/GITHUB_PROFILE_README_TEMPLATE.md">Dragon Ball-inspired GitHub profile README template</a>
+  ·
+  <a href="assets/power-divider.svg">Energy divider asset</a>
+</p>
+
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) [![Latest production deployment](https://img.shields.io/badge/Vercel-production%20READY-000000?logo=vercel)](https://railai-sentinel-x.vercel.app)
 
 **RailAI Sentinel X is an Indian Railways-inspired research and decision-support prototype.** The current UI release is labelled **V6.3** and restores the compact, tab-based lab while adding browser-side object detection. The Python API and auditable user-data training pipeline are the V6.2 code line.
