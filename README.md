@@ -1,7 +1,7 @@
 # RailAI Sentinel X
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/syedayaan110/syedayaan110/main/assets/ultra-instinct-animated.svg" alt="Ultra Instinct inspired RailAI Sentinel X banner" width="100%">
+  <img src="assets/ultra-instinct-banner.svg" alt="Ultra Instinct inspired RailAI Sentinel X banner" width="100%">
 </p>
 
 <p align="center">
