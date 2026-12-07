@@ -1,11 +1,11 @@
 # RailAI Sentinel X
 
 <p align="center">
-  <img src="assets/ultra-instinct-banner.svg" alt="Ultra Instinct inspired RailAI Sentinel X banner" width="100%">
+  <img src="https://raw.githubusercontent.com/syedayaan110/syedayaan110/main/assets/ultra-instinct-animated.svg" alt="Ultra Instinct inspired RailAI Sentinel X banner" width="100%">
 </p>
 
 <p align="center">
-  <a href="docs/GITHUB_PROFILE_README_TEMPLATE.md">Dragon Ball-inspired GitHub profile README template</a>
+  <a href="docs/GITHUB_PROFILE_README_TEMPLATE.md">Developer profile README template</a>
   ·
   <a href="assets/power-divider.svg">Energy divider asset</a>
 </p>
