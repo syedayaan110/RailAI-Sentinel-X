@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">RailAI Sentinel X — Ultra Instinct inspired banner</title>
+  <desc id="desc">A dark cosmic field with a silver energy silhouette, blue and violet aura arcs, and seven glowing orange orbs.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#070812"/><stop offset=".55" stop-color="#11172c"/><stop offset="1" stop-color="#080d1a"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#d8f7ff" stop-opacity=".9"/><stop offset=".34" stop-color="#7dcfff" stop-opacity=".34"/><stop offset=".72" stop-color="#9e78ff" stop-opacity=".12"/><stop offset="1" stop-color="#090d1a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#b9d5e6"/><stop offset="1" stop-color="#647d9a"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#53e8ff"/><stop offset=".5" stop-color="#a5cfff"/><stop offset="1" stop-color="#9a78ff"/></linearGradient>
+    <radialGradient id="orb"><stop stop-color="#fff6c9"/><stop offset=".4" stop-color="#ffb13d"/><stop offset="1" stop-color="#b94319"/></radialGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="soft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
+  <ellipse cx="425" cy="180" rx="315" ry="220" fill="url(#aura)"/>
+  <g opacity=".4" fill="none" stroke="url(#blue)">
+    <path d="M90 260 C160 10 400 -10 565 60 S780 180 660 330" stroke-width="2"/>
+    <path d="M120 310 C220 75 395 25 545 95 S690 220 610 330" stroke-width="1.3"/>
+    <path d="M165 335 C240 125 400 82 515 125 S625 230 570 330" stroke-width="1"/>
+  </g>
+  <g fill="#d6eaff" opacity=".65">
+    <circle cx="90" cy="60" r="2"/><circle cx="180" cy="115" r="1.5"/><circle cx="270" cy="42" r="2"/><circle cx="610" cy="58" r="1.5"/>
+    <circle cx="655" cy="292" r="2"/><circle cx="80" cy="282" r="1.5"/><circle cx="520" cy="30" r="1.2"/><circle cx="690" cy="120" r="1.2"/>
+  </g>
+  <g filter="url(#glow)" fill="none" stroke="url(#blue)" stroke-linecap="round">
+    <path d="M250 315 Q360 250 330 125 Q405 175 450 50 Q475 155 565 82 Q530 185 650 205" stroke-width="4" opacity=".8"/>
+    <path d="M275 310 Q360 220 355 145 Q420 205 475 86 Q500 185 580 115" stroke-width="2" opacity=".7"/>
+  </g>
+  <!-- Original, abstract warrior silhouette: an energy-form motif, not a portrait. -->
+  <g filter="url(#glow)">
+    <path d="M365 119 L330 62 L391 91 L390 34 L432 84 L472 28 L466 93 L526 55 L490 120 L507 163 L485 204 L466 222 L474 265 L545 327 L332 327 L372 265 L378 223 L350 192 L343 153 Z" fill="#cfe9f8" opacity=".18"/>
+    <path d="M383 121 L350 71 L405 96 L402 48 L438 91 L473 44 L465 102 L510 76 L484 129 L470 165 L447 184 L410 182 L385 157 Z" fill="url(#silver)" stroke="#f0fbff" stroke-width="2"/>
+    <path d="M389 145 Q430 164 468 143 L460 184 Q434 205 401 181 Z" fill="#142033" stroke="#d9efff" stroke-width="1.5"/>
+    <path d="M400 184 Q434 198 462 183 L477 229 L526 277 L540 326 L326 326 L346 278 L390 232 Z" fill="#7f9db6" opacity=".8" stroke="#d8f0ff" stroke-width="2"/>
+    <path d="M374 220 L322 254 L292 315 M482 219 L533 254 L567 316" fill="none" stroke="#d7efff" stroke-width="12" stroke-linecap="round" opacity=".7"/>
+    <path d="M422 207 L431 249 L447 207" fill="none" stroke="#f8fcff" stroke-width="3" opacity=".8"/>
+  </g>
+  <g opacity=".8" fill="none" stroke="#b9d9ff">
+    <path d="M730 44 L730 316" stroke-width="1" opacity=".25"/>
+    <path d="M750 80 L805 80" stroke-width="2" opacity=".4"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="775" y="112" fill="#94a9c6" font-size="16" font-weight="700" letter-spacing="5">RESEARCH • ENGINEERING • AI</text>
+    <text x="770" y="174" fill="#f2f8ff" font-size="54" font-weight="800" letter-spacing="1">RAILAI</text>
+    <text x="772" y="220" fill="url(#blue)" font-size="35" font-weight="800" letter-spacing="3">SENTINEL X</text>
+    <text x="775" y="257" fill="#c5d5e8" font-size="17" letter-spacing="3">ULTRA INSTINCT THEME</text>
+    <text x="775" y="292" fill="#8495b0" font-size="13" letter-spacing="2">FOCUS  /  CONTROL  /  EVOLVE</text>
+  </g>
+  <g filter="url(#glow)">
+    <g transform="translate(860 324)"><circle r="11" fill="url(#orb)"/><circle r="2" fill="#fff0bb"/></g>
+    <g transform="translate(900 324)"><circle r="11" fill="url(#orb)"/><circle r="2" fill="#fff0bb"/><circle cx="4" cy="-3" r="1.4" fill="#fff0bb"/></g>
+    <g transform="translate(940 324)"><circle r="11" fill="url(#orb)"/><circle r="2" fill="#fff0bb"/><circle cx="-4" cy="3" r="1.4" fill="#fff0bb"/><circle cx="4" cy="-3" r="1.4" fill="#fff0bb"/></g>
+    <g transform="translate(980 324)"><circle r="11" fill="url(#orb)"/><circle r="2" fill="#fff0bb"/><circle cx="-4" cy="-3" r="1.4" fill="#fff0bb"/><circle cx="4" cy="3" r="1.4" fill="#fff0bb"/></g>
+    <g transform="translate(1020 324)"><circle r="11" fill="url(#orb)"/><circle r="2" fill="#fff0bb"/><circle cx="-4" cy="-3" r="1.4" fill="#fff0bb"/><circle cx="4" cy="-3" r="1.4" fill="#fff0bb"/><circle cx="0" cy="4" r="1.4" fill="#fff0bb"/></g>
+    <g transform="translate(1060 324)"><circle r="11" fill="url(#orb)"/><circle r="2" fill="#fff0bb"/><circle cx="-4" cy="-3" r="1.4" fill="#fff0bb"/><circle cx="4" cy="-3" r="1.4" fill="#fff0bb"/><circle cx="-4" cy="4" r="1.4" fill="#fff0bb"/><circle cx="4" cy="4" r="1.4" fill="#fff0bb"/></g>
+    <g transform="translate(1100 324)"><circle r="11" fill="url(#orb)"/><circle r="2" fill="#fff0bb"/><circle cx="-4" cy="-4" r="1.4" fill="#fff0bb"/><circle cx="4" cy="-4" r="1.4" fill="#fff0bb"/><circle cx="-4" cy="4" r="1.4" fill="#fff0bb"/><circle cx="4" cy="4" r="1.4" fill="#fff0bb"/><circle cy="0" r="1.4" fill="#fff0bb"/></g>
+  </g>
+</svg>
