@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="48" viewBox="0 0 1200 48" role="img" aria-label="Silver and blue energy divider with seven glowing dragon orbs">
+  <defs>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6b72ff" stop-opacity="0"/><stop offset=".25" stop-color="#72dfff"/><stop offset=".55" stop-color="#e5f7ff"/><stop offset=".8" stop-color="#9e84ff"/><stop offset="1" stop-color="#6b72ff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="orb"><stop stop-color="#fff4bc"/><stop offset=".45" stop-color="#ffb84b"/><stop offset="1" stop-color="#a9431d"/></radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <path d="M0 24 H1200" stroke="url(#line)" stroke-width="2" filter="url(#glow)"/>
+  <g filter="url(#glow)">
+    <g transform="translate(555 24)"><circle r="10" fill="url(#orb)"/><circle r="2" fill="#fff5d3"/></g>
+    <g transform="translate(585 24)"><circle r="10" fill="url(#orb)"/><circle r="2" fill="#fff5d3"/><circle cx="3" cy="-3" r="1.5" fill="#fff5d3"/></g>
+    <g transform="translate(615 24)"><circle r="10" fill="url(#orb)"/><circle r="2" fill="#fff5d3"/><circle cx="-3" cy="3" r="1.5" fill="#fff5d3"/><circle cx="3" cy="-3" r="1.5" fill="#fff5d3"/></g>
+    <g transform="translate(645 24)"><circle r="10" fill="url(#orb)"/><circle r="2" fill="#fff5d3"/><circle cx="-3" cy="-3" r="1.5" fill="#fff5d3"/><circle cx="3" cy="3" r="1.5" fill="#fff5d3"/></g>
+    <g transform="translate(675 24)"><circle r="10" fill="url(#orb)"/><circle r="2" fill="#fff5d3"/><circle cx="-3" cy="-3" r="1.5" fill="#fff5d3"/><circle cx="3" cy="-3" r="1.5" fill="#fff5d3"/><circle cy="4" r="1.5" fill="#fff5d3"/></g>
+    <g transform="translate(705 24)"><circle r="10" fill="url(#orb)"/><circle r="2" fill="#fff5d3"/><circle cx="-3" cy="-3" r="1.5" fill="#fff5d3"/><circle cx="3" cy="-3" r="1.5" fill="#fff5d3"/><circle cx="-3" cy="3" r="1.5" fill="#fff5d3"/><circle cx="3" cy="3" r="1.5" fill="#fff5d3"/></g>
+    <g transform="translate(735 24)"><circle r="10" fill="url(#orb)"/><circle r="2" fill="#fff5d3"/><circle cx="-3" cy="-3" r="1.5" fill="#fff5d3"/><circle cx="3" cy="-3" r="1.5" fill="#fff5d3"/><circle cx="-3" cy="3" r="1.5" fill="#fff5d3"/><circle cx="3" cy="3" r="1.5" fill="#fff5d3"/><circle cy="0" r="1.5" fill="#fff5d3"/></g>
+  </g>
+</svg>
