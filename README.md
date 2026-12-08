@@ -5,12 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="docs/GITHUB_PROFILE_README_TEMPLATE.md">Developer profile README template</a>
+  <a href="https://railai-sentinel-x.vercel.app">Open the current demo</a>
   ·
-  <a href="assets/power-divider.svg">Energy divider asset</a>
+  <a href="docs/QUICKSTART.md">Run locally</a> · <a href="docs/MODEL_CARD.md">Read the model card</a>
 </p>
 
-[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) [![Latest production deployment](https://img.shields.io/badge/Vercel-production%20READY-000000?logo=vercel)](https://railai-sentinel-x.vercel.app)
+[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) [![Latest production deployment](https://img.shields.io/badge/Vercel-live%20demo-000000?logo=vercel)](https://railai-sentinel-x.vercel.app)
 
 **RailAI Sentinel X is an Indian Railways-inspired research and decision-support prototype.** The current UI release is labelled **V6.3** and restores the compact, tab-based lab while adding browser-side object detection. The Python API and auditable user-data training pipeline are the V6.2 code line.
 
