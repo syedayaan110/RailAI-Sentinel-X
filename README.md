@@ -1,5 +1,16 @@
 # RailAI Sentinel X
 
+## Project at a glance
+
+| Area | Evidence |
+| --- | --- |
+| Purpose | Explore delay estimates and uncertainty with a synthetic railway research lab |
+| Stack | Python, FastAPI, scikit-learn, HTML/JavaScript, TensorFlow.js |
+| Review | [Architecture](docs/ARCHITECTURE.md) · [Model card](docs/MODEL_CARD.md) · [Tests](tests/) · [CI history](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) |
+| Validation | Synthetic demo only; no verified operational performance or deployed real-data model |
+
+**Development provenance:** AI-assisted learning prototype. The repository documents implemented features and limitations; it does not claim independent authorship of every component. See [release history](docs/RELEASE_PROVENANCE.md).
+
 <p align="center">
   <img src="assets/ultra-instinct-banner.svg" alt="Ultra Instinct inspired RailAI Sentinel X banner" width="100%">
 </p>
