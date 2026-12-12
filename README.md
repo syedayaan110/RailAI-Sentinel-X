@@ -10,28 +10,65 @@
   <a href="docs/QUICKSTART.md">Run locally</a> · <a href="docs/MODEL_CARD.md">Read the model card</a>
 </p>
 
-[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) [![Latest production deployment](https://img.shields.io/badge/Vercel-live%20demo-000000?logo=vercel)](https://railai-sentinel-x.vercel.app)
+[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
-**RailAI Sentinel X is an Indian Railways-inspired research and decision-support prototype.** The current UI release is labelled **V6.3** and restores the compact, tab-based lab while adding browser-side object detection. The Python API and auditable user-data training pipeline are the V6.2 code line.
+Explore how a delay estimate changes when you change a journey input. The V6.3 browser interface uses the V6.2 Python API. The public repository includes a seeded synthetic model and a separate pipeline for training on authorised data.
 
 > [!CAUTION]
 > Research/demo only. This project is not certified, approved or validated for railway operations. Never use it to control trains, signals, interlocking, brakes, points or movement authority. It has no live railway feed or operational control interface.
 
-## 1. Live demos: all three successful Vercel versions
+## A first experiment
 
-The permanent production address always points to the latest release. The version-specific URLs below are retained so earlier releases can be opened and compared.
+1. Open the [ETA lab](https://railai-sentinel-x.vercel.app) and check [model status](https://railai-sentinel-x.vercel.app/api/model/status).
+2. Run a prediction. Record the lower, median and upper estimates.
+3. Change one input and run it again. Compare the change in the median with the change in the interval width.
 
-| Order | Release | What it represents | Deployment |
-|---|---|---|---|
-| **Current** | **V6.3** | Compact tabbed UI, Camera AI object detection, six-photo railway gallery and current API bundle | [Open V6.3 production](https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app) |
-| Previous | V6.2 | Indian Railways visual refresh and hardened ZIP audit/training pipeline | [Open V6.2 deployment](https://railai-sentinel-8gk0h2aur-ayaan-hasan.vercel.app) |
-| Earlier | V6.1 | Original compact modular ETA, fusion, corridor, drift and benchmark lab | [Open V6.1 deployment](https://railai-sentinel-frp0v8tda-ayaan-hasan.vercel.app) |
+The [model card](docs/MODEL_CARD.md) explains the three quantile estimates. A synthetic benchmark can exercise the pipeline. Measuring real-world error requires independent labelled journeys.
 
-**Canonical address:** [https://railai-sentinel-x.vercel.app](https://railai-sentinel-x.vercel.app)
+## Run locally
 
-Deployment IDs, Vercel inspector links, release commits and status notes are maintained in [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md). Failed build attempts are intentionally not presented as released demos.
+Use Python 3.12, 3.13 or 3.14 in a virtual environment. The [package configuration](pyproject.toml) currently excludes Python 3.15.
 
-## 2. Read the project in sequence
+~~~bash
+python -m pip install -e ".[dev]"
+uvicorn app:app --reload --port 8000
+~~~
+
+Open http://127.0.0.1:8000 for the UI and http://127.0.0.1:8000/docs for the API schema.
+
+Run the test suite from the repository root.
+
+~~~bash
+python -m compileall -q app.py src tests
+python -m pytest
+~~~
+
+## Features and limitations
+
+- **ETA lab** — delay-estimation API with P10/P50/P90-style outputs, input validation and model-status disclosure.
+- **Sensor fusion** — confidence-, age- and disagreement-aware fusion of example sensor readings.
+- **Camera AI** — browser-local TensorFlow.js and COCO-SSD MobileNet V2 detection, bounding boxes, confidence threshold, class filters, FPS and annotated snapshot saving.
+- **Device hub** — optional browser geolocation and WebXR depth-sensing compatibility check.
+- **Corridor lab** — synthetic single-track policy comparison.
+- **Drift monitor** — seeded synthetic concept-drift experiment.
+- **Benchmarks** — model status, data provenance and available benchmark metrics.
+
+Camera AI detects common COCO object classes. It is **not** trained or validated to detect broken rails, signals, track defects, stones or all track obstructions. Browser camera frames and GPS readings are not uploaded by the current UI.
+
+See [Feature guide](docs/FEATURES.md) for the full scope and limitations.
+
+## Training and evaluation
+
+The manual [private Kaggle training workflow](.github/workflows/train-model.yml) downloads a private dataset, safely expands nested ZIPs, audits supported CSV/TSV members, checks the documented labelled schema and trains only valid labelled delay rows.
+
+The current trainer separates fit, calibration and untouched test groups, keeps exact duplicate rows in a single partition, and reports final predictive metrics on the untouched test partition. Raw datasets and detailed data-derived artifacts are not published by default. See [Data pipeline](docs/DATA_PIPELINE.md).
+
+**Training status:** this repository does not include the original private archive or a dataset-trained model artifact. Unless an authorized training run produces and installs one, the deployed API uses its explicitly identified synthetic-demo fallback. No real-data training result is claimed here.
+
+## Reference
+
+<details>
+<summary>Documentation by topic</summary>
 
 Start with [the documentation index](docs/INDEX.md). It orders the project material from setup to implementation, data, validation and deployment.
 
@@ -46,21 +83,26 @@ Start with [the documentation index](docs/INDEX.md). It orders the project mater
 9. [Release provenance](docs/RELEASE_PROVENANCE.md) — how the code line evolved.
 10. [Deployment register](docs/DEPLOYMENTS.md) — the three production snapshots and current alias.
 
-## 3. What the current application contains
+</details>
 
-- **ETA lab:** delay-estimation API with P10/P50/P90-style outputs, input validation and model-status disclosure.
-- **Sensor fusion:** confidence-, age- and disagreement-aware fusion of example sensor readings.
-- **Camera AI:** browser-local TensorFlow.js and COCO-SSD MobileNet V2 detection, bounding boxes, confidence threshold, class filters, FPS and annotated snapshot saving.
-- **Device hub:** optional browser geolocation and WebXR depth-sensing compatibility check.
-- **Corridor lab:** synthetic single-track policy comparison.
-- **Drift monitor:** seeded synthetic concept-drift experiment.
-- **Benchmarks:** model status, data provenance and available benchmark metrics.
+<details>
+<summary>API routes</summary>
 
-Camera AI detects common COCO object classes. It is **not** trained or validated to detect broken rails, signals, track defects, stones or all track obstructions. Browser camera frames and GPS readings are not uploaded by the current UI.
+| Method | Route | Purpose |
+|---|---|---|
+| GET | /api/health | Runtime health and active environment |
+| GET | /api/model/status | Synthetic fallback or installed user-data model |
+| POST | /api/predict | Journey delay estimate |
+| POST | /api/fusion | Fuse sensor readings |
+| GET | /api/corridor/sample | Generate and compare a corridor scenario |
+| POST | /api/corridor | Evaluate supplied synthetic train slots |
+| POST | /api/drift | Run a seeded drift experiment |
+| GET | /api/benchmarks | Return benchmark summary |
 
-See [Feature guide](docs/FEATURES.md) for the full scope and limitations.
+</details>
 
-## 4. Repository map
+<details>
+<summary>Repository map</summary>
 
 ~~~text
 RailAI-Sentinel-X/
@@ -110,50 +152,26 @@ RailAI-Sentinel-X/
 
 Keep the existing source paths stable. The frontend is served from public/index.html; the Python package lives under src/sentinelx; tests mirror the API and core modules.
 
-## 5. Run locally
+</details>
 
-Requires Python 3.12 or newer within the range declared in pyproject.toml.
+<details>
+<summary>Compare the three Vercel deployments</summary>
 
-~~~bash
-python -m pip install -e ".[dev]"
-uvicorn app:app --reload --port 8000
-~~~
+| Order | Release | What it represents | Deployment |
+|---|---|---|---|
+| **Current** | **V6.3** | Compact tabbed UI, Camera AI object detection, six-photo railway gallery and current API bundle | [Open V6.3 production](https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app) |
+| Previous | V6.2 | Indian Railways visual refresh and hardened ZIP audit/training pipeline | [Open V6.2 deployment](https://railai-sentinel-8gk0h2aur-ayaan-hasan.vercel.app) |
+| Earlier | V6.1 | Original compact modular ETA, fusion, corridor, drift and benchmark lab | [Open V6.1 deployment](https://railai-sentinel-frp0v8tda-ayaan-hasan.vercel.app) |
 
-Open http://127.0.0.1:8000 for the UI and http://127.0.0.1:8000/docs for the API schema.
+**Canonical address:** [https://railai-sentinel-x.vercel.app](https://railai-sentinel-x.vercel.app)
 
-Run the test suite:
+Deployment IDs, Vercel inspector links, release commits and status notes are maintained in [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
 
-~~~bash
-python -m compileall -q app.py src tests
-python -m pytest
-~~~
+</details>
 
-## 6. API routes
-
-| Method | Route | Purpose |
-|---|---|---|
-| GET | /api/health | Runtime health and active environment |
-| GET | /api/model/status | Synthetic fallback or installed user-data model |
-| POST | /api/predict | Journey delay estimate |
-| POST | /api/fusion | Fuse sensor readings |
-| GET | /api/corridor/sample | Generate and compare a corridor scenario |
-| POST | /api/corridor | Evaluate supplied synthetic train slots |
-| POST | /api/drift | Run a seeded drift experiment |
-| GET | /api/benchmarks | Return benchmark summary |
-
-## 7. Real-data training workflow
-
-The manual [private Kaggle training workflow](.github/workflows/train-model.yml) downloads a private dataset, safely expands nested ZIPs, audits supported CSV/TSV members, checks the documented labelled schema and trains only valid labelled delay rows.
-
-The current trainer separates fit, calibration and untouched test groups, keeps exact duplicate rows in a single partition, and reports final predictive metrics on the untouched test partition. Raw datasets and detailed data-derived artifacts are not published by default. See [Data pipeline](docs/DATA_PIPELINE.md).
-
-**Training status:** this repository does not include the original private archive or a dataset-trained model artifact. Unless an authorized training run produces and installs one, the deployed API uses its explicitly identified synthetic-demo fallback. No real-data training result is claimed here.
-
-## 8. CI and maintenance
+## Maintenance
 
 - CI runs compilation and pytest on Python 3.12 and 3.14.
 - Private data training is a separate manually triggered workflow.
 - Raw, private or licensed datasets must not be committed to this public repository.
 - Update the documentation index and deployment register whenever project structure or production releases change.
-
-For questions about a feature, follow the relevant guide rather than treating the prototype as a railway operating system.
