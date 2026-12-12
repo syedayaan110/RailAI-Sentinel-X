@@ -28,6 +28,8 @@ Explore how a delay estimate changes when you change a journey input. The V6.3 b
 > [!CAUTION]
 > Research/demo only. This project is not certified, approved or validated for railway operations. Never use it to control trains, signals, interlocking, brakes, points or movement authority. It has no live railway feed or operational control interface.
 
+**Review in ten minutes:** [reproduction guide](docs/REVIEWER_GUIDE.md) · [Recorded CI: 34 tests passed per Python version](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/49017695084). The recorded results are from 12 December 2026 UTC and include one warning per run.
+
 ## A first experiment
 
 1. Open the [ETA lab](https://railai-sentinel-x.vercel.app) and check [model status](https://railai-sentinel-x.vercel.app/api/model/status).
