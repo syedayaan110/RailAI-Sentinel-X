@@ -9,7 +9,7 @@
 | Review | [Architecture](docs/ARCHITECTURE.md) · [Model card](docs/MODEL_CARD.md) · [Tests](tests/) · [CI history](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) |
 | Validation | Synthetic demo only; no verified operational performance or deployed real-data model |
 
-**Development provenance:** AI-assisted learning prototype. The repository documents implemented features and limitations; it does not claim independent authorship of every component. See [release history](docs/RELEASE_PROVENANCE.md).
+**Project role** · Ayaan Hasan led the team during the Smart India Hackathon 2026 internal round, coordinating responsibilities and communication. The prototype was a team effort. Subsequent development, including the comparison and tests below, used AI coding assistance. [Release history](docs/RELEASE_PROVENANCE.md)
 
 <p align="center">
   <img src="assets/ultra-instinct-banner.svg" alt="Ultra Instinct inspired RailAI Sentinel X banner" width="100%">
@@ -30,10 +30,22 @@ Explore how a delay estimate changes when you change a journey input. The V6.3 b
 
 **Review in ten minutes:** [reproduction guide](docs/REVIEWER_GUIDE.md) · [Recorded CI: 34 tests passed per Python version](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/49017695084). The recorded results are from 12 December 2026 UTC and include one warning per run.
 
+## How well does the model predict delays?
+
+Linear regression gave the lowest mean absolute error in all five synthetic runs. The quantile models also estimate a range. Calibration raised the share of held-out targets inside that range from **72.1% to 80.5%**, close to the 80% target.
+
+| Estimate | Mean absolute error | Root mean squared error |
+|---|---:|---:|
+| Training median | 9.60 min | 12.00 min |
+| Linear regression | **4.29 min** | **5.39 min** |
+| Boosted median | 4.44 min | 5.57 min |
+
+Each run held out 780 simulated journeys. [Reproduce the comparison](docs/BENCHMARKS.md#reproduce-the-comparison) · [All five runs](docs/results/synthetic.json) · [Regression tests](tests/test_demo_evaluation.py)
+
 ## A first experiment
 
 1. Open the [ETA lab](https://railai-sentinel-x.vercel.app) and check [model status](https://railai-sentinel-x.vercel.app/api/model/status).
-2. Run a prediction. Record the lower, median and upper estimates.
+2. Set visibility to 18.1 km and select **Estimate delay**. Record the lower, median and upper estimates.
 3. Change one input and run it again. Compare the change in the median with the change in the interval width.
 
 The [model card](docs/MODEL_CARD.md) explains the three quantile estimates. A synthetic benchmark can exercise the pipeline. Measuring real-world error requires independent labelled journeys.

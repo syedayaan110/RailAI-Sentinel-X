@@ -2,6 +2,8 @@
 
 A ten-minute reproducibility check for the RailAI research prototype. No private railway data or credentials are needed.
 
+[Reproduce the five-run comparison](BENCHMARKS.md#reproduce-the-comparison) to see where a linear baseline outperforms the boosted median and how well the corrected intervals cover held-out targets.
+
 ## Recorded verification
 
 On 12 December 2026 (UTC), [GitHub Actions run 49017695084](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/49017695084) tested commit `b773df45843257fcadee871e244df75366568243`.

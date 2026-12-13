@@ -7,7 +7,8 @@ from functools import lru_cache
 
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.metrics import mean_absolute_error
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from sklearn.model_selection import train_test_split
 
 from sentinelx.config import DEFAULT_MODEL_CONFIG, ModelConfig
@@ -75,7 +76,19 @@ def train_default(config: ModelConfig = DEFAULT_MODEL_CONFIG) -> DelayModel:
     coverage = float(np.mean((y_cal >= cal_lower - correction) & (y_cal <= cal_upper + correction)))
     width = float(np.mean((cal_upper + correction) - (cal_lower - correction)))
     valid_interval_coverage = float(np.mean((y_valid >= valid_lower) & (y_valid <= valid_upper)))
+    # Match predict() after calibration, including quantile crossing and output bounds.
+    lower = np.clip(np.minimum(valid_lower - correction, valid_mid), -30, 300)
+    upper = np.clip(np.maximum(valid_upper + correction, valid_mid), -30, 300)
+    constant = np.full_like(y_valid, np.median(y_train))
+    linear = LinearRegression().fit(X_train, y_train).predict(X_valid)
     metrics = {
+        "validation_median_baseline_mae_min": float(mean_absolute_error(y_valid, constant)),
+        "validation_median_baseline_rmse_min": float(root_mean_squared_error(y_valid, constant)),
+        "validation_linear_mae_min": float(mean_absolute_error(y_valid, linear)),
+        "validation_linear_rmse_min": float(root_mean_squared_error(y_valid, linear)),
+        "validation_rmse_min": float(root_mean_squared_error(y_valid, valid_mid)),
+        "validation_corrected_coverage": float(np.mean((y_valid >= lower) & (y_valid <= upper))),
+        "validation_corrected_width_min": float(np.mean(upper - lower)),
         "validation_mae_min": mae,
         "validation_raw_p10_p90_coverage": valid_interval_coverage,
         "calibration_interval_coverage": coverage,

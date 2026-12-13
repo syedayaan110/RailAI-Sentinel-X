@@ -1,0 +1,168 @@
+{
+  "scope": "synthetic journeys only",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "scikit-learn": "1.8.0",
+  "runs": [
+    {
+      "config": {
+        "seed": 2026,
+        "rows": 5200,
+        "calibration_fraction": 0.25,
+        "quantiles": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "max_iter": 110,
+        "max_leaf_nodes": 17
+      },
+      "rows": {
+        "train": 3120,
+        "calibration": 1300,
+        "validation": 780
+      },
+      "metrics": {
+        "validation_median_baseline_mae_min": 9.834304,
+        "validation_median_baseline_rmse_min": 12.132968,
+        "validation_linear_mae_min": 4.297589,
+        "validation_linear_rmse_min": 5.358862,
+        "validation_rmse_min": 5.54014,
+        "validation_corrected_coverage": 0.788462,
+        "validation_corrected_width_min": 14.488927,
+        "validation_mae_min": 4.422663,
+        "validation_raw_p10_p90_coverage": 0.729487,
+        "calibration_interval_coverage": 0.800769,
+        "calibration_interval_width_min": 14.587696
+      }
+    },
+    {
+      "config": {
+        "seed": 2027,
+        "rows": 5200,
+        "calibration_fraction": 0.25,
+        "quantiles": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "max_iter": 110,
+        "max_leaf_nodes": 17
+      },
+      "rows": {
+        "train": 3120,
+        "calibration": 1300,
+        "validation": 780
+      },
+      "metrics": {
+        "validation_median_baseline_mae_min": 9.581601,
+        "validation_median_baseline_rmse_min": 12.072994,
+        "validation_linear_mae_min": 4.324481,
+        "validation_linear_rmse_min": 5.465186,
+        "validation_rmse_min": 5.546331,
+        "validation_corrected_coverage": 0.815385,
+        "validation_corrected_width_min": 15.100182,
+        "validation_mae_min": 4.433949,
+        "validation_raw_p10_p90_coverage": 0.714103,
+        "calibration_interval_coverage": 0.800769,
+        "calibration_interval_width_min": 15.249312
+      }
+    },
+    {
+      "config": {
+        "seed": 2028,
+        "rows": 5200,
+        "calibration_fraction": 0.25,
+        "quantiles": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "max_iter": 110,
+        "max_leaf_nodes": 17
+      },
+      "rows": {
+        "train": 3120,
+        "calibration": 1300,
+        "validation": 780
+      },
+      "metrics": {
+        "validation_median_baseline_mae_min": 8.938085,
+        "validation_median_baseline_rmse_min": 11.312247,
+        "validation_linear_mae_min": 4.200734,
+        "validation_linear_rmse_min": 5.239726,
+        "validation_rmse_min": 5.424175,
+        "validation_corrected_coverage": 0.816667,
+        "validation_corrected_width_min": 14.582992,
+        "validation_mae_min": 4.326932,
+        "validation_raw_p10_p90_coverage": 0.726923,
+        "calibration_interval_coverage": 0.800769,
+        "calibration_interval_width_min": 14.706291
+      }
+    },
+    {
+      "config": {
+        "seed": 2029,
+        "rows": 5200,
+        "calibration_fraction": 0.25,
+        "quantiles": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "max_iter": 110,
+        "max_leaf_nodes": 17
+      },
+      "rows": {
+        "train": 3120,
+        "calibration": 1300,
+        "validation": 780
+      },
+      "metrics": {
+        "validation_median_baseline_mae_min": 9.644839,
+        "validation_median_baseline_rmse_min": 12.016514,
+        "validation_linear_mae_min": 4.24252,
+        "validation_linear_rmse_min": 5.371603,
+        "validation_rmse_min": 5.513948,
+        "validation_corrected_coverage": 0.797436,
+        "validation_corrected_width_min": 14.483476,
+        "validation_mae_min": 4.408722,
+        "validation_raw_p10_p90_coverage": 0.728205,
+        "calibration_interval_coverage": 0.800769,
+        "calibration_interval_width_min": 14.291067
+      }
+    },
+    {
+      "config": {
+        "seed": 2030,
+        "rows": 5200,
+        "calibration_fraction": 0.25,
+        "quantiles": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "max_iter": 110,
+        "max_leaf_nodes": 17
+      },
+      "rows": {
+        "train": 3120,
+        "calibration": 1300,
+        "validation": 780
+      },
+      "metrics": {
+        "validation_median_baseline_mae_min": 9.981442,
+        "validation_median_baseline_rmse_min": 12.458134,
+        "validation_linear_mae_min": 4.406697,
+        "validation_linear_rmse_min": 5.523638,
+        "validation_rmse_min": 5.802991,
+        "validation_corrected_coverage": 0.808974,
+        "validation_corrected_width_min": 14.968412,
+        "validation_mae_min": 4.598568,
+        "validation_raw_p10_p90_coverage": 0.707692,
+        "calibration_interval_coverage": 0.800769,
+        "calibration_interval_width_min": 15.146149
+      }
+    }
+  ]
+}
