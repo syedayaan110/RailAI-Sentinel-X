@@ -13,6 +13,15 @@ A railway delay prediction prototype using simulated journeys to compare regress
 
 [Documentation index](docs/INDEX.md) · [Evaluation](#reproducible-evaluation) · [Installation](#run-locally) · [Contributing](CONTRIBUTING.md)
 
+## Start here if you're new
+
+**[Read the beginner guide](docs/BEGINNER_GUIDE.md)** — understand the problem, try the browser demo, install from scratch, submit a sample API request, interpret model results and explore the code.
+
+1. Open the browser demo or run the local setup.
+2. Try a fictional journey in the ETA lab.
+3. Check model status and understand the prediction interval.
+4. Read the benchmark and source walkthrough before extending the project.
+
 ## Scope
 
 - Delay estimation with P10/P50/P90-style outputs and input validation.

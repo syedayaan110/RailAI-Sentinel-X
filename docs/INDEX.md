@@ -4,6 +4,8 @@ This is the ordered reading path for RailAI Sentinel X. Start at the top if you 
 
 ## A. Get running
 
+**[Beginner walkthrough](BEGINNER_GUIDE.md)** — plain-English explanations, demo tour, setup, sample API request and troubleshooting.
+
 1. [Quickstart](QUICKSTART.md) — prerequisites, installation, local server and tests.
 2. [Feature guide](FEATURES.md) — UI tabs, camera AI, device capabilities and boundaries.
 
