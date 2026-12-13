@@ -2,7 +2,7 @@
 
 # RailAI Sentinel X
 
-A synthetic railway delay-estimation research prototype exploring regression baselines, calibrated prediction intervals and sensor-fusion experiments.
+A railway delay prediction prototype using simulated journeys to compare regression models, calibrate prediction intervals and explore sensor fusion.
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
@@ -11,9 +11,9 @@ A synthetic railway delay-estimation research prototype exploring regression bas
 > [!CAUTION]
 > Synthetic research and demonstration only. Not validated for railway operations, train control or safety-critical decisions. No verified real-data model is included.
 
-**Navigate:** [Documentation index](docs/INDEX.md) · [Evaluation](#reproducible-evaluation) · [Installation](#run-locally) · [Contributing](CONTRIBUTING.md)
+[Documentation index](docs/INDEX.md) · [Evaluation](#reproducible-evaluation) · [Installation](#run-locally) · [Contributing](CONTRIBUTING.md)
 
-## What the project explores
+## Scope
 
 - Delay estimation with P10/P50/P90-style outputs and input validation.
 - Synthetic corridor scheduling, drift and example sensor-fusion experiments.
@@ -22,7 +22,7 @@ A synthetic railway delay-estimation research prototype exploring regression bas
 
 ## Reproducible evaluation
 
-Five synthetic runs; 780 held-out observations per run. These are not real-world railway performance measures.
+Five runs on simulated data, with 780 held-out observations per run. Results do not establish real-world railway performance.
 
 | Predictor | Mean absolute error |
 | --- | ---: |
@@ -52,7 +52,7 @@ python -m compileall -q app.py src tests
 python -m pytest
 ```
 
-[Inspected CI run](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/49050539309): Python 3.12 and 3.14 jobs succeeded.
+[CI run](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/49050539309): Python 3.12 and 3.14 jobs succeeded.
 
 ## Structure and documentation
 
