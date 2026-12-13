@@ -23,7 +23,7 @@ This is the ordered reading path for RailAI Sentinel X. Start at the top if you 
 
 9. [Roadmap](ROADMAP.md) — outstanding engineering and validation work.
 10. [Release provenance](RELEASE_PROVENANCE.md) — V5 archive, V6.1, V6.2 and V6.3 history.
-11. [Deployment register](DEPLOYMENTS.md) — all three successful production Vercel snapshots.
+11. [Deployment register](DEPLOYMENTS.md) — current and archived Vercel snapshots.
 
 ## Repository entry points
 

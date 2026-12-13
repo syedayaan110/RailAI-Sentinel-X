@@ -28,7 +28,7 @@ Explore how a delay estimate changes when you change a journey input. The V6.3 b
 > [!CAUTION]
 > Research/demo only. This project is not certified, approved or validated for railway operations. Never use it to control trains, signals, interlocking, brakes, points or movement authority. It has no live railway feed or operational control interface.
 
-**Review in ten minutes:** [reproduction guide](docs/REVIEWER_GUIDE.md) · [Recorded CI: 34 tests passed per Python version](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/49017695084). The recorded results are from 12 December 2026 UTC and include one warning per run.
+[Reproduction guide](docs/REVIEWER_GUIDE.md) · [36 tests passed on both Python 3.12 and 3.14](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/49049916899) · [Deployment history](docs/DEPLOYMENTS.md)
 
 ## How well does the model predict delays?
 
@@ -45,7 +45,7 @@ Each run held out 780 simulated journeys. [Reproduce the comparison](docs/BENCHM
 ## A first experiment
 
 1. Open the [ETA lab](https://railai-sentinel-x.vercel.app) and check [model status](https://railai-sentinel-x.vercel.app/api/model/status).
-2. Set visibility to 18.1 km and select **Estimate delay**. Record the lower, median and upper estimates.
+2. Keep the defaults and select **Estimate delay**. Record the lower, median and upper estimates.
 3. Change one input and run it again. Compare the change in the median with the change in the interval width.
 
 The [model card](docs/MODEL_CARD.md) explains the three quantile estimates. A synthetic benchmark can exercise the pipeline. Measuring real-world error requires independent labelled journeys.
@@ -106,7 +106,7 @@ Start with [the documentation index](docs/INDEX.md). It orders the project mater
 7. [Safety and validation](docs/SAFETY_AND_VALIDATION.md) — hard operating limits.
 8. [Roadmap](docs/ROADMAP.md) — engineering work still required.
 9. [Release provenance](docs/RELEASE_PROVENANCE.md) — how the code line evolved.
-10. [Deployment register](docs/DEPLOYMENTS.md) — the three production snapshots and current alias.
+10. [Deployment register](docs/DEPLOYMENTS.md) — current and archived production snapshots.
 
 </details>
 
@@ -148,7 +148,7 @@ RailAI-Sentinel-X/
 │   ├── SAFETY_AND_VALIDATION.md   # Safety boundary
 │   ├── ROADMAP.md                 # Next engineering steps
 │   ├── RELEASE_PROVENANCE.md      # Version history and provenance
-│   └── DEPLOYMENTS.md             # Three Vercel release links
+│   └── DEPLOYMENTS.md             # Vercel release links
 ├── legacy/
 │   └── README.md                  # Archived V5 context
 ├── public/
@@ -180,11 +180,12 @@ Keep the existing source paths stable. The frontend is served from public/index.
 </details>
 
 <details>
-<summary>Compare the three Vercel deployments</summary>
+<summary>Compare Vercel deployments</summary>
 
 | Order | Release | What it represents | Deployment |
 |---|---|---|---|
-| **Current** | **V6.3** | Compact tabbed UI, Camera AI object detection, six-photo railway gallery and current API bundle | [Open V6.3 production](https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app) |
+| **Current** | **V6.3 update** | Valid default visibility, regression baselines and held-out interval coverage | [Open current lab](https://railai-sentinel-x.vercel.app) |
+| Archived | V6.3 | Original compact tabbed UI and browser detection | [Original V6.3](https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app) |
 | Previous | V6.2 | Indian Railways visual refresh and hardened ZIP audit/training pipeline | [Open V6.2 deployment](https://railai-sentinel-8gk0h2aur-ayaan-hasan.vercel.app) |
 | Earlier | V6.1 | Original compact modular ETA, fusion, corridor, drift and benchmark lab | [Open V6.1 deployment](https://railai-sentinel-frp0v8tda-ayaan-hasan.vercel.app) |
 

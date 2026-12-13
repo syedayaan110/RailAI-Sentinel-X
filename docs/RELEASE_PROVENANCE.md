@@ -21,7 +21,8 @@ V6.3 returns the frontend to the compact tabbed lab layout, keeps the railway ga
 ## Current production mapping
 
 - Permanent project domain: https://railai-sentinel-x.vercel.app
-- Current V6.3 version-specific deployment: https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app
+- Current V6.3 update on 13 December 2026 — https://railai-sentinel-5tdvelatq-ayaan-hasan.vercel.app
+- Original V6.3 build — https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app
 - V6.2 historical deployment: https://railai-sentinel-8gk0h2aur-ayaan-hasan.vercel.app
 - V6.1 historical deployment: https://railai-sentinel-frp0v8tda-ayaan-hasan.vercel.app
 
