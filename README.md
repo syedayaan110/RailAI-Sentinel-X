@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/saiyan-ascension.svg" width="100%" alt="RailAI Sentinel X railway delay research"></p>
+<p align="center"><img src="assets/portfolio-banner.svg" width="100%" alt="RailAI Sentinel X railway delay research"></p>
 
 # RailAI Sentinel X
 
@@ -10,6 +10,8 @@ A synthetic railway delay-estimation research prototype exploring regression bas
 
 > [!CAUTION]
 > Synthetic research and demonstration only. Not validated for railway operations, train control or safety-critical decisions. No verified real-data model is included.
+
+**Navigate:** [Documentation index](docs/INDEX.md) · [Evaluation](#reproducible-evaluation) · [Installation](#run-locally) · [Contributing](CONTRIBUTING.md)
 
 ## What the project explores
 
