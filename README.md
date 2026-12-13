@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/portfolio-banner.svg" width="100%" alt="RailAI Sentinel X railway delay research"></p>
+<p align="center"><img src="assets/saiyan-ascension.svg" width="100%" alt="RailAI Sentinel X railway delay research"></p>
 
 # RailAI Sentinel X
 
@@ -63,6 +63,8 @@ python -m pytest
 | [docs/INDEX.md](docs/INDEX.md) | Full documentation index |
 
 Read [architecture](docs/ARCHITECTURE.md), [features](docs/FEATURES.md), [data pipeline](docs/DATA_PIPELINE.md), [safety](docs/SAFETY_AND_VALIDATION.md) and [deployment history](docs/DEPLOYMENTS.md) before extending the prototype.
+
+<img src="assets/saiyan-divider.svg" width="100%" alt="Seven Dragon Balls section divider">
 
 ## Attribution and limitations
 
