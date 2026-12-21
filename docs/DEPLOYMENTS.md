@@ -2,6 +2,10 @@
 
 This page records the production snapshots retained for the project. The permanent project domain is the canonical entry point; version-specific links are useful for release comparison and rollback reference.
 
+## Recommended live demo
+
+[Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/) — homepage and /api/health returned HTTP 200 on 21 December 2026. The API reports synthetic-demo mode. Full feature testing and production alias mapping are not established for this snapshot.
+
 ## Production versions
 
 | Release | State | Direct deployment | Vercel deployment ID | Release note |
