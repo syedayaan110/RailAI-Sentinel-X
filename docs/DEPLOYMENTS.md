@@ -6,21 +6,30 @@ This page records the production snapshots retained for the project. The permane
 
 | Release | State | Direct deployment | Vercel deployment ID | Release note |
 |---|---|---|---|---|
-| **V6.3 update** | READY | [Open current build](https://railai-sentinel-5tdvelatq-ayaan-hasan.vercel.app) | dpl_7jSTTJGXAC1YHyikzWBnEd9cboUK | Fixes the default ETA input and reports baseline errors and corrected validation coverage |
+| Latest production snapshot | READY (UI 200; API health 404) | [Open latest UI](https://railai-sentinel-qgdpuz7yq-ayaan-hasan.vercel.app) | dpl_EyoogDE7pM67utcSYToStzP9xqCT | Current production alias; backend not verified |
+| Superseded snapshot | READY (API health 404) | [Open snapshot](https://railai-sentinel-5j0q9nud2-ayaan-hasan.vercel.app) | dpl_CGok55dJFegbaeJG1jc1gJa7N4Wr | Superseded production build |
+| **V6.3 update** | READY | [Open previous backend build](https://railai-sentinel-5tdvelatq-ayaan-hasan.vercel.app) | dpl_7jSTTJGXAC1YHyikzWBnEd9cboUK | Fixes the default ETA input and reports baseline errors and corrected validation coverage |
 | V6.3 — original | READY | [Open V6.3](https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app) | dpl_Bt2MaKiYgbMmWmDRtgvVKYEqBYPL | Compact tabbed layout, Camera AI and photo gallery |
 | **V6.2 — previous** | READY | [Open V6.2](https://railai-sentinel-8gk0h2aur-ayaan-hasan.vercel.app) | dpl_VHWGCYcjACtDqfbvvUB7NvnToQ37 | Indian Railways visual refresh and private archive training pipeline |
 | **V6.1 — earlier** | READY | [Open V6.1](https://railai-sentinel-frp0v8tda-ayaan-hasan.vercel.app) | dpl_HbYo82SCNqLAsoDVi84XPwSeVjvt | Original compact modular research lab |
 
 ## Canonical project domains
 
-- [Permanent production domain](https://railai-sentinel-x.vercel.app) — serves the V6.3 update.
+- [Permanent production domain](https://railai-sentinel-x.vercel.app) — points to the latest production snapshot.
 - [Team project alias](https://railai-sentinel-x-ayaan-hasan.vercel.app) — serves the V6.3 update.
 
 ## Build settings
 
 Use the FastAPI framework preset with `app.py` as the entry point. A static-only build can serve the gallery while returning 404 for the API. Check [health](https://railai-sentinel-x.vercel.app/api/health), [model status](https://railai-sentinel-x.vercel.app/api/model/status) and [benchmark metrics](https://railai-sentinel-x.vercel.app/api/benchmarks) before switching traffic.
 
+## Verification
+
+The permanent domain and latest snapshot returned HTTP 200 for the homepage on 21 December 2026. Production `/api/health` returned 404; the previous V6.3 update snapshot returned HTTP 200 with synthetic-demo status. No source commit mapping was exposed for the two newest deployments. A READY build is not proof of functional API routes.
+
 ## Inspector links
+
+- [Latest deployment inspector](https://vercel.com/ayaan-hasan/railai-sentinel-x/EyoogDE7pM67utcSYToStzP9xqCT)
+- [Superseded deployment inspector](https://vercel.com/ayaan-hasan/railai-sentinel-x/CGok55dJFegbaeJG1jc1gJa7N4Wr)
 
 - [13 December update](https://vercel.com/ayaan-hasan/railai-sentinel-x/7jSTTJGXAC1YHyikzWBnEd9cboUK)
 - [Original V6.3 deployment inspector](https://vercel.com/ayaan-hasan/railai-sentinel-x/Bt2MaKiYgbMmWmDRtgvVKYEqBYPL)
