@@ -8,7 +8,7 @@ from typing import Literal
 import sys
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parent
@@ -78,7 +78,13 @@ async def home() -> FileResponse:
 
 
 @app.get("/lab", include_in_schema=False)
-def lab() -> FileResponse:
+def lab() -> RedirectResponse:
+    # Vercel serves public/ directly, outside the Python function bundle.
+    return RedirectResponse("/lab.html")
+
+
+@app.get("/lab.html", include_in_schema=False)
+def lab_page() -> FileResponse:
     return FileResponse(ROOT / "public" / "lab.html")
 
 

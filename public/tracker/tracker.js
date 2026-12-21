@@ -201,9 +201,16 @@ function arrival(stop) {
     board.trip.status === "cancelled"
   )
     return [null, "Skipped"];
-  if (stop.provenance === "observed" && actual) return [actual, "Reported"];
+  if (stop.provenance === "observed" && actual)
+    return [actual, board.sample ? "Sample" : "Reported"];
   if (valid() && stop.forecast && Date.parse(stop.forecast.eta) > Date.now())
     return [stop.forecast.eta, stop.forecast.adjusted ? "RailAI" : "Estimate"];
+  if (
+    stop.status === "upcoming" &&
+    !board.sample &&
+    Date.parse(actual) <= Date.now()
+  )
+    return [null, "Pending"];
   if (stop.provenance === "predicted" && actual)
     return [
       actual,
@@ -272,7 +279,7 @@ function render() {
   );
   $("late").className = delay > 0 ? "late" : "good";
   text("next", next?.stationName || "—");
-  const eta = next && arrival(next)[0];
+  const eta = next && (sample || valid()) && arrival(next)[0];
   text(
     "eta",
     eta
@@ -327,7 +334,7 @@ function render() {
     "forecast",
     sample
       ? "This sample illustrates estimated arrivals. Track a train to see its latest forecast."
-      : !valid() || !f
+      : !valid() || !f || Date.parse(f.eta) <= Date.now()
         ? "Waiting for a fresh report and an upcoming arrival time."
         : next.stationName +
           " · " +
@@ -345,7 +352,7 @@ function render() {
     ? m.count +
       " arrivals checked. " +
       (m.count
-        ? "Mean error before correction " +
+        ? "Mean absolute error before correction " +
           m.baseline_mae +
           " min, candidate " +
           m.candidate_mae +
@@ -357,7 +364,7 @@ function render() {
     stats +
       "RailAI compares the first forecast with reported arrivals on later lookups. It applies corrections only after at least 20 checks and lower average absolute error. " +
       (storage === "temporary"
-        ? "This preview’s learning can reset when the server restarts."
+        ? "Learning on this instance can reset when the server restarts."
         : ""),
   );
   draw(stops, t.status === "running" ? here : null);

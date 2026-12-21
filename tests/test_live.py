@@ -37,6 +37,7 @@ def test_no_key_and_bad_inputs(monkeypatch):
     assert client.post(track, json=query).status_code == 503
     for bad in ({"number": "../12"}, {"number": "12002", "start": "bad"}, dict(query, token="key")):
         assert client.post(track, json=bad).status_code == 422
+    assert client.get("/lab", follow_redirects=False).headers["location"] == "/lab.html"
     assert "Research tools" in client.get("/lab").text
 
 
