@@ -25,7 +25,8 @@ uvicorn app:app --reload --port 8000
 
 Open:
 
-- UI: http://127.0.0.1:8000
+- Train tracker at http://127.0.0.1:8000 with a [RailRadar setup guide](TRACKER.md)
+- Research lab at http://127.0.0.1:8000/lab
 - API schema: http://127.0.0.1:8000/docs
 - Health endpoint: http://127.0.0.1:8000/api/health
 - Model status: http://127.0.0.1:8000/api/model/status

@@ -1,5 +1,7 @@
 # Documentation index
 
+[Live tracker and learning setup](TRACKER.md)
+
 This is the ordered reading path for RailAI Sentinel X. Start at the top if you are new to the repository; use the later sections as implementation references.
 
 ## A. Get running

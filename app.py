@@ -18,9 +18,13 @@ from sentinelx import SAFETY_NOTICE, __version__
 from sentinelx.corridor import random_scenario, simulate
 from sentinelx.drift import run_drift_experiment
 from sentinelx.fusion import fuse_readings
+from sentinelx.live import router as live_router
 from sentinelx.service import REAL_MODEL_PATH, benchmark_summary, model_status, predict_journey
 
 app = FastAPI(title="RailAI Sentinel X", version=__version__, description=SAFETY_NOTICE, docs_url="/docs")
+
+
+app.include_router(live_router)
 
 
 class JourneyInput(BaseModel):
@@ -71,6 +75,18 @@ class DriftInput(BaseModel):
 @app.get("/", include_in_schema=False)
 async def home() -> FileResponse:
     return FileResponse(ROOT / "public" / "index.html")
+
+
+@app.get("/lab", include_in_schema=False)
+def lab() -> FileResponse:
+    return FileResponse(ROOT / "public" / "lab.html")
+
+
+@app.get("/tracker/{asset}", include_in_schema=False)
+def tracker_asset(asset: str) -> FileResponse:
+    if asset not in {"tracker.js", "tracker.css", "express.svg", "sample.json"}:
+        raise HTTPException(404)
+    return FileResponse(ROOT / "public" / "tracker" / asset)
 
 
 @app.get("/api/health")
