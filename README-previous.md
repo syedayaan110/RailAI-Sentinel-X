@@ -1,5 +1,7 @@
 # RailAI Sentinel X
 
+> **Archive** · This page describes the earlier synthetic lab. See [RailAI 7.0](README.md) for the passenger tracker and [current model results](docs/BENCHMARKS.md).
+
 ## Project at a glance
 
 | Area | Evidence |

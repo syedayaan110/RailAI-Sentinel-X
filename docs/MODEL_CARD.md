@@ -23,7 +23,7 @@ The optional user-data trainer creates the same quantile outputs from supported 
 ## Training data
 
 - Synthetic fallback: generated in memory from seeded mathematical rules.
-- User-data model: only present after an authorized training run from a documented, labelled archive. No such private archive or dataset-trained model artifact is bundled in the public repository by default.
+- User-data model: only present after an authorized training run from a documented, labelled archive. The private lab archive and its fitted model are excluded from the public repository. The passenger model is bundled separately.
 
 ## Separate camera model
 

@@ -1,6 +1,6 @@
 # RailAI Sentinel X 7.0
 
-[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
+[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) · [GitHub releases](https://github.com/syedayaan110/RailAI-Sentinel-X/releases) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
@@ -69,7 +69,7 @@ node --test tests/onboard.test.cjs
 curl -s http://127.0.0.1:8000/api/v7/model
 ```
 
-[Verified release checks](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/50840594945) · [Tests](tests/) · [Training](training/) · [Backend](src/sentinelx/) · [Frontend](public/) · [Android](mobile/android/) · [Documentation](docs/INDEX.md) · [Release notes](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
+[Verified release checks](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/50840594945) · [Tests](tests/) · [Training](training/) · [Backend](src/sentinelx/) · [Frontend](public/) · [Android](mobile/android/) · [Documentation](docs/INDEX.md) · [Five-minute review](docs/REVIEWER_GUIDE.md) · [Release notes](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Attribution and limitations
 

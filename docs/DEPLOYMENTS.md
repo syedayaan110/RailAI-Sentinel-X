@@ -19,9 +19,9 @@ Keep provider credentials in the Vercel environment. A deployment preview withou
 ## Previous lab releases
 
 
-[Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/) — homepage and /api/health returned HTTP 200 on 21 December 2026. The API reports synthetic-demo mode. Full feature testing and production alias mapping are not established for this snapshot.
+[Open the archived lab](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/) — homepage and /api/health returned HTTP 200 on 21 December 2026. The API reports synthetic-demo mode. Full feature testing and production alias mapping are not established for this snapshot.
 
-## Production versions
+### Archived versions
 
 | Release | State | Direct deployment | Vercel deployment ID | Release note |
 |---|---|---|---|---|

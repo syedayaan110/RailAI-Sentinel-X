@@ -10,7 +10,7 @@ Use the [tracker](https://railai-sentinel-x.vercel.app) for RailRadar status, op
 
 > **Previous deployment** [Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). Homepage and backend health endpoint returned HTTP 200 on 21 December 2026. The backend reports synthetic-demo mode; individual features have not been exhaustively tested. See [deployment history](DEPLOYMENTS.md).
 
-This guide describes what the current compact V6.3 browser UI actually exposes. It separates working research tools from capability checks and limitations.
+The sections below describe the [research lab](https://railai-sentinel-x.vercel.app/lab) preserved from V6.3. Its simulated experiments run separately from the passenger tracker.
 
 ## 1. ETA lab
 
@@ -58,4 +58,4 @@ Shows model status, provenance and available metrics. Do not compare synthetic-d
 
 ## Safety boundary
 
-The application is a research/demo prototype. It does not control trains, signals, points, interlocking, brakes or movement authority. No detection result should be used to make safety-critical railway decisions.
+RailAI provides passenger information and research tools. It does not control trains, signals, points, interlocking, brakes or movement authority. No detection result should be used to make safety-critical railway decisions.

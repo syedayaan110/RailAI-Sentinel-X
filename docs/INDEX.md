@@ -2,7 +2,7 @@
 
 [Passenger release](../CHANGELOG.md) · [Installation](../mobile/android/README.md) · [API guide](API_REFERENCE.md) · [Speed and halts](GPS_TRACKING.md) · [Data audit and training](DATASETS.md) · [History](HISTORICAL_ANALYSIS.md) · [Privacy](PRIVACY.md) · [Journal](CONTRIBUTIONS.md) · [Troubleshooting](TROUBLESHOOTING.md)
 
-[Live tracker and learning setup](TRACKER.md)
+[Live tracker and learning setup](TRACKER.md) · [Five-minute project review](REVIEWER_GUIDE.md) · [Release downloads](https://github.com/syedayaan110/RailAI-Sentinel-X/releases)
 
 This is the ordered reading path for RailAI Sentinel X. Start at the top if you are new to the repository; use the later sections as implementation references.
 
@@ -11,13 +11,13 @@ This is the ordered reading path for RailAI Sentinel X. Start at the top if you 
 **[Beginner walkthrough](BEGINNER_GUIDE.md)** — plain-English explanations, demo tour, setup, sample API request and troubleshooting.
 
 1. [Quickstart](QUICKSTART.md) — prerequisites, installation, local server and tests.
-2. [Feature guide](FEATURES.md) — UI tabs, camera AI, device capabilities and boundaries.
+2. [Feature guide](FEATURES.md) — passenger features, device support and separate lab experiments.
 
 ## B. Understand the system
 
 3. [Architecture](ARCHITECTURE.md) — browser UI, FastAPI routes and Python modules.
 4. [Model card](MODEL_CARD.md) — model types, intended use and known limits.
-5. [Benchmark methodology](BENCHMARKS.md) — how synthetic and user-data metrics differ.
+5. [Benchmark methodology](BENCHMARKS.md) — next-stop forecasts, platform and halt results, and separate synthetic tests.
 
 ## C. Understand data and risk
 
@@ -28,7 +28,7 @@ This is the ordered reading path for RailAI Sentinel X. Start at the top if you 
 ## D. Operate and evolve
 
 9. [Roadmap](ROADMAP.md) — outstanding engineering and validation work.
-10. [Release provenance](RELEASE_PROVENANCE.md) — V5 archive, V6.1, V6.2 and V6.3 history.
+10. [Release provenance](RELEASE_PROVENANCE.md) — the 7.0 passenger tracker and the earlier lab releases.
 11. [Deployment register](DEPLOYMENTS.md) — current and archived Vercel snapshots.
 
 ## Repository entry points

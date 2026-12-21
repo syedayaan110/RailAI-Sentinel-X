@@ -1,4 +1,4 @@
-<!-- Copy this file into a public repository named exactly "syedayaan110" as README.md to activate your GitHub profile README. -->
+<!-- Optional example. The maintained profile is at https://github.com/syedayaan110/syedayaan110 -->
 <div align="center">
   <img src="https://raw.githubusercontent.com/syedayaan110/RailAI-Sentinel-X/main/assets/ultra-instinct-banner.svg" alt="Ultra Instinct inspired silver, blue and violet energy banner" width="100%">
   <h1>Hey, I'm Ayaan 👋</h1>
@@ -13,9 +13,11 @@
 
 ## ⚡ Current arc
 
-**[RailAI Sentinel X](https://github.com/syedayaan110/RailAI-Sentinel-X)** is my railway-inspired research and decision-support prototype. It brings together delay-estimation experiments, sensor fusion, browser-based object detection and simulation tools.
+**[RailAI Sentinel X](https://github.com/syedayaan110/RailAI-Sentinel-X)** began as our internal Smart India Hackathon team project. I coordinated team responsibilities and communication. Version 7.0 brings RailRadar train reports, an interactive map, station histories and LightGBM next-stop estimates to an installable web app and Android preview. Development used AI coding assistance.
 
-- [Open the live research demo](https://railai-sentinel-x.vercel.app)
+- [Track a train](https://railai-sentinel-x.vercel.app)
+- [Try the beginner guide](https://github.com/syedayaan110/RailAI-Sentinel-X/blob/main/docs/BEGINNER_GUIDE.md)
+- [Download the Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases)
 - [Read the project documentation](https://github.com/syedayaan110/RailAI-Sentinel-X/tree/main/docs)
 - [Explore the release and deployment history](https://github.com/syedayaan110/RailAI-Sentinel-X/blob/main/docs/DEPLOYMENTS.md)
 

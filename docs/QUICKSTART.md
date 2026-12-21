@@ -31,7 +31,8 @@ Open:
 - Research lab at http://127.0.0.1:8000/lab
 - API schema: http://127.0.0.1:8000/docs
 - Health endpoint: http://127.0.0.1:8000/api/health
-- Model status: http://127.0.0.1:8000/api/model/status
+- Passenger model at http://127.0.0.1:8000/api/v7/model
+- Research lab model at http://127.0.0.1:8000/api/model/status
 
 The UI and API are served by the FastAPI application. Camera AI libraries and model weights are loaded in the browser on demand when detection is started.
 
@@ -44,7 +45,11 @@ python -m pytest
 
 CI uses Python 3.12 and 3.14. Run both locally when those interpreters are available.
 
-## 5. Inspect real-data archives
+## 5. Rebuild the passenger model
+
+The app includes a trained model and history summaries. To recreate them, follow the [public archive workflow](DATASETS.md#rebuild-on-linux-with-python-312). The next two sections cover optional research lab training.
+
+### Inspect private archives
 
 Do not put private source archives in the public repository. Keep the original archive unchanged and store it in a private location.
 
@@ -56,7 +61,7 @@ python -m sentinelx.realdata inspect "path/to/railway-data.zip"
 
 Only supported, documented labelled CSV/TSV columns can enter supervised training. The audit records unsupported formats and schema mismatches rather than guessing labels.
 
-## 6. Train a model
+## 6. Train an optional lab model
 
 ~~~bash
 python -m sentinelx.realdata train "path/to/railway-data.zip" --output-dir .

@@ -10,7 +10,7 @@ The deployment uses Vercel functions and instance-local storage. A persistent Po
 
 ## Research lab
 
-RailAI Sentinel X is a compact browser research UI backed by a FastAPI service and a modular Python package. The preserved lab is labelled V6.3; the Python API/package and supervised training pipeline retain the V6.2 implementation line.
+The 7.0 application retains the [V6.3 research lab](https://railai-sentinel-x.vercel.app/lab) for separate experiments. The diagram below covers that lab. The passenger tracker uses the live and historical services described above.
 
 ~~~text
 Research lab (public/lab.html)
@@ -31,7 +31,7 @@ FastAPI (app.py)
 
 ## Browser boundary
 
-The static UI is served by FastAPI from public/index.html. ETA, fusion, corridor, drift, health and model operations call the API. Camera object detection is deliberately separate: TensorFlow.js and COCO-SSD run inside the browser tab and camera frames are not sent to the FastAPI API. Geolocation remains a local browser observation. The WebXR feature checks depth-sensing availability but does not ingest depth maps into the prediction model.
+The home page uses public/index.html for passengers. The separate lab opens public/lab.html. ETA, fusion, corridor, drift, health and model operations call the API. Camera object detection is deliberately separate: TensorFlow.js and COCO-SSD run inside the browser tab and camera frames are not sent to the FastAPI API. Geolocation remains a local browser observation. The WebXR feature checks depth-sensing availability but does not ingest depth maps into the prediction model.
 
 ## Backend boundary
 
@@ -44,8 +44,8 @@ The static UI is served by FastAPI from public/index.html. ETA, fusion, corridor
 
 ## Prediction model variants
 
-The default service can run the synthetic demonstration model. An authorized user-data model is loaded only when the expected model artifact exists and passes the service's model checks. The browser's COCO-SSD camera model is an entirely separate object detector and is not used by ETA prediction.
+The lab endpoint `/api/predict` can run a synthetic demonstration model. The passenger endpoint `/api/v7/arrival` uses the exported LightGBM model. An authorized user-data model is loaded only when the expected model artifact exists and passes the service's model checks. The browser's COCO-SSD camera model is an entirely separate object detector and is not used by ETA prediction.
 
 ## Important omissions
 
-There is no live train-position feed, signalling or interlocking integration, actuator/control endpoint, train movement authority interface or safety assurance case. The corridor simulator is an abstract single-resource experiment and omits real operational constraints.
+The tracker displays RailRadar reports for passenger information. RailAI has no access to signalling, interlocking or train controls. The corridor simulator is an abstract single-resource experiment and omits real operational constraints.

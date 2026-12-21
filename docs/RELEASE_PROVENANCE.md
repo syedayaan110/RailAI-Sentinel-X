@@ -1,6 +1,10 @@
 # Release provenance and history
 
-## 7.0.0
+## 7.0.0 passenger release
+
+[Live tracker](https://railai-sentinel-x.vercel.app/) · [GitHub releases and Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases) · [Changelog](../CHANGELOG.md)
+
+The passenger tracker combines RailRadar reports, an archive of 92 selected services and a next-stop model. The native Android package is a preview. For the exact evidence behind the release, see the [review guide](REVIEWER_GUIDE.md).
 
 AI-assisted engineering, dataset profiling, training and testing on the existing RailAI project. The public archive is independently collected and the Android preview is a new build. [Source, test runs and deployment mapping](DEPLOYMENTS.md).
 
@@ -22,10 +26,10 @@ V6.2 hardened the ZIP inventory and nested-archive workflow, added duplicate-awa
 
 V6.3 returns the frontend to the compact tabbed lab layout, keeps the railway gallery in a horizontal strip, adds a dedicated Camera AI tab and separates the device hub. Camera inference is browser-local TensorFlow.js + COCO-SSD; it is not a railway safety detector. The backend and user-data training implementation remain on the V6.2 Python package line.
 
-## Current production mapping
+## Production domain and archived lab snapshots
 
 - Permanent project domain: https://railai-sentinel-x.vercel.app
-- Current V6.3 update on 13 December 2026 — https://railai-sentinel-5tdvelatq-ayaan-hasan.vercel.app
+- Archived V6.3 update from 13 December 2026 — https://railai-sentinel-5tdvelatq-ayaan-hasan.vercel.app
 - Original V6.3 build — https://railai-sentinel-7idfwj0e4-ayaan-hasan.vercel.app
 - V6.2 historical deployment: https://railai-sentinel-8gk0h2aur-ayaan-hasan.vercel.app
 - V6.1 historical deployment: https://railai-sentinel-frp0v8tda-ayaan-hasan.vercel.app

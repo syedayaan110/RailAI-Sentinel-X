@@ -2,7 +2,7 @@
 
 ## 7.0.0 · 21 December 2026
 
-[Web app](https://railai-sentinel-x.vercel.app/) · [Source release](https://github.com/syedayaan110/RailAI-Sentinel-X/commit/bba6758b85e17b3c2b9d42b78a8bbfc8ca848ca8) · [Android installation](mobile/android/README.md)
+[Web app](https://railai-sentinel-x.vercel.app/) · [Source release](https://github.com/syedayaan110/RailAI-Sentinel-X/commit/bba6758b85e17b3c2b9d42b78a8bbfc8ca848ca8) · [Android installation](mobile/android/README.md) · [Release downloads](https://github.com/syedayaan110/RailAI-Sentinel-X/releases)
 
 * The passenger tracker is now the home screen. The previous lab remains at /lab. The FastAPI build preset serves both static content and API endpoints.
 * Search by number, find historical services, explore a Leaflet route, check provider freshness and compare upcoming stops. Saved trip information is marked separately.
