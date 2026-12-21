@@ -1,0 +1,922 @@
+{
+ "11077.csv": {
+  "sha256": "81298e730154326f20bb9119c1d3263c0c54035f62a4fe8e5ebf43b9195aa734",
+  "rows": 67370,
+  "duplicates": 396,
+  "unreported": 8608,
+  "observed": 48360,
+  "pairs": 38299,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "11078.csv": {
+  "sha256": "f8d2cd82215647d1b2f42612a0bc6e2243ed2c7d06365fbb7b5dbfdf6adb077d",
+  "rows": 66269,
+  "duplicates": 264,
+  "unreported": 8078,
+  "observed": 51039,
+  "pairs": 42021,
+  "start": "2020-01-03",
+  "end": "2026-08-31"
+ },
+ "12001.csv": {
+  "sha256": "e7bccdfc233015d2c83f5ca02d8726505629fb2f4bb242e15404e8cad5a84401",
+  "rows": 18936,
+  "duplicates": 84,
+  "unreported": 4124,
+  "observed": 11695,
+  "pairs": 8562,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12002.csv": {
+  "sha256": "4e5908c672db1388d240fb6bc03ebe09125d3359da51eb847595d0ec33dadd25",
+  "rows": 22008,
+  "duplicates": 84,
+  "unreported": 6350,
+  "observed": 13205,
+  "pairs": 10148,
+  "start": "2020-01-01",
+  "end": "2026-09-01"
+ },
+ "12003.csv": {
+  "sha256": "7f065d0803f2170a33489fa23f34311aadd434f5562bf5c7c6eb37f281080874",
+  "rows": 12788,
+  "duplicates": 70,
+  "unreported": 3487,
+  "observed": 5918,
+  "pairs": 3688,
+  "start": "2020-01-09",
+  "end": "2026-08-31"
+ },
+ "12004.csv": {
+  "sha256": "98406916edeca894f61f8d7f338e24496a6978bcd8a100dd9b89778baad7710f",
+  "rows": 12529,
+  "duplicates": 70,
+  "unreported": 3314,
+  "observed": 5302,
+  "pairs": 3044,
+  "start": "2020-01-12",
+  "end": "2026-09-01"
+ },
+ "12009.csv": {
+  "sha256": "40999c0b4b0298baa0c615496c8c80d6aa7e72a979fcc74ddc2f5c878f77ba7e",
+  "rows": 13340,
+  "duplicates": 70,
+  "unreported": 3870,
+  "observed": 7894,
+  "pairs": 3689,
+  "start": "2020-01-01",
+  "end": "2026-09-01"
+ },
+ "12010.csv": {
+  "sha256": "57593fa3e3d9429aed7d50d2b5d91d101dd167e13d406aeeb2ae5a6c591178d7",
+  "rows": 15346,
+  "duplicates": 70,
+  "unreported": 3894,
+  "observed": 8113,
+  "pairs": 4775,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12027.csv": {
+  "sha256": "466e375e7c258271ca0d6c1a0f4439cc8e279d5ae7d5888162808aa29a245480",
+  "rows": 9108,
+  "duplicates": 36,
+  "unreported": 4996,
+  "observed": 2059,
+  "pairs": 488,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12028.csv": {
+  "sha256": "d1136ee45b6cdf0fcd9d818a8d85258e1d24c689ab498bf79ebb6e557aac79d8",
+  "rows": 9228,
+  "duplicates": 36,
+  "unreported": 3851,
+  "observed": 3023,
+  "pairs": 1150,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12029.csv": {
+  "sha256": "fd14549ba9f268071d704f8bd9697c7d59d6e1827138ae9418166eb1c0875c9b",
+  "rows": 13678,
+  "duplicates": 45,
+  "unreported": 3950,
+  "observed": 6680,
+  "pairs": 3642,
+  "start": "2020-01-01",
+  "end": "2026-09-01"
+ },
+ "12030.csv": {
+  "sha256": "7aaa5f7cbcb1254c81abdc0fc8d9937c41438b65f4498c1c4f5e347d788021f3",
+  "rows": 13635,
+  "duplicates": 45,
+  "unreported": 4491,
+  "observed": 6646,
+  "pairs": 4036,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12049.csv": {
+  "sha256": "385c70df126ada581b7926b43dc5c0ef7f4a2fd1f097c1bb01314c0e9fd2b4c1",
+  "rows": 8040,
+  "duplicates": 25,
+  "unreported": 4255,
+  "observed": 1676,
+  "pairs": 341,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12050.csv": {
+  "sha256": "545918c920dd089f7ffb6fda60754ed2352125fa2d0b3d776ff241c2bdc6b18a",
+  "rows": 5815,
+  "duplicates": 30,
+  "unreported": 2608,
+  "observed": 2400,
+  "pairs": 1075,
+  "start": "2020-01-02",
+  "end": "2026-09-01"
+ },
+ "12123.csv": {
+  "sha256": "bf57fd380488ca2c7e7f6ae36c4e16f5a95055aa36b56d73fb2e0470b7e1c2bc",
+  "rows": 10524,
+  "duplicates": 42,
+  "unreported": 5717,
+  "observed": 3336,
+  "pairs": 1178,
+  "start": "2020-01-03",
+  "end": "2026-08-31"
+ },
+ "12124.csv": {
+  "sha256": "b92f9866cf9e7231a3b5460447451fd59092ba8b89961c9ea93e49a58aa9af99",
+  "rows": 8765,
+  "duplicates": 35,
+  "unreported": 5505,
+  "observed": 1512,
+  "pairs": 118,
+  "start": "2020-01-01",
+  "end": "2026-09-01"
+ },
+ "12137.csv": {
+  "sha256": "77bf6628ae990c4c1ce99fd173af9b9a87a52eb03a53e8478720ebb61d4316fc",
+  "rows": 94756,
+  "duplicates": 385,
+  "unreported": 10189,
+  "observed": 74039,
+  "pairs": 59155,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12138.csv": {
+  "sha256": "17fb77829c88377f543c5884476a0c884c82f479c704763139b2e09dd13d1b23",
+  "rows": 90393,
+  "duplicates": 317,
+  "unreported": 8639,
+  "observed": 68641,
+  "pairs": 53508,
+  "start": "2020-01-06",
+  "end": "2026-08-31"
+ },
+ "12157.csv": {
+  "sha256": "0dc43a65475b679839c260c426a69b39773093b58bb10d440d0a4c3172357e8e",
+  "rows": 8755,
+  "duplicates": 35,
+  "unreported": 3715,
+  "observed": 3376,
+  "pairs": 164,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12158.csv": {
+  "sha256": "0e12e6fcb544e43f663913eb0c140bfc639109430180ab5cb0eb60bc272dc0b5",
+  "rows": 8770,
+  "duplicates": 35,
+  "unreported": 3774,
+  "observed": 2815,
+  "pairs": 968,
+  "start": "2020-01-02",
+  "end": "2026-09-01"
+ },
+ "12259.csv": {
+  "sha256": "1d3bfd58b6201979448c5b9872245af7cc64d246e9d4f56b75b620f7e6031897",
+  "rows": 13455,
+  "duplicates": 65,
+  "unreported": 2775,
+  "observed": 7450,
+  "pairs": 4535,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12260.csv": {
+  "sha256": "be66686407206850eb292a496dc7f4c4ac7667822d700447599dd2ef62940199",
+  "rows": 12922,
+  "duplicates": 65,
+  "unreported": 2800,
+  "observed": 7767,
+  "pairs": 4826,
+  "start": "2020-02-27",
+  "end": "2026-08-31"
+ },
+ "12301.csv": {
+  "sha256": "16b6213a58dbfe2d5cf398fd166185f17e0aeac0235263a79da070daade8d922",
+  "rows": 15150,
+  "duplicates": 70,
+  "unreported": 3791,
+  "observed": 6296,
+  "pairs": 2251,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12302.csv": {
+  "sha256": "751dbe61ae437e13fa478527a0c89261ad5cdde1b74da7a3598f8e0d55f7034a",
+  "rows": 15010,
+  "duplicates": 60,
+  "unreported": 3428,
+  "observed": 7907,
+  "pairs": 4975,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12303.csv": {
+  "sha256": "0f0c5e885c4d7878f5bdab3cb9541a1dbb49ab14f06f7895c7eacac351c00649",
+  "rows": 24933,
+  "duplicates": 78,
+  "unreported": 4784,
+  "observed": 16747,
+  "pairs": 11126,
+  "start": "2020-01-04",
+  "end": "2026-09-01"
+ },
+ "12304.csv": {
+  "sha256": "141629e5904de010a721106b4a6d9e41fece7276b66d45f2b94d63159a922e3e",
+  "rows": 25218,
+  "duplicates": 104,
+  "unreported": 4213,
+  "observed": 17364,
+  "pairs": 13019,
+  "start": "2020-01-02",
+  "end": "2026-08-30"
+ },
+ "12305.csv": {
+  "sha256": "fc2646bf4d7d5b7a48c1874237621288069720d6555d44dd45b970beb6905cca",
+  "rows": 2460,
+  "duplicates": 0,
+  "unreported": 644,
+  "observed": 1116,
+  "pairs": 638,
+  "start": "2020-02-16",
+  "end": "2026-08-30"
+ },
+ "12306.csv": {
+  "sha256": "eac6b310710c6107236b245bb44921b3ea0a94744ad46a2718137f47402279aa",
+  "rows": 2450,
+  "duplicates": 10,
+  "unreported": 567,
+  "observed": 950,
+  "pairs": 520,
+  "start": "2020-02-07",
+  "end": "2026-08-28"
+ },
+ "12309.csv": {
+  "sha256": "95f8c31621bf66a634e2eb4d51b76a78f8800bc9a00e235165b4c0b3f992ca19",
+  "rows": 14208,
+  "duplicates": 56,
+  "unreported": 5703,
+  "observed": 2986,
+  "pairs": 709,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12310.csv": {
+  "sha256": "1459a5385583889ca72fb199865b6136e69c689de96ea3b2d3e4c52429bdac7c",
+  "rows": 12543,
+  "duplicates": 44,
+  "unreported": 5903,
+  "observed": 4120,
+  "pairs": 2105,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12313.csv": {
+  "sha256": "f1258bdb2a41435f5bff925bb786982be53f97cf0a1d8ba7fe4793c6d905d331",
+  "rows": 15948,
+  "duplicates": 63,
+  "unreported": 4226,
+  "observed": 5132,
+  "pairs": 1467,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12314.csv": {
+  "sha256": "42ee227baf9a1093378cc251ef336eb0c5f518c0a5215b4a87db5adf40da5296",
+  "rows": 15570,
+  "duplicates": 63,
+  "unreported": 3859,
+  "observed": 7469,
+  "pairs": 3862,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12381.csv": {
+  "sha256": "9a2dd6433c2acdc6421cba76605a7a4b92e1deb19ec0e46254780f98b0a90f75",
+  "rows": 16720,
+  "duplicates": 92,
+  "unreported": 2653,
+  "observed": 10366,
+  "pairs": 6746,
+  "start": "2020-01-01",
+  "end": "2026-08-30"
+ },
+ "12382.csv": {
+  "sha256": "582bd227f661291d2bcc6f02ed9919f717bed3f7718168e0ceb505ea6d5d4b11",
+  "rows": 16950,
+  "duplicates": 69,
+  "unreported": 3071,
+  "observed": 10572,
+  "pairs": 7089,
+  "start": "2020-01-03",
+  "end": "2026-08-31"
+ },
+ "12423.csv": {
+  "sha256": "a76e964d4a3be9f667ecd212055c7ded40e8f33663cd750f5b6e057903ad7eb0",
+  "rows": 10764,
+  "duplicates": 52,
+  "unreported": 1470,
+  "observed": 7081,
+  "pairs": 4989,
+  "start": "2020-02-27",
+  "end": "2026-08-31"
+ },
+ "12424.csv": {
+  "sha256": "d41e5921db3e35801ec65527ebb10b68043191458014c39aee006d6a45e2ea54",
+  "rows": 10920,
+  "duplicates": 52,
+  "unreported": 1693,
+  "observed": 6657,
+  "pairs": 4883,
+  "start": "2022-02-01",
+  "end": "2026-08-31"
+ },
+ "12425.csv": {
+  "sha256": "1fe1015e3515bec5fec87d5f9dd3a959f7f597eae70d416ca2d5254c2af353bf",
+  "rows": 10314,
+  "duplicates": 42,
+  "unreported": 3903,
+  "observed": 3533,
+  "pairs": 1518,
+  "start": "2020-01-02",
+  "end": "2026-08-31"
+ },
+ "12426.csv": {
+  "sha256": "0189ec7ddb00c2eb97f8c1a359ea752df2aa91cd8ddc52ac759d2d1658f96d1f",
+  "rows": 10368,
+  "duplicates": 42,
+  "unreported": 4018,
+  "observed": 3134,
+  "pairs": 1426,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12431.csv": {
+  "sha256": "3bcdf2944d25c0db47d652574a4589e3f82f1607e7dcb1690a8f7e81d92089f6",
+  "rows": 11822,
+  "duplicates": 92,
+  "unreported": 1530,
+  "observed": 7103,
+  "pairs": 4578,
+  "start": "2020-01-10",
+  "end": "2026-08-28"
+ },
+ "12432.csv": {
+  "sha256": "71ba933c93b381b8ba0c8e38db6cf8c9036dab699c30b937457c5edb3d9b88e8",
+  "rows": 10971,
+  "duplicates": 69,
+  "unreported": 1252,
+  "observed": 6656,
+  "pairs": 4641,
+  "start": "2020-02-12",
+  "end": "2026-09-01"
+ },
+ "12505.csv": {
+  "sha256": "500547e1c7228cfd12c14d83841f2dad0b8f95e0557d8d578e830ff18df8b0cb",
+  "rows": 12046,
+  "duplicates": 68,
+  "unreported": 1778,
+  "observed": 8346,
+  "pairs": 6778,
+  "start": "2020-02-27",
+  "end": "2026-08-31"
+ },
+ "12506.csv": {
+  "sha256": "8aab5dbd58f791ed4ae686549a2ccf32d21b574fac19f5419a29923da36834a2",
+  "rows": 7750,
+  "duplicates": 0,
+  "unreported": 1810,
+  "observed": 4840,
+  "pairs": 3903,
+  "start": "2022-03-21",
+  "end": "2026-09-01"
+ },
+ "12615.csv": {
+  "sha256": "bf3e38d92313d09682af350eba775c020e3fa7fd063d178168e2a3db83cae193",
+  "rows": 69845,
+  "duplicates": 278,
+  "unreported": 8706,
+  "observed": 51940,
+  "pairs": 39768,
+  "start": "2020-01-05",
+  "end": "2026-08-31"
+ },
+ "12616.csv": {
+  "sha256": "ba00d90c0a1522a90a3333caba2b03113f38655befae2de798b6f0c8f0c3da24",
+  "rows": 50969,
+  "duplicates": 156,
+  "unreported": 6017,
+  "observed": 38264,
+  "pairs": 28742,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12621.csv": {
+  "sha256": "97d55e816e1f6fc9edb34bfeef26054531cce4378fcf666116d3398087e18da6",
+  "rows": 24990,
+  "duplicates": 98,
+  "unreported": 6351,
+  "observed": 13816,
+  "pairs": 8025,
+  "start": "2020-01-03",
+  "end": "2026-08-31"
+ },
+ "12622.csv": {
+  "sha256": "48a2e26fdd7d761e7acde6e2698c8dab829734bff17e81bcca5ccac1c36e4c1e",
+  "rows": 23439,
+  "duplicates": 91,
+  "unreported": 4525,
+  "observed": 12922,
+  "pairs": 6724,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12623.csv": {
+  "sha256": "c044358268f1aac75026a9a6c8249d7d428a6c95f122bff39eb1a4a007a01f70",
+  "rows": 39135,
+  "duplicates": 154,
+  "unreported": 6445,
+  "observed": 26752,
+  "pairs": 20658,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12624.csv": {
+  "sha256": "b1fe3df3bf6678d001fb34c8010d4733750089b7b7725bcbb3c615e41e209ee1",
+  "rows": 40779,
+  "duplicates": 161,
+  "unreported": 6722,
+  "observed": 28940,
+  "pairs": 23319,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12625.csv": {
+  "sha256": "6b2bf31e4c15fe6870192d9ba5213e990681172f28f1c61f7957a630f2f3e650",
+  "rows": 78432,
+  "duplicates": 270,
+  "unreported": 10866,
+  "observed": 55424,
+  "pairs": 43888,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12626.csv": {
+  "sha256": "a266f6b66c10857da8683b8f9d12f5da4f528f022cc2b8ee60dd45389148509f",
+  "rows": 77128,
+  "duplicates": 308,
+  "unreported": 9807,
+  "observed": 55046,
+  "pairs": 40267,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12627.csv": {
+  "sha256": "1908f2171d39b9388a8d65511d95ab2f280ef681e15c89c19a53c8f8da9b8707",
+  "rows": 63630,
+  "duplicates": 252,
+  "unreported": 9411,
+  "observed": 39646,
+  "pairs": 25692,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12628.csv": {
+  "sha256": "ba171f441f39f8d3c4b3044d5ac696b761dd97db448bf70eb8a0c6bafb831286",
+  "rows": 61598,
+  "duplicates": 245,
+  "unreported": 8501,
+  "observed": 42148,
+  "pairs": 28656,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12649.csv": {
+  "sha256": "3a769ad0c3d93a89fe7826af01d5ff4c6662dfa341a6fb2e91bd39895672508e",
+  "rows": 25641,
+  "duplicates": 84,
+  "unreported": 3925,
+  "observed": 16834,
+  "pairs": 12720,
+  "start": "2021-11-17",
+  "end": "2026-08-31"
+ },
+ "12650.csv": {
+  "sha256": "4f53efd0fe6604de4aecd03f6b11f664d108caa03e1c67c5c5645fbc420b2384",
+  "rows": 25766,
+  "duplicates": 84,
+  "unreported": 3568,
+  "observed": 17464,
+  "pairs": 10630,
+  "start": "2021-11-20",
+  "end": "2026-09-01"
+ },
+ "12657.csv": {
+  "sha256": "f7e52221dce8b9cfd1399faa0413d943610c276ae9c342211b63dc55b4929861",
+  "rows": 15831,
+  "duplicates": 63,
+  "unreported": 7404,
+  "observed": 5678,
+  "pairs": 2522,
+  "start": "2020-01-02",
+  "end": "2026-08-31"
+ },
+ "12658.csv": {
+  "sha256": "2c92da4dd5f2c83261c5e0df7dc814fe80e5f28f4b1a2829a3e5fed726996059",
+  "rows": 15813,
+  "duplicates": 63,
+  "unreported": 5633,
+  "observed": 6290,
+  "pairs": 3608,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12723.csv": {
+  "sha256": "483ae15ac41a0f37bd54ddd015aebc49b101bec10013fc76b0120e41561277ca",
+  "rows": 33496,
+  "duplicates": 114,
+  "unreported": 7069,
+  "observed": 21569,
+  "pairs": 15856,
+  "start": "2020-01-01",
+  "end": "2026-09-01"
+ },
+ "12724.csv": {
+  "sha256": "857d6ff044558f7e285bcb11ff41713b7833e6a690bc383be5b3db79f99860ee",
+  "rows": 29764,
+  "duplicates": 119,
+  "unreported": 6619,
+  "observed": 19494,
+  "pairs": 11999,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12839.csv": {
+  "sha256": "d19d2f0428b76c7c4647d09c2ffa0b09cfa608cbcd97e53a9958215f97c3850f",
+  "rows": 62279,
+  "duplicates": 252,
+  "unreported": 5960,
+  "observed": 51204,
+  "pairs": 43053,
+  "start": "2020-01-03",
+  "end": "2026-08-31"
+ },
+ "12840.csv": {
+  "sha256": "cef7cd81a0a1aa1c3e41f3fb5d1abeb007c7b93b74a7e27a45a658a6b1dea1c1",
+  "rows": 64156,
+  "duplicates": 259,
+  "unreported": 8627,
+  "observed": 50078,
+  "pairs": 41049,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12841.csv": {
+  "sha256": "9effad3b66ea4cfb073831a86688a89dcca2e1ad71b5f2250a7451bd50816412",
+  "rows": 29784,
+  "duplicates": 119,
+  "unreported": 5024,
+  "observed": 20892,
+  "pairs": 14514,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12842.csv": {
+  "sha256": "39b147ab30d03fc8833452ca320941918feb28568fdab44dcf853963aa02939a",
+  "rows": 11032,
+  "duplicates": 36,
+  "unreported": 2389,
+  "observed": 7472,
+  "pairs": 5379,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12919.csv": {
+  "sha256": "ee69e83376bf3ca81b65c58d03b3e575488505d986150e2525cfc40e22e2268d",
+  "rows": 87986,
+  "duplicates": 350,
+  "unreported": 9204,
+  "observed": 69971,
+  "pairs": 60064,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12920.csv": {
+  "sha256": "4c35a16220d5c408aed9e3f7aa4184d9b537012350f6bcfb1fddbe0455152ee3",
+  "rows": 85367,
+  "duplicates": 357,
+  "unreported": 10747,
+  "observed": 60782,
+  "pairs": 47971,
+  "start": "2020-01-01",
+  "end": "2026-09-01"
+ },
+ "12951.csv": {
+  "sha256": "56665bf4635e0b9d23f2b670ed31b2579d5b698cb24d0961e28ab0f8c305a36d",
+  "rows": 16092,
+  "duplicates": 63,
+  "unreported": 4570,
+  "observed": 8528,
+  "pairs": 4854,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12952.csv": {
+  "sha256": "af09c7e878dc70f62beb0ba57c6f055d672119f27fce3ae5bfcf2e6ed58403be",
+  "rows": 15939,
+  "duplicates": 63,
+  "unreported": 4228,
+  "observed": 8524,
+  "pairs": 3438,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12953.csv": {
+  "sha256": "73605edabff36b6c9348f5458ff97ad6a91c81813d0eb07031056ead158766f1",
+  "rows": 25270,
+  "duplicates": 98,
+  "unreported": 5295,
+  "observed": 14260,
+  "pairs": 7346,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12954.csv": {
+  "sha256": "60d1b4604b37cd08a04a02581045e95fb07a8ccfe26568e66c681bb0fc968f78",
+  "rows": 25312,
+  "duplicates": 98,
+  "unreported": 4452,
+  "observed": 13305,
+  "pairs": 7444,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12955.csv": {
+  "sha256": "5ed76a059d204fee20d1b3b94223cc0b5651d3727046682a8c4136f6f25a5c5f",
+  "rows": 37317,
+  "duplicates": 147,
+  "unreported": 6549,
+  "observed": 23537,
+  "pairs": 16298,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12956.csv": {
+  "sha256": "148eaf10ffaeef59f78dd0fef72349e093bbea5255ff79876ceb6a650c5a6990",
+  "rows": 37191,
+  "duplicates": 147,
+  "unreported": 4994,
+  "observed": 25226,
+  "pairs": 16645,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12957.csv": {
+  "sha256": "a04d4241f7deb8e787c17ea410bf72c4deb21820a6983fe0c92f55ee0c91de28",
+  "rows": 19708,
+  "duplicates": 77,
+  "unreported": 4912,
+  "observed": 7703,
+  "pairs": 2938,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "12958.csv": {
+  "sha256": "7e25014bd0a071d48efd0a897b601a42e09e13492049575ddd81d74165f9bfba",
+  "rows": 9768,
+  "duplicates": 44,
+  "unreported": 1954,
+  "observed": 4486,
+  "pairs": 2620,
+  "start": "2022-04-01",
+  "end": "2026-08-31"
+ },
+ "16317.csv": {
+  "sha256": "d2453fbe9b5f8017b9cf9972670235fbdc9fdf274c92d7954928fdfafce5775b",
+  "rows": 2856,
+  "duplicates": 0,
+  "unreported": 233,
+  "observed": 2117,
+  "pairs": 1680,
+  "start": "2020-01-03",
+  "end": "2026-08-28"
+ },
+ "16318.csv": {
+  "sha256": "4ee8a3df6747084ee9443c668839f269f123183688269608685fc5cfa18040f2",
+  "rows": 17679,
+  "duplicates": 71,
+  "unreported": 1960,
+  "observed": 11575,
+  "pairs": 8136,
+  "start": "2020-01-13",
+  "end": "2026-08-31"
+ },
+ "16525.csv": {
+  "sha256": "70b678361f413ac98bbacc8b5cf16333cdad8d64cf0ded87089532493e4e5337",
+  "rows": 80458,
+  "duplicates": 329,
+  "unreported": 10501,
+  "observed": 63963,
+  "pairs": 55222,
+  "start": "2020-01-02",
+  "end": "2026-08-31"
+ },
+ "16526.csv": {
+  "sha256": "8094b0a7036df4fd0e78b68edccf2b9670b54c32ffc2ecf6cdf1ac72b66135c9",
+  "rows": 77728,
+  "duplicates": 329,
+  "unreported": 6514,
+  "observed": 64428,
+  "pairs": 56175,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "20607.csv": {
+  "sha256": "50a118304ed3938eefcb971578befc45002ee9416a58bf6f95a172ff5ee92b0b",
+  "rows": 5870,
+  "duplicates": 25,
+  "unreported": 2661,
+  "observed": 2020,
+  "pairs": 700,
+  "start": "2022-11-13",
+  "end": "2026-09-01"
+ },
+ "20608.csv": {
+  "sha256": "3b4c29bf9d8c5301a2db58384487e79e85d8e51c7da1dba0beebc2650a17d046",
+  "rows": 5910,
+  "duplicates": 25,
+  "unreported": 3097,
+  "observed": 1805,
+  "pairs": 457,
+  "start": "2022-11-12",
+  "end": "2026-08-31"
+ },
+ "20701.csv": {
+  "sha256": "60df893338b313c34acc424adbde48365c4db5b312bce8c5c71af1149442e4d5",
+  "rows": 8512,
+  "duplicates": 48,
+  "unreported": 2313,
+  "observed": 4523,
+  "pairs": 2898,
+  "start": "2023-04-10",
+  "end": "2026-08-31"
+ },
+ "20702.csv": {
+  "sha256": "2c8e0f9c6ad8150e3760b14d86e0efb7cfddaf44aeede218467b58cab3d7d351",
+  "rows": 8487,
+  "duplicates": 40,
+  "unreported": 2262,
+  "observed": 4865,
+  "pairs": 3455,
+  "start": "2023-04-09",
+  "end": "2026-08-31"
+ },
+ "20833.csv": {
+  "sha256": "3541569e2ccb130ec46b172c59323a67913034de66f6bbc9d4527e51851d8292",
+  "rows": 8120,
+  "duplicates": 48,
+  "unreported": 2425,
+  "observed": 4400,
+  "pairs": 2260,
+  "start": "2023-01-16",
+  "end": "2026-08-31"
+ },
+ "20834.csv": {
+  "sha256": "c5663b89093b60420c23fcb6eb59d148e0c8a3680f5a59ca69bf5f1dce331fc5",
+  "rows": 8191,
+  "duplicates": 48,
+  "unreported": 2273,
+  "observed": 4612,
+  "pairs": 2637,
+  "start": "2023-01-16",
+  "end": "2026-08-31"
+ },
+ "22221.csv": {
+  "sha256": "cf1e39825cf404e23dfb8b75d478ba8c66c1d8ab2fd4757812eb4d7e9ab894df",
+  "rows": 19327,
+  "duplicates": 77,
+  "unreported": 4426,
+  "observed": 11179,
+  "pairs": 6713,
+  "start": "2020-01-06",
+  "end": "2026-08-31"
+ },
+ "22222.csv": {
+  "sha256": "6122e7fb3fec8190d8831cc55c22209edce52add5a40081027a1ecae2f05f954",
+  "rows": 19215,
+  "duplicates": 66,
+  "unreported": 4385,
+  "observed": 11678,
+  "pairs": 7736,
+  "start": "2020-01-05",
+  "end": "2026-08-31"
+ },
+ "22435.csv": {
+  "sha256": "5377d1d80e73905fea6732b6ffb0776b3ea66a1d30af9c3c2ac7187fdb9a3dcd",
+  "rows": 6899,
+  "duplicates": 25,
+  "unreported": 3191,
+  "observed": 2069,
+  "pairs": 713,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "22436.csv": {
+  "sha256": "1759c7d02cebad460f8913483bf65e1e02afd81e0fd2e1afb8f3785915fb1bfa",
+  "rows": 6165,
+  "duplicates": 25,
+  "unreported": 2771,
+  "observed": 1888,
+  "pairs": 699,
+  "start": "2020-01-03",
+  "end": "2026-09-01"
+ },
+ "22439.csv": {
+  "sha256": "90e2774fb3eaf070cd171aaa0c9c8c3e898e68c1ea0b8786ede30b39772c60a0",
+  "rows": 4943,
+  "duplicates": 8,
+  "unreported": 1544,
+  "observed": 2026,
+  "pairs": 1105,
+  "start": "2020-01-26",
+  "end": "2026-09-01"
+ },
+ "22440.csv": {
+  "sha256": "629ec902999377a949ca0b37c174bf6f7e938cc83543394deb66a2c2c87e8204",
+  "rows": 5472,
+  "duplicates": 8,
+  "unreported": 1797,
+  "observed": 2615,
+  "pairs": 1789,
+  "start": "2020-01-02",
+  "end": "2026-08-31"
+ },
+ "22549.csv": {
+  "sha256": "b078584b9b5a44f790fd3792b71476debb2d6999d29e9646e3de4426093c0f30",
+  "rows": 6828,
+  "duplicates": 49,
+  "unreported": 2950,
+  "observed": 1358,
+  "pairs": 264,
+  "start": "2023-07-10",
+  "end": "2026-09-01"
+ },
+ "22550.csv": {
+  "sha256": "e0b02d666b8c7c5ef5beefa31d86b2fce468befc02771a6c3cc495b7be298001",
+  "rows": 6804,
+  "duplicates": 49,
+  "unreported": 2712,
+  "observed": 1644,
+  "pairs": 554,
+  "start": "2023-07-09",
+  "end": "2026-08-31"
+ },
+ "22691.csv": {
+  "sha256": "66e506d592a03cd071c75c973c4b11caae0e9eee808bedfe91660bf6eee9c1b7",
+  "rows": 30906,
+  "duplicates": 119,
+  "unreported": 5527,
+  "observed": 18480,
+  "pairs": 9762,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ },
+ "22692.csv": {
+  "sha256": "74b1d8bb75345c0f21ef3dafbf8e3890aad4155764eb28ab227954d33e04c91e",
+  "rows": 29274,
+  "duplicates": 119,
+  "unreported": 4626,
+  "observed": 19801,
+  "pairs": 12813,
+  "start": "2020-01-01",
+  "end": "2026-08-31"
+ }
+}

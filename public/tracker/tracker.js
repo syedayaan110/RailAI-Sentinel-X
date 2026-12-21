@@ -33,6 +33,7 @@ const mobile = matchMedia("(max-width:760px)");
 const active = () => board && !board.sample && board.trip.status === "running";
 const valid = () =>
   active() &&
+  !board.offline &&
   board.learning.fresh &&
   Date.now() - Date.parse(board.trip.lastUpdatedAt) <= 900000;
 const notice = (value) => {
@@ -52,14 +53,16 @@ function tick() {
   };
   text(
     "mode",
-    status[t.status] ||
-      (live
-        ? "Live report"
-        : t.trackingMode === "simulated"
-          ? "Simulated"
-          : t.isLive
-            ? "Last report"
-            : "Schedule only"),
+    board.offline
+      ? "Saved trip"
+      : status[t.status] ||
+          (live
+            ? "Live report"
+            : t.trackingMode === "simulated"
+              ? "Simulated"
+              : t.isLive
+                ? "Last report"
+                : "Schedule only"),
   );
   $("mode").classList.toggle("live", live);
   const when = t.lastUpdatedAt;
@@ -141,7 +144,7 @@ async function lookup(request, repeat = false) {
   if (!repeat) $("auto").checked = false;
   notice("");
   $("track").disabled = $("refresh").disabled = true;
-  $("track").lastChild.textContent = "Checking…";
+  $("trackLabel").textContent = "Checking…";
   try {
     const response = await fetch("/api/live/track", {
       method: "POST",
@@ -173,12 +176,19 @@ async function lookup(request, repeat = false) {
   } finally {
     busy = false;
     $("track").disabled = $("refresh").disabled = false;
-    $("track").lastChild.textContent = "Track train";
+    $("trackLabel").textContent =
+      document.documentElement.lang === "hi" ? "खोजें" : "Track train";
   }
 }
 $("lookup").onsubmit = (e) => {
   e.preventDefault();
-  lookup({ number: $("number").value, start: $("start").value || null });
+  const n = $("number").value.trim().split(" ")[0];
+  if (!/^[0-9]{5,6}$/.test(n)) {
+    window.findService?.(true);
+    return;
+  }
+  $("suggest").hidden = true;
+  lookup({ number: n, start: $("start").value || null });
 };
 $("refresh").onclick = () => lookup(query, true);
 
@@ -259,6 +269,7 @@ function render() {
     ].join("  ·  "),
   );
   if (sample) {
+    $("mode").classList.remove("live");
     text("mode", "Sample data");
     text("stamp", "Search above for a live trip");
   } else tick();
@@ -323,12 +334,39 @@ function render() {
       timeCell(...arrival(s)),
       elt("span", s.platform || "—"),
     );
+    const scheduled = s.scheduledArrival || s.scheduledDeparture;
+    const when = arrival(s)[0];
+    const end = stops.at(-1)?.distance;
+    const more = [];
+    if (when && scheduled) {
+      const minutes = Math.round(
+        (Date.parse(when) - Date.parse(scheduled)) / 60000,
+      );
+      more.push(
+        minutes === 0
+          ? "On time"
+          : Math.abs(minutes) + " min " + (minutes > 0 ? "late" : "early"),
+      );
+    }
+    if (s.scheduledArrival && s.scheduledDeparture)
+      more.push(
+        Math.round(
+          (Date.parse(s.scheduledDeparture) - Date.parse(s.scheduledArrival)) /
+            60000,
+        ) + " min stop",
+      );
+    if (end != null && s.distance != null)
+      more.push(Math.round(end - s.distance) + " km left");
+    if (more.length) station.append(elt("small", more.join(" · ")));
     row.onclick = () => select(s, row);
     list.append(row);
   });
   if (!stops.length)
     list.append(elt("p", "No station timeline supplied.", "note"));
-  list.scrollTop = Math.max(0, (stops.indexOf(next) - 2) * 69);
+  const first = list.children[Math.max(0, stops.indexOf(next) - 1)];
+  list.scrollTop = first
+    ? first.offsetTop - list.firstElementChild.offsetTop
+    : 0;
   const f = next?.forecast;
   text(
     "forecast",
@@ -368,6 +406,9 @@ function render() {
         : ""),
   );
   draw(stops, t.status === "running" ? here : null);
+  window.onboardTrip?.(board);
+  window.researchTrip?.(board);
+  window.journeyChanged?.(board);
 }
 function fit() {
   if (map && points.length && $("map").offsetWidth) {

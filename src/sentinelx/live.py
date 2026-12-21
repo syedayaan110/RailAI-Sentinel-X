@@ -9,6 +9,7 @@ from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat, ValidationErr
 
 from .arrival import annotate
 from .live_store import storage_mode, transaction
+from .passenger import next_prediction
 
 router = APIRouter(prefix="/api/live", tags=["Train tracker"])
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -163,6 +164,7 @@ def track(query: Query, response: Response):
         result = {
             "trip": trip.model_dump(mode="json"),
             "learning": learning,
+            "arrival_model": next_prediction(trip, learning["fresh"]),
             "fetched": now.isoformat(),
             "cached": False,
         }

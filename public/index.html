@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#063d42" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/tracker/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>Train tracker | RailAI Sentinel X</title>
     <link rel="stylesheet" href="/tracker/tracker.css" />
     <link
@@ -20,6 +21,12 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     ></script>
     <script defer src="/tracker/tracker.js"></script>
+    <link rel="stylesheet" href="/tracker/passenger.css" />
+    <link rel="stylesheet" href="/tracker/onboard.css" />
+    <link rel="stylesheet" href="/tracker/research.css" />
+    <script defer src="/tracker/onboard.js"></script>
+    <script defer src="/tracker/research.js"></script>
+    <script defer src="/tracker/passenger.js"></script>
   </head>
   <body>
     <svg
@@ -68,36 +75,41 @@
             ><svg><use href="#train" /></svg></span
           ><span>Rail<span>AI</span><small>SENTINEL X</small></span></a
         >
-        <nav>
-          <a href="/" aria-current="page"
-            ><svg><use href="#train" /></svg>Train tracker</a
-          >
-          <button id="saved">
-            <svg><use href="#bookmark" /></svg>Saved
-          </button>
-          <a href="/lab.html"
-            ><svg><use href="#lab" /></svg><span>Research</span> Lab</a
-          >
+        <nav aria-label="Journey tools">
+          <a href="#lookup" aria-current="page" data-hi="ट्रेन">Tracker</a>
+          <a href="#onboard" data-hi="गति">Speed</a>
+          <a href="#past" data-hi="इतिहास">History</a>
+          <a href="#why" data-hi="देरी">Delay</a>
         </nav>
+        <div class="prefs">
+          <button id="saved" aria-label="Saved trains">
+            <svg><use href="#bookmark" /></svg>
+          </button>
+          <button id="language">हिन्दी</button
+          ><button id="theme" aria-label="Switch theme">◐</button>
+        </div>
         <time id="clock"></time>
       </div>
     </header>
     <section class="hero">
       <div class="wrap">
-        <h1>Track your train<span>.</span></h1>
-        <p>Follow the route and check upcoming arrivals across India.</p>
+        <h1 data-hi="अपनी ट्रेन खोजें">Track your train<span>.</span></h1>
+        <p data-hi="अपने सफ़र का रास्ता और आगमन का समय देखें।">
+          Follow the route and check upcoming arrivals across India.
+        </p>
         <form id="lookup">
           <label
             ><svg><use href="#train" /></svg
             ><span
-              >Train number<input
+              ><span data-hi="नंबर या नाम">Number, name or station</span
+              ><input
                 type="text"
                 placeholder="e.g. 12002"
                 required
-                inputmode="numeric"
-                pattern="[0-9]{5,6}"
-                maxlength="6"
+                list="matches"
+                maxlength="64"
                 id="number"
+                aria-label="Train number, name or station"
                 autocomplete="off" /></span
           ></label>
           <label
@@ -109,16 +121,23 @@
                 aria-describedby="dateHint" /></span
           ></label>
           <button class="primary" id="track">
-            <svg><use href="#search" /></svg>Track train
+            <svg><use href="#search" /></svg
+            ><span data-hi="खोजें" id="trackLabel">Track train</span>
           </button>
         </form>
+        <datalist id="matches"></datalist>
+        <div id="suggest" hidden></div>
         <small id="dateHint"
-          >Use the departure date at the first station. Leave blank for the
-          current run.</small
+          >Date is optional. Use the train’s departure date at its
+          origin.</small
         >
       </div>
     </section>
     <main class="wrap">
+      <p id="offline" hidden>
+        Offline · Saved reports may be out of date. GPS can still work.
+      </p>
+      <section id="onboard"></section>
       <p id="message" role="alert" hidden></p>
       <noscript>Enable JavaScript to view trains and maps.</noscript>
       <article id="board" hidden>
@@ -146,11 +165,19 @@
           </div>
         </div>
         <div class="strip">
-          <div><small>Last location</small><b id="where"></b></div>
-          <div><small>Current delay</small><b id="late"></b></div>
-          <div><small>Next halt</small><b id="next"></b></div>
-          <div><small>Expected arrival</small><b id="eta"></b></div>
+          <div>
+            <small data-hi="पिछला स्थान">Last location</small><b id="where"></b>
+          </div>
+          <div><small data-hi="देरी">Current delay</small><b id="late"></b></div>
+          <div>
+            <small data-hi="अगला स्टेशन">Next halt</small><b id="next"></b>
+          </div>
+          <div>
+            <small data-hi="अनुमानित आगमन">Expected arrival</small
+            ><b id="eta"></b>
+          </div>
         </div>
+        <div id="updates" role="status"></div>
         <div id="alerts"></div>
         <label id="autoBox" hidden
           ><input type="checkbox" id="auto" />Refresh every 5 min while visible
@@ -193,6 +220,7 @@
                 <svg><use href="#spark" /></svg>RailAI arrival forecast
               </h3>
               <p id="forecast"></p>
+              <p id="range"></p>
               <details>
                 <summary>How RailAI learns</summary>
                 <p id="learning"></p>
@@ -200,8 +228,85 @@
             </section>
           </div>
         </div>
+        <div class="intel">
+          <section class="panel insight" id="why">
+            <h3 data-hi="मेरी ट्रेन लेट क्यों है?">Why is my train late?</h3>
+            <p id="delta"></p>
+            <small id="cause"></small>
+          </section>
+          <section class="panel insight">
+            <h3 data-hi="प्लेटफ़ॉर्म">Platform guide</h3>
+            <p id="platformLive"></p>
+            <small id="platformHint"></small>
+          </section>
+        </div>
+        <div class="tools">
+          <button id="keep">Save trip offline</button
+          ><button id="recall" hidden>View saved trip</button
+          ><button id="forget" hidden>Clear offline data</button>
+        </div>
       </article>
+      <section id="past" class="panel insight">
+        <h3 data-hi="पिछली यात्राएँ">Journey history</h3>
+        <p id="archiveInfo">
+          Explore historical reports for selected services. Dates refer to the
+          train’s start at origin.
+        </p>
+        <div class="filters">
+          <label
+            >Train<input
+              type="text"
+              inputmode="numeric"
+              id="pastNo"
+              maxlength="6"
+              value="12002"
+          /></label>
+          <button id="showHistory">Load history</button>
+          <label>Station<select id="stationChoice"></select></label>
+          <label
+            >Window<select id="windowChoice">
+              <option value="30">30 days</option>
+              <option value="7">7 days</option>
+              <option value="90">90 days</option>
+              <option value="365">365 days</option>
+              <option value="all">All dates</option>
+            </select></label
+          >
+        </div>
+        <div id="historyBody" aria-live="polite"></div>
+        <details id="custom">
+          <summary>Find journeys by date</summary>
+          <div class="filters">
+            <label>From<input type="date" id="fromDate" /></label
+            ><label>To<input type="date" id="toDate" /></label
+            ><button id="queryDates">Find records</button>
+          </div>
+          <p id="customNote">
+            A custom lookup checks the train’s archived records on Hugging Face.
+          </p>
+          <div id="customRows"></div>
+        </details>
+      </section>
+      <section id="contributions"></section>
+      <section class="install panel insight">
+        <h3 data-hi="ऐप डाउनलोड करें">Take RailAI with you</h3>
+        <p>
+          Save this page to your home screen for offline speed readings. Android
+          users can also try the Android 11+ preview. It has not been field-tested. Future builds may require reinstalling.
+        </p>
+        <div class="tools">
+          <button id="pwa">Install web app</button
+          ><a href="/RailAI-7-Android.apk" download>Android preview APK ↓</a>
+        </div>
+        <p id="installHelp" role="status"></p>
+      </section>
       <footer>
+        <div class="tools">
+          <a href="/lab.html">Research Lab</a><a href="/docs">API docs</a
+          ><a href="https://github.com/syedayaan110/RailAI-Sentinel-X/blob/main/docs/PRIVACY.md"
+            >Source &amp; privacy</a
+          >
+        </div>
         <span>RailAI Sentinel X · Independent passenger guide</span>
         <a href="https://railradar.in/docs/live-train-status"
           >Live data by RailRadar ↗</a

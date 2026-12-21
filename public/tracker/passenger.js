@@ -1,0 +1,566 @@
+"use strict";
+(() => {
+  const cache = (key, value) => {
+    try {
+      if (value === null) localStorage.removeItem("rx7-" + key);
+      else if (value !== undefined)
+        localStorage.setItem("rx7-" + key, JSON.stringify(value));
+      return JSON.parse(localStorage.getItem("rx7-" + key) || "null");
+    } catch {
+      return null;
+    }
+  };
+  let searchSeq = 0,
+    historySeq = 0,
+    current,
+    previousTrip,
+    install,
+    debounce;
+  const connection = () => {
+    $("offline").hidden = navigator.onLine;
+  };
+  connection();
+  window.addEventListener("offline", connection);
+  window.addEventListener("online", () => {
+    connection();
+    tick();
+    if (current) loadHistory(current.train, $("stationChoice").value);
+  });
+  $("theme").onclick = () =>
+    cache("dark", document.body.classList.toggle("dark"));
+  document.body.classList.toggle("dark", !!cache("dark"));
+  const language = (hi) => {
+    document.documentElement.lang = hi ? "hi" : "en";
+    document.querySelectorAll("[data-hi]").forEach((el) => {
+      el.dataset.en ??= el.textContent;
+      el.textContent = hi ? el.dataset.hi : el.dataset.en;
+    });
+    text("language", hi ? "EN" : "हिन्दी");
+  };
+  language(cache("hi") === true);
+  $("language").onclick = () =>
+    language(cache("hi", document.documentElement.lang !== "hi"));
+  async function readJSON(path) {
+    const r = await fetch(path, { signal: AbortSignal.timeout(23000) });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw Error(
+        typeof err.detail === "string"
+          ? err.detail
+          : "Check your search and connection.",
+      );
+    }
+    return r.json();
+  }
+  window.findService = async (explicit) => {
+    const id = ++searchSeq;
+    const [q, dest = ""] = $("number")
+      .value.trim()
+      .split(/\s+to\s+/i);
+    const list = $("matches"),
+      hint = $("suggest");
+    if (!q) {
+      hint.hidden = true;
+      list.replaceChildren();
+      return;
+    }
+    try {
+      const r = await readJSON(
+        "/api/v7/search?" + new URLSearchParams({ q, destination: dest }),
+      );
+      if (id !== searchSeq) return;
+      list.replaceChildren();
+      hint.replaceChildren();
+      for (const train of r.matches) {
+        const label =
+          train.number +
+          " " +
+          train.name +
+          " · " +
+          train.from_name +
+          " → " +
+          train.to_name;
+        list.append(new Option(label, train.number));
+        if (explicit) {
+          const b = elt("button", label);
+          b.type = "button";
+          b.onclick = () => {
+            $("number").value = train.number;
+            hint.hidden = true;
+            $("track").focus();
+          };
+          hint.append(b);
+        }
+      }
+      if (explicit)
+        hint.prepend(
+          elt(
+            "p",
+            r.matches.length
+              ? "Choose a historical match, then check the current train."
+              : "No archive match. Try the train number or a route like NDLS to BPL.",
+          ),
+        );
+      hint.hidden = !explicit;
+    } catch {
+      if (explicit) notice("Suggestions unavailable. Enter a train number.");
+    }
+  };
+  $("number").addEventListener("input", () => {
+    clearTimeout(debounce);
+    searchSeq++;
+    $("suggest").hidden = true;
+    debounce = setTimeout(() => window.findService(false), 300);
+  });
+  $("number").addEventListener("focus", () => {
+    if (!$("number").value)
+      $("matches").replaceChildren(
+        ...(cache("recent") || []).map((n) => new Option("Recent · " + n, n)),
+      );
+  });
+  const mins = (n) =>
+    n === null
+      ? "—"
+      : String(Math.floor(((n + 1440) % 1440) / 60)).padStart(2, "0") +
+        ":" +
+        String((n + 1440) % 60).padStart(2, "0") +
+        (n >= 1440 ? " +" + Math.floor(n / 1440) : n < 0 ? " −1" : "");
+  function table(labels, rows) {
+    const grid = elt("div", "", "tablewrap"),
+      t = document.createElement("table");
+    const header = t.createTHead().insertRow();
+    for (const l of labels) header.append(elt("th", l));
+    const body = t.createTBody();
+    for (const row of rows) {
+      const tr = body.insertRow();
+      for (const v of row) tr.append(elt("td", v ?? "—"));
+    }
+    grid.append(t);
+    return grid;
+  }
+  function summarize() {
+    if (!current) return;
+    const code = $("stationChoice").value;
+    const stop = current.stops[code],
+      windowSize = $("windowChoice").value;
+    if (!stop) return;
+    const area = $("historyBody"),
+      summary = stop.windows[windowSize];
+    area.replaceChildren();
+    text(
+      "archiveInfo",
+      current.train +
+        " · " +
+        current.name +
+        " · " +
+        current.start +
+        " to " +
+        current.end +
+        ". Windows end on the last archived journey.",
+    );
+    if (summary) {
+      const strip = elt("div", "", "strip");
+      const labels = [
+        "Reports",
+        "Average delay",
+        "Median delay",
+        "≤ 5 min late",
+      ];
+      [
+        summary[0],
+        summary[1] + " min",
+        summary[2] + " min",
+        summary[4] + "%",
+      ].forEach((v, i) => {
+        const item = elt("div", "");
+        item.append(elt("small", labels[i]), elt("b", v));
+        strip.append(item);
+      });
+      area.append(
+        strip,
+        elt(
+          "small",
+          "Longest delay " +
+            summary[3] +
+            " min · 90th percentile " +
+            summary[5] +
+            " min. Negative values mean early.",
+        ),
+      );
+    } else area.append(elt("p", "No reports in this period. Try all dates."));
+    const history = stop.records.slice().reverse();
+    area.append(
+      elt("h4", "Most recent archived visits · IST"),
+      table(
+        ["Start date", "Due", "Arrived", "Left", "Delay", "Stop", "PF"],
+        history.map((r) => [
+          r[0],
+          mins(r[1]),
+          mins(r[2]),
+          mins(r[4]),
+          r[5] + " min",
+          r[6] == null ? "—" : r[6] + " min",
+          r[7],
+        ]),
+      ),
+    );
+    const pf = Object.entries(stop.platforms).sort((a, b) => b[1] - a[1]);
+    const shares = pf
+      .map(
+        ([p, n]) =>
+          "PF " + p + " · " + Math.round((100 * n) / stop.pf_count) + "%",
+      )
+      .join(", ");
+    const desc =
+      stop.pf_count >= 20
+        ? shares + " across " + stop.pf_count + " assignments."
+        : "Too few recorded platforms for a ranking.";
+    area.append(
+      elt("h4", "What happened here before?"),
+      elt(
+        "p",
+        desc +
+          " Historical frequencies only. No verified incident report is linked to this location.",
+      ),
+    );
+    if (stop.segment)
+      area.append(
+        elt(
+          "p",
+          "At " +
+            code +
+            ", delay changed by " +
+            stop.segment[1] +
+            " min on average across " +
+            stop.segment[0] +
+            " recorded inbound legs.",
+        ),
+      );
+    const stationButton = elt(
+      "button",
+      "Compare other services at " + code,
+      "action",
+    );
+    stationButton.onclick = async () => {
+      stationButton.disabled = true;
+      try {
+        const result = await readJSON(
+          "/api/v7/station?station=" + encodeURIComponent(code),
+        );
+        stationButton.replaceWith(
+          table(
+            ["Train", "Reports", "Mean delay", "Through"],
+            result.trains.map((t) => [
+              t.train,
+              t.window[0],
+              t.window[1] + " min",
+              t.end,
+            ]),
+          ),
+        );
+      } catch {
+        stationButton.disabled = false;
+        notice("Station comparison unavailable.");
+      }
+    };
+    const ref = elt("a", "Data source · Indian Railways runs ↗");
+    ref.href = current.source;
+    ref.target = "_blank";
+    ref.rel = "noopener";
+    area.append(stationButton, ref);
+    $("toDate").value = stop.last;
+    $("fromDate").value = new Date(Date.parse(stop.last) - 29 * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    $("customRows").replaceChildren();
+    text(
+      "customNote",
+      "Custom dates use the pinned public archive. Select up to one year.",
+    );
+  }
+  function platformSummary() {
+    const next = board?.trip?.route.find(
+      (s) => s.isHalt && s.status === "upcoming",
+    );
+    const s =
+      next &&
+      current?.train === board.trip.trainNumber &&
+      current?.stops[next.stationCode];
+    const pf = s && Object.entries(s.platforms).sort((a, b) => b[1] - a[1])[0];
+    text(
+      "platformHint",
+      (pf && s.pf_count >= 20
+        ? "Historical favorite · PF " +
+          pf[0] +
+          " on " +
+          pf[1] +
+          " of " +
+          s.pf_count +
+          " reports through " +
+          s.last +
+          ". "
+        : "") + "Check station boards for confirmation.",
+    );
+  }
+  async function loadHistory(n, code) {
+    const id = ++historySeq;
+    $("pastNo").value = n;
+    text("archiveInfo", "Checking the archive…");
+    let data;
+    try {
+      data = await readJSON("/api/v7/history?train=" + encodeURIComponent(n));
+    } catch (err) {
+      const local = cache("history");
+      if (local?.train === n) data = local;
+      else if (id === historySeq) {
+        current = null;
+        platformSummary();
+        text(
+          "archiveInfo",
+          "No saved summary for " +
+            n +
+            ". Search the indexed services or try 12002.",
+        );
+        ["historyBody", "stationChoice", "customRows"].forEach((k) =>
+          $(k).replaceChildren(),
+        );
+        $("custom").hidden = true;
+        return;
+      } else return;
+    }
+    if (id !== historySeq) return;
+    current = data;
+    const keys = Object.keys(data.stops).sort(
+      (a, b) => data.stops[a].seq - data.stops[b].seq,
+    );
+    $("stationChoice").replaceChildren(
+      ...keys.map((k) => new Option(k + " · " + data.stops[k].name, k)),
+    );
+    $("stationChoice").value = data.stops[code] ? code : keys[0];
+    $("custom").hidden = false;
+    summarize();
+    platformSummary();
+  }
+  $("showHistory").onclick = () => loadHistory($("pastNo").value.trim());
+  $("windowChoice").onchange = $("stationChoice").onchange = summarize;
+  async function records(page) {
+    if (!current) return;
+    const train = current.train,
+      station = $("stationChoice").value;
+    const args = new URLSearchParams({
+      train,
+      station,
+      start: $("fromDate").value,
+      end: $("toDate").value,
+      page,
+    });
+    const target = $("customRows");
+    target.replaceChildren();
+    text("customNote", "Reading dated records…");
+    try {
+      const data = await readJSON("/api/v7/records?" + args);
+      if (current?.train !== train || station !== $("stationChoice").value)
+        return;
+      text(
+        "customNote",
+        data.total +
+          " observed arrivals" +
+          (data.total ? " · median delay " + data.median + " min" : ""),
+      );
+      if (data.total)
+        target.append(
+          table(
+            ["Start date", "Scheduled", "Reported", "Delay", "PF"],
+            data.items.map((r) => [
+              r.day,
+              r.scheduled,
+              r.actual,
+              r.delay + " min",
+              r.platform,
+            ]),
+          ),
+        );
+      for (const dir of [-1, 1])
+        if (page + dir >= 1 && (page + dir - 1) * 20 < data.total) {
+          const b = elt(
+            "button",
+            dir < 0 ? "Previous" : "More records",
+            "action",
+          );
+          b.onclick = () => records(page + dir);
+          target.append(b);
+        }
+    } catch (err) {
+      text("customNote", err.message);
+    }
+  }
+  $("queryDates").onclick = () => records(1);
+
+  function updateButtons() {
+    $("recall").hidden = !cache("trip");
+    $("forget").hidden =
+      !cache("trip") && !cache("history") && !cache("recent");
+  }
+  $("keep").onclick = () => {
+    const ok = cache("trip", board);
+    if (current?.train === board.trip.trainNumber) cache("history", current);
+    updateButtons();
+    text("updates", ok ? "Trip saved on this device." : "Storage unavailable.");
+  };
+  $("recall").onclick = () => {
+    const saved = cache("trip");
+    if (!saved) return;
+    saved.offline = true;
+    saved.learning.fresh = false;
+    saved.cached = true;
+    board = saved;
+    query = { number: saved.trip.trainNumber, start: saved.trip.startDate };
+    $("auto").checked = false;
+    render();
+  };
+  $("forget").onclick = () => {
+    ["trip", "history", "recent"].forEach((k) => cache(k, null));
+    $("matches").replaceChildren();
+    updateButtons();
+    text("updates", "Saved report, archive copy and recent searches cleared.");
+  };
+  window.journeyChanged = (data) => {
+    const t = data.trip;
+    const upcoming = t.route.find((s) => s.isHalt && s.status === "upcoming");
+    const old =
+      previousTrip?.trainNumber === t.trainNumber &&
+      previousTrip.startDate === t.startDate
+        ? previousTrip
+        : null;
+    const oldPF = old?.route.find(
+      (s) => s.sequence === upcoming?.sequence,
+    )?.platform;
+    text(
+      "updates",
+      oldPF &&
+        upcoming?.platform &&
+        oldPF !== upcoming.platform &&
+        !data.offline
+        ? "RailRadar changed " +
+            upcoming.stationName +
+            " from PF " +
+            oldPF +
+            " to PF " +
+            upcoming.platform +
+            " · " +
+            hhmm(t.lastUpdatedAt) +
+            " IST. Check station announcements."
+        : "",
+    );
+    previousTrip = t;
+    if (!data.sample && !data.offline)
+      cache(
+        "recent",
+        [
+          t.trainNumber,
+          ...(cache("recent") || []).filter((n) => n !== t.trainNumber),
+        ].slice(0, 5),
+      );
+    $("keep").hidden = !!(data.offline || data.sample);
+    updateButtons();
+    const model = data.arrival_model;
+    text(
+      "range",
+      model && valid()
+        ? "From departure at " +
+            model.previous +
+            ", RailAI estimated " +
+            model.next +
+            " at " +
+            hhmm(model.eta) +
+            " IST. Historical 80% interval " +
+            hhmm(model.earliest) +
+            "–" +
+            hhmm(model.latest) +
+            ". " +
+            model.recovery +
+            "."
+        : "",
+    );
+    const observations = t.route
+      .filter(
+        (s) =>
+          s.isHalt &&
+          s.provenance === "observed" &&
+          s.actualArrival &&
+          s.scheduledArrival,
+      )
+      .map((s) => ({
+        name: s.stationName,
+        delay: Math.round(
+          (Date.parse(s.actualArrival) - Date.parse(s.scheduledArrival)) /
+            60000,
+        ),
+      }));
+    const first = observations.find((o) => o.delay > 0),
+      last = observations.at(-1);
+    let line = first
+      ? "First recorded late arrival · " +
+        first.name +
+        " (" +
+        first.delay +
+        " min). "
+      : "No late arrival in the observed stops. ";
+    if (last && first !== last)
+      line += "At " + last.name + " the delay was " + last.delay + " min.";
+    text(
+      "delta",
+      data.sample
+        ? "Sample journey. Search for a train to see how its delay changed."
+        : observations.length
+          ? line
+          : "Too few reported times to locate the change.",
+    );
+    text(
+      "cause",
+      "Cause unknown. Stop times alone cannot establish an operational cause.",
+    );
+    text(
+      "platformLive",
+      upcoming
+        ? (data.sample
+            ? "Sample · "
+            : data.offline
+              ? "Saved · "
+              : "RailRadar · ") +
+            upcoming.stationName +
+            " · " +
+            (upcoming.platform
+              ? "PF " + upcoming.platform
+              : "No assignment reported")
+        : "No upcoming halt.",
+    );
+    platformSummary();
+    loadHistory(t.trainNumber, upcoming?.stationCode);
+  };
+  if (board) window.journeyChanged(board);
+  if (!navigator.onLine && cache("trip")) $("recall").click();
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    install = e;
+  });
+  $("pwa").onclick = async () => {
+    if (install) {
+      await install.prompt();
+      install = null;
+    } else
+      text(
+        "installHelp",
+        "In your browser menu, choose Install app or Add to Home Screen. On iPhone use Share → Add to Home Screen.",
+      );
+  };
+  if ("serviceWorker" in navigator)
+    navigator.serviceWorker
+      .register("/sw.js")
+      .catch(() =>
+        text(
+          "installHelp",
+          "Offline installation unavailable in this browser.",
+        ),
+      );
+})();

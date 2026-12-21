@@ -1,5 +1,7 @@
 # Feature guide
 
+> **Live demo:** [Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). Homepage and backend health endpoint returned HTTP 200 on 21 December 2026. The backend reports synthetic-demo mode; individual features have not been exhaustively tested. See [deployment history](DEPLOYMENTS.md).
+
 This guide describes what the current compact V6.3 browser UI actually exposes. It separates working research tools from capability checks and limitations.
 
 ## 1. ETA lab

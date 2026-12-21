@@ -1,4 +1,4 @@
-"""Vercel-compatible FastAPI app for RailAI Sentinel X v6.2."""
+"""Vercel-compatible FastAPI app for RailAI Sentinel X v7.0."""
 
 from __future__ import annotations
 
@@ -19,12 +19,20 @@ from sentinelx.corridor import random_scenario, simulate
 from sentinelx.drift import run_drift_experiment
 from sentinelx.fusion import fuse_readings
 from sentinelx.live import router as live_router
+from sentinelx.research import router as research_router
+from sentinelx.passenger import router as passenger_router
+from fastapi.middleware.gzip import GZipMiddleware
 from sentinelx.service import REAL_MODEL_PATH, benchmark_summary, model_status, predict_journey
 
-app = FastAPI(title="RailAI Sentinel X", version=__version__, description=SAFETY_NOTICE, docs_url="/docs")
+app = FastAPI(
+    title="RailAI Sentinel X", version=__version__, description=SAFETY_NOTICE, docs_url="/docs"
+)
 
 
 app.include_router(live_router)
+app.include_router(passenger_router)
+app.include_router(research_router)
+app.add_middleware(GZipMiddleware, minimum_size=1200)
 
 
 class JourneyInput(BaseModel):
@@ -90,16 +98,61 @@ def lab_page() -> FileResponse:
 
 @app.get("/tracker/{asset}", include_in_schema=False)
 def tracker_asset(asset: str) -> FileResponse:
-    if asset not in {"tracker.js", "tracker.css", "express.svg", "sample.json"}:
+    if asset not in {
+        "tracker.js",
+        "tracker.css",
+        "express.svg",
+        "sample.json",
+        "passenger.js",
+        "passenger.css",
+        "onboard.css",
+        "onboard.js",
+        "research.css",
+        "research.js",
+        "icon.svg",
+        "192.png",
+        "512.png",
+    }:
         raise HTTPException(404)
     return FileResponse(ROOT / "public" / "tracker" / asset)
+
+
+@app.get("/admin.html", include_in_schema=False)
+def admin() -> FileResponse:
+    return FileResponse(ROOT / "public" / "admin.html")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def sw() -> FileResponse:
+    return FileResponse(ROOT / "public" / "sw.js", media_type="text/javascript")
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest() -> FileResponse:
+    return FileResponse(
+        ROOT / "public" / "manifest.webmanifest", media_type="application/manifest+json"
+    )
+
+
+@app.get("/RailAI-7-Android.apk", include_in_schema=False)
+def android() -> FileResponse:
+    apk = ROOT / "public" / "RailAI-7-Android.apk"
+    if not apk.is_file():
+        raise HTTPException(404, "Build the Android package first")
+    return FileResponse(apk, media_type="application/vnd.android.package-archive")
 
 
 @app.get("/api/health")
 async def health() -> dict[str, str]:
     active = model_status(REAL_MODEL_PATH)
     environment = "user-dataset-model" if active.get("status") == "ready" else "synthetic-demo"
-    return {"status": "ok", "version": __version__, "environment": environment, "safety": SAFETY_NOTICE}
+    return {
+        "status": "ok",
+        "version": __version__,
+        "environment": environment,
+        "next_halt": "v7-passenger-model",
+        "safety": SAFETY_NOTICE,
+    }
 
 
 @app.get("/api/model/status")
@@ -112,7 +165,9 @@ async def predict(payload: JourneyInput) -> dict:
     try:
         return predict_journey(payload.model_dump())
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"Prediction could not be computed: {type(exc).__name__}") from exc
+        raise HTTPException(
+            status_code=422, detail=f"Prediction could not be computed: {type(exc).__name__}"
+        ) from exc
 
 
 @app.post("/api/fusion")
@@ -120,7 +175,9 @@ async def fusion(payload: FusionInput) -> dict:
     try:
         return fuse_readings([x.model_dump() for x in payload.readings])
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"Fusion could not be computed: {type(exc).__name__}") from exc
+        raise HTTPException(
+            status_code=422, detail=f"Fusion could not be computed: {type(exc).__name__}"
+        ) from exc
 
 
 @app.post("/api/corridor")
@@ -128,7 +185,9 @@ async def corridor(payload: CorridorInput) -> dict:
     try:
         return simulate([x.model_dump() for x in payload.trains])
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"Scenario could not be computed: {type(exc).__name__}") from exc
+        raise HTTPException(
+            status_code=422, detail=f"Scenario could not be computed: {type(exc).__name__}"
+        ) from exc
 
 
 @app.get("/api/corridor/sample")
@@ -137,7 +196,9 @@ async def corridor_sample(seed: int = 17) -> dict:
         trains = random_scenario(seed=seed)
         return {"trains": trains, **simulate(trains)}
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"Scenario could not be computed: {type(exc).__name__}") from exc
+        raise HTTPException(
+            status_code=422, detail=f"Scenario could not be computed: {type(exc).__name__}"
+        ) from exc
 
 
 @app.post("/api/drift")
@@ -147,7 +208,9 @@ async def drift(payload: DriftInput) -> dict:
     try:
         return run_drift_experiment(payload.seed, payload.length, payload.shift_at)
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"Experiment could not be computed: {type(exc).__name__}") from exc
+        raise HTTPException(
+            status_code=422, detail=f"Experiment could not be computed: {type(exc).__name__}"
+        ) from exc
 
 
 @app.get("/api/benchmarks")
@@ -155,4 +218,6 @@ async def benchmarks() -> dict:
     try:
         return benchmark_summary()
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Benchmark baseline unavailable: {type(exc).__name__}") from exc
+        raise HTTPException(
+            status_code=503, detail=f"Benchmark baseline unavailable: {type(exc).__name__}"
+        ) from exc

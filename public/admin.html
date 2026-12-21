@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';base-uri 'none';form-action 'none';object-src 'none'"
+    />
+    <title>RailAI · Research Command Centre</title>
+    <link rel="stylesheet" href="/tracker/research.css" />
+    <script src="/tracker/research.js" defer></script>
+  </head>
+  <body class="railAdmin">
+    <main>
+      <a href="/">← Train tracker</a>
+      <h1>Research Command Centre</h1>
+      <p>
+        Review anonymous counts and model checks. No train numbers, precise
+        locations or passenger identifiers are shown.
+      </p>
+      <form id="researchAdmin" autocomplete="off">
+        <label
+          >Administrator token<input
+            id="adminSecret"
+            type="password"
+            autocomplete="off"
+            required
+            aria-describedby="adminStatus"
+        /></label>
+        <button>View metrics</button>
+      </form>
+      <p id="adminStatus" role="status"></p>
+      <div id="metrics"></div>
+      <p>
+        Passenger observations are unverified. Agreements count distinct
+        sessions, which may come from the same person. Reports expire within
+        seven days of starting a journal. Deletion and expiry can reduce these
+        totals.
+      </p>
+      <p>
+        Arrival error is measured in minutes. Interval coverage and platform
+        accuracy are fractions between zero and one.
+      </p>
+    </main>
+  </body>
+</html>
