@@ -6,7 +6,9 @@ A railway delay prediction prototype using simulated journeys to compare regress
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
-[Demo](https://railai-sentinel-x.vercel.app) · [Quickstart](docs/QUICKSTART.md) · [Benchmarks](docs/BENCHMARKS.md) · [Model card](docs/MODEL_CARD.md)
+[Live UI](https://railai-sentinel-x.vercel.app) · [Latest deployment](https://railai-sentinel-qgdpuz7yq-ayaan-hasan.vercel.app) · [Quickstart](docs/QUICKSTART.md) · [Benchmarks](docs/BENCHMARKS.md) · [Model card](docs/MODEL_CARD.md)
+
+> **Hosted deployment status:** The [production UI](https://railai-sentinel-x.vercel.app) and [latest deployment snapshot](https://railai-sentinel-qgdpuz7yq-ayaan-hasan.vercel.app) returned HTTP 200 on 21 December 2026. The production `/api/health` endpoint returned HTTP 404. API-dependent features are not verified on this release; use the local FastAPI setup for backend experiments. See [deployment history](docs/DEPLOYMENTS.md).
 
 > [!CAUTION]
 > Synthetic research and demonstration only. Not validated for railway operations, train control or safety-critical decisions. No verified real-data model is included.
