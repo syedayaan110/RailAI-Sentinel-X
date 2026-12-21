@@ -1,6 +1,6 @@
 # Feature guide
 
-> **Hosted deployment status:** The [production UI](https://railai-sentinel-x.vercel.app) and [latest deployment snapshot](https://railai-sentinel-qgdpuz7yq-ayaan-hasan.vercel.app) returned HTTP 200 on 21 December 2026. The production `/api/health` endpoint returned HTTP 404. API-dependent features are not verified on this release; use the local FastAPI setup for backend experiments. See [deployment history](DEPLOYMENTS.md).
+> **Live demo:** [Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). Homepage and backend health endpoint returned HTTP 200 on 21 December 2026. The backend reports synthetic-demo mode; individual features have not been exhaustively tested. See [deployment history](DEPLOYMENTS.md).
 
 This guide describes what the current compact V6.3 browser UI actually exposes. It separates working research tools from capability checks and limitations.
 
