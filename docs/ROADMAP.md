@@ -1,11 +1,8 @@
-# Roadmap
+# Priorities after 7.0
 
-The current baseline is a V6.3 compact browser UI on top of the V6.2 FastAPI and data-training implementation. The next steps are engineering tasks, not claims that the current prototype already has these capabilities.
-
-1. Replace synthetic default inputs with licensed, documented observations and a strict provenance/data-quality contract.
-2. Complete and review a real private-data training run; verify archive schema, label meaning and row accounting before publishing any derived artifact.
-3. Establish chronological and route-held-out evaluation with leakage checks and calibration monitoring.
-4. Add uncertainty, calibration and OOD evaluation by weather, route, train type and operating regime.
-5. Build a dedicated, labelled railway-vision dataset before attempting rail-specific detection. General COCO object detection is not a track-hazard detector.
-6. Validate corridor constraints with railway domain experts before making any operational claim.
-7. Complete security, privacy, human-factors and independent safety assurance before considering any field-facing pilot.
+1. Verify provider permissions and budget for broader use. Add a shared PostgreSQL quota ledger, hosting limits and operational alerts before increasing traffic. Durability, uptime and costs need separate monitoring.
+2. Test Android installation, permissions, background location, signal loss, battery use, deletion and sensor behavior on physical handsets and real journeys. Establish an owner-controlled signing key and release process. Finish localization, screen reader checks and low-bandwidth testing.
+3. Check delay estimates against future observations by route, month, provider and disruption level. Compare a portable XGBoost export against LightGBM using a new time split. Monitor interval coverage and keep a rollback candidate. A validated replacement needs an independent review.
+4. Review rights and privacy before enabling shared observations. Add stronger intake controls, auditing, independent passenger agreement checks and an encrypted offline native queue. Keep personal tracking separate from participation.
+5. Collect labelled unscheduled halts and verified incident records. Evaluate false stops, precision, duration calibration and delay recovery before enabling community hotspots, route warnings, station navigation or automated explanations. Improve platform validation against independent changes.
+6. Expand the service catalog and revisit native iOS, SAATHI and multilingual access. A railway safety system would require a separate engineering and assurance process.

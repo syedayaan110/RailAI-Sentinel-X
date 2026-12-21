@@ -1,5 +1,7 @@
 # Quickstart
 
+For immediate passenger use open the [website](https://railai-sentinel-x.vercel.app), enter a train number and check the origin date. Use [Android installation](../mobile/android/README.md) for the native preview or your browser menu to install the web app. The local setup below provides the sample, archive and inference without credentials. Check /api/v7/model for the passenger model and /api/model/status for the lab.
+
 ## 1. Requirements
 
 - Python 3.12 or a version inside the range declared in pyproject.toml.
@@ -67,3 +69,15 @@ The trainer creates an audit manifest, training metrics report and model bundle.
 Open the Camera AI tab and press Start camera + AI. The browser asks for camera permission, then downloads TensorFlow.js and COCO-SSD MobileNet V2 weights from the configured CDN. Detection runs locally in the browser tab. A network connection is required for the first model load.
 
 The COCO model detects common object classes. It is not a railway track hazard detector and is not a safety-rated warning system.
+
+## Optional browser regression test
+
+With the local server on port 8000, run the following in a second activated terminal. The test simulates permission denial, a 20 m/s reading, a stop, history selection and an offline reload. It makes no live provider request.
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/check_passenger.py
+```
+
+Set CHROMIUM_PATH to the executable path if using a system Chromium installation. For native Android, follow the separate [build instructions](../mobile/android/README.md).

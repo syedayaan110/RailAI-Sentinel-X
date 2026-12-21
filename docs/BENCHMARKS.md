@@ -1,5 +1,36 @@
 # Benchmark methodology
 
+## Passenger forecast · 7.0
+
+The target is next scheduled arrival delay, in minutes, given a reported previous departure. Split by origin date to keep each journey together. Ten of 92 train numbers were withheld from all fitting, selection and calibration. The split used 616,607 examples before 2025, 161,730 validation legs from January through September 2025, 59,049 calibration legs from October through December and 185,240 test legs in 2026. Older rows from withheld trains were unused. The training sample includes correlated journeys. An unseen train can use a familiar route.
+
+| Method | Validation MAE | Test MAE, minutes |
+| --- | ---: | ---: |
+| Training median | — | 39.0977 |
+| Departure delay | — | 9.3151 |
+| Linear | 7.7103 | 7.9674 |
+| Ridge | 7.7103 | 7.9674 |
+| Histogram gradient boosting | 6.3394 | 6.7003 |
+| LightGBM | 6.3196 | 6.6767 |
+| CatBoost | 7.0071 | 7.3092 |
+| XGBoost | 6.0669 | 6.4926 |
+| Random forest, 80,000 training rows | 6.4764 | 6.9332 |
+| Gradient boosting, 80,000 training rows | 6.8597 | 7.1931 |
+
+LightGBM won among the four designated candidates for the compact serving format. XGBoost was more accurate offline and deserves a separate export and parity check in a future release. No test rows determined the parameters. LightGBM test median absolute error was 3.9247 minutes, RMSE 12.1609, 90th percentile absolute error 14.6566, 95th percentile 21.4684 and R² 0.9722. A fixed calibration radius of 9.506 minutes covered 80.09% of the test set. Unseen-train MAE was 7.2574. Whether a train would recover, stay similar or lose at least five minutes was classified correctly 64.25% of the time. Macro F1 was 0.516. Recall for the time-loss class was only 7.27%, so do not rely on the absence of a warning.
+
+Using pre-2026 platform frequencies with at least 20 reports, the top platform matched 88.89% of 243,932 available 2026 labels. The top three covered 98.52%. Mean top share was 91.57%, suggesting overconfidence. Missing and changed platforms limit the comparison. These are frequencies, not a confirmed platform feed.
+
+At 1, 3 and 5 minutes into completed scheduled station halts, a median conditioned on lasting longer had MAE 1.851 minutes against 2.030 for the unconditional median. The 488,484 test points may include the same stop more than once. They exclude censored and unscheduled stops. The empirical central interval covered 89.03% with discrete minute labels. No field precision or recall for phone halt detection was measured.
+
+### Earlier estimates and uploaded comparisons
+
+The original 75,000-row result of 42.65 minutes and 42.63% cause accuracy could not be reproduced. Exact prior preprocessing, sample and split were unavailable. The independent test fit the first 75,000 experimental rows before 2024 and evaluated the remaining dates, 64,162 fit and 10,838 test. Median MAE was 52.21, histogram boosting MAE 48.30 and cause accuracy 30.24%. Using all 100,000 rows gave MAE 48.17 and cause accuracy 30.54%. These journey targets differ from next-stop prediction. No cause classifier was deployed. Predicting a later period's mean delay on 25,046 held-out aggregate keys gave ridge MAE 14.02 against a previous-mean baseline of 14.48.
+
+[Full model results](results/runs.json) · [Halt and platform evaluation](results/halts.json) · [Private comparisons](results/private_checks.json) · [Reproduction](DATASETS.md)
+
+## Earlier lab results
+
 ## Synthetic demo benchmark
 
 The API benchmark endpoint computes a validation snapshot at runtime from a seeded synthetic generator. It reports held-out metrics for the synthetic median model and interval coverage/calibration diagnostics. Values can change if generator parameters, library versions or seeds change.

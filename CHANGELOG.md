@@ -1,0 +1,14 @@
+# Release notes
+
+## 7.0.0 · 21 December 2026
+
+[Web app](https://railai-sentinel-x.vercel.app/) · [Source release](https://github.com/syedayaan110/RailAI-Sentinel-X/commit/bba6758b85e17b3c2b9d42b78a8bbfc8ca848ca8) · [Android installation](mobile/android/README.md)
+
+* The passenger tracker is now the home screen. The previous lab remains at /lab. The FastAPI build preset serves both static content and API endpoints.
+* Search by number, find historical services, explore a Leaflet route, check provider freshness and compare upcoming stops. Saved trip information is marked separately.
+* The onboard gauge measures device speed with opt-in location. SHIELD detects sustained stops, compares saved local events and estimates remaining time for supported scheduled station halts.
+* The new training pipeline generates the searchable archive and next-stop model. The independent online correction scores subsequent observations before adjusting future predictions.
+* The Android 11+ preview adds a native, time-limited foreground ride service. Browser installation and offline shell caching are available separately.
+* Optional research reporting and withdrawal endpoints have automated tests. Uploads remain disabled on temporary storage. See [limitations](docs/ROADMAP.md).
+
+The release passed local Python, Node and JVM calculation checks. GitHub Actions passed on Python 3.12 and 3.14. The preview and production both returned an actual Kerala Express report and a separate RailAI estimate. Device installation, battery drain, cell behavior and field accuracy remain unverified.

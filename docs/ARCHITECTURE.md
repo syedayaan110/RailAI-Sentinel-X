@@ -1,9 +1,19 @@
 # Architecture
 
-RailAI Sentinel X is a compact browser research UI backed by a FastAPI service and a modular Python package. The current browser release is labelled V6.3; the Python API/package and supervised training pipeline retain the V6.2 implementation line.
+## Passenger release
+
+Browser assets in public/tracker and the Android WebView call the same FastAPI application. live.py validates the provider response, live_store.py protects the cache with a database transaction, arrival.py scores and corrects revisited forecasts, and passenger.py evaluates exported regression trees and decompresses archived summaries on demand. Training stays outside the web process. No uploaded pickle is loaded by the passenger API.
+
+The first visit fetches a labelled sample. Only a submitted lookup or enabled refresh can use RailRadar. Live API responses are excluded from the service worker. Offline trip saving requires an explicit action. Browser-based ride detection runs locally. The native Android service has its own motion logic and can continue while its foreground notification is active. The optional journal stores local observations and syncs only when the server permits it and the passenger agrees.
+
+The deployment uses Vercel functions and instance-local storage. A persistent PostgreSQL store is supported but was not provisioned. See [API](API_REFERENCE.md), [database and training](DATASETS.md) and [journal controls](CONTRIBUTIONS.md).
+
+## Research lab
+
+RailAI Sentinel X is a compact browser research UI backed by a FastAPI service and a modular Python package. The preserved lab is labelled V6.3; the Python API/package and supervised training pipeline retain the V6.2 implementation line.
 
 ~~~text
-Browser UI (public/index.html)
+Research lab (public/lab.html)
   ├── ETA lab ─────────────> POST /api/predict ─────> model service / OOD guards
   ├── Sensor fusion ───────> POST /api/fusion ──────> confidence and age-aware fusion
   ├── Camera AI ───────────> TensorFlow.js + COCO-SSD in browser only

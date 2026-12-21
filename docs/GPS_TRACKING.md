@@ -1,0 +1,11 @@
+# Onboard measurements
+
+On a phone open the tracker over HTTPS and choose **Start ride**. Allow location, leave the page visible and wait for a fix. The number on the dial comes from your phone and may differ from the provider's last observation. Pause before leaving the train. Stop clears the ride. The browser pauses when hidden. You can still search trains with permission denied.
+
+Browser Geolocation can use GPS, Wi-Fi or network assistance without disclosing which source was used. A fix needs reported accuracy within 40 m for speed, age under 15 seconds and plausible movement. When available, speed in metres per second is multiplied by 3.6. Otherwise RailAI divides the great-circle displacement by elapsed seconds after a minimum interval and a distance check against reported error. Short distances, tunnels and bends introduce error. A dash means there is insufficient evidence. Distance integrates acceptable speeds over time and excludes gaps.
+
+A speed below 2 km/h for 45 seconds can trigger SHIELD. Resumption uses 6 km/h with movement checks. The browser compares the location with scheduled stops and route geometry when available. A match suggests context, never the reason for a halt. During station halts, conditional estimates use completed historical station dwells longer than the current wait. Insufficient support suppresses the estimate. The optional local halt log can compare matching route sections within 100 m. There is no national database of unscheduled stops.
+
+The [Android preview](../mobile/android/README.md) uses Android LocationManager and SensorManager so it can run without Google Play Services and provide a native offline gauge. A user-started foreground service with a visible notification requests GNSS and network updates. Sensors and telephony availability vary. Signal, changes of serving cell, satellite and motion information are supplementary. No cell ID is sent to a tower lookup service. Radio signals alone cannot give reliable speed.
+
+To check hardware, start in an open area, confirm a stationary reading, then compare reliable speed readings against an independent receiver during normal passenger travel. Check GPS loss, changing permissions and stopping via notification. Do not use this for train operations.

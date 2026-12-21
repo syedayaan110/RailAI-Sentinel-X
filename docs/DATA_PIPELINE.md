@@ -1,5 +1,7 @@
 # User dataset ingestion and training
 
+For the production passenger model, see [sources and reproduction](DATASETS.md), [archive interpretation](HISTORICAL_ANALYSIS.md) and [results](BENCHMARKS.md). The workflow below is the separate private training path for the research lab.
+
 ## 1. Archive inventory and safety
 
 The ZIP audit inventories members, checks archive CRCs, records compressed/uncompressed sizes and source paths, and emits a manifest. Nested archives are expanded by the private Kaggle workflow before the combined input archive is inspected. Unsafe paths and excessive archive nesting are rejected.

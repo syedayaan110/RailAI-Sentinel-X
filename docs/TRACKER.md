@@ -19,7 +19,7 @@ The browser sends a JSON POST to `/api/live/track`, for example `{"number":"1200
 - **Shared** uses a dedicated PostgreSQL database when `RAILAI_DATABASE_URL` is set. Provide a secure connection string with TLS and permission to create and update `railai_live`. Use a separate database for tests. A transaction lock protects quota reservations and model updates across instances. Database failure stops live requests.
 - **Temporary** uses Vercel's instance-local /tmp when no database is configured. Restarts lose learning and counters. Different instances cannot coordinate. Configure shared storage before relying on long-term learning or a shared quota limit.
 
-Each store caps requests at 20 per rolling minute and 480 per rolling 31 days. Failures count too. Other applications, separate instances and past use of the key can exhaust the account earlier. The provider dashboard is authoritative. Restrict access to a private preview on the free plan. Anyone with access to this app can consume its budget. No background crawler runs.
+Each store caps requests at 20 per rolling minute and 480 per rolling 31 days. Failures count too. Other applications, separate instances and past use of the key can exhaust the account earlier. The provider dashboard is authoritative. The free pilot can exhaust its allocation. Limit access and arrange a suitable plan before wider rollout. Anyone with access to this app can consume its budget. No background crawler runs.
 
 ## What learns
 

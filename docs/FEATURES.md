@@ -1,6 +1,14 @@
 # Feature guide
 
-> **Live demo:** [Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). Homepage and backend health endpoint returned HTTP 200 on 21 December 2026. The backend reports synthetic-demo mode; individual features have not been exhaustively tested. See [deployment history](DEPLOYMENTS.md).
+## Passenger features in 7.0
+
+Use the [tracker](https://railai-sentinel-x.vercel.app) for RailRadar status, opt-in refresh, route and station timeline, visible freshness, the next-stop model, bookmarks, saved trips, history filters, platform frequencies and optional research journals. The web speedometer and SHIELD run with location permission. The native Android preview provides a foreground ride service. Hindi labels are partial. See [privacy](PRIVACY.md) and [device support](GPS_TRACKING.md).
+
+![Mobile web sample](../assets/phone.jpg)
+
+## Preserved lab features
+
+> **Previous deployment** [Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). Homepage and backend health endpoint returned HTTP 200 on 21 December 2026. The backend reports synthetic-demo mode; individual features have not been exhaustively tested. See [deployment history](DEPLOYMENTS.md).
 
 This guide describes what the current compact V6.3 browser UI actually exposes. It separates working research tools from capability checks and limitations.
 

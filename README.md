@@ -1,86 +1,78 @@
-<p align="center"><img src="assets/portfolio-banner.svg" width="100%" alt="RailAI Sentinel X railway delay research"></p>
+# RailAI Sentinel X 7.0
 
-# RailAI Sentinel X
-
-Track a train by number and origin date, explore its route, and compare expected and reported arrivals. The [tracker setup](docs/TRACKER.md) explains how to connect RailRadar and enable persistent learning. The original research lab is available at `/lab`.
+[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
-[Demo](https://railai-sentinel-x.vercel.app) · [Quickstart](docs/QUICKSTART.md) · [Benchmarks](docs/BENCHMARKS.md) · [Model card](docs/MODEL_CARD.md)
+RailAI helps passengers check the latest reported position of an Indian train, follow its next stops and see how delay has changed. On board, your phone can measure speed even if the live train feed is unavailable. The website and Android preview share the same passenger dashboard.
 
-> [!CAUTION]
-> The initial journey is a labelled sample. Live reports come from an independent provider. Not validated for railway operations, train control or safety-critical decisions. No verified real-data model is included.
+![Production tracker with a Kerala Express report on 21 December 2026](assets/kerala.jpg)
 
-[Documentation index](docs/INDEX.md) · [Evaluation](#reproducible-evaluation) · [Installation](#run-locally) · [Contributing](CONTRIBUTING.md)
+## Try it on a journey
 
-## Start here if you're new
+1. Search by train number, including leading zeros. For an overnight journey choose the date the train left its first station. A blank date lets RailRadar select the current run.
+2. Check the report time and label. The opening journey is a sample. On a phone, switch between the station list and map. Tap a station to locate it. Times are IST.
+3. Tap **Start ride** for your own [speedometer](docs/GPS_TRACKING.md). Allow location, keep the page visible and use **Stop** when finished. For Android background operation, see the [preview installation instructions](mobile/android/README.md).
+4. Open **History** and try 12002 and LAR. Explore recent records, historical platform shares and typical delay. **Save trip offline** saves the displayed report and any loaded summary. The browser menu can install the website on Android or iPhone.
 
-**[Read the beginner guide](docs/BEGINNER_GUIDE.md)** — understand the problem, try the browser demo, install from scratch, submit a sample API request, interpret model results and explore the code.
+The pilot shares a limited RailRadar free account. Automatic refresh is optional and may use 12 requests per hour. Service availability depends on the provider, quota and internet access. Confirm changes with station staff or [Indian Railways](https://enquiry.indianrail.gov.in/mntes/). There is no affiliation with Indian Railways or guarantee of arrival time, platform or current position. Never use this app for railway operations.
 
-1. Open the browser demo or run the local setup.
-2. Enter a train number with RailRadar configured, or choose Research Lab for a fictional journey.
-3. Check model status and understand the prediction interval.
-4. Read the benchmark and source walkthrough before extending the project.
+## What the predictions mean
 
-## Scope
+The main arrival time uses the live report when available. A separate LightGBM estimate predicts the next scheduled stop after a confirmed departure. It learns how much delay tends to change on a leg. Its six inputs are departure delay, scheduled travel minutes, distance, hour, weekday and month. A separate online correction can learn from later reported arrivals on revisited journeys. The free deployment uses temporary storage and can lose this learning.
 
-- On-demand RailRadar tracking, interactive map and online arrival correction.
-
-- Delay estimation with P10/P50/P90-style outputs and input validation.
-- Synthetic corridor scheduling, drift and example sensor-fusion experiments.
-- Browser-local generic object detection; not a validated rail-defect detector.
-- A separate audited training pipeline for authorized labelled data.
-
-## Reproducible evaluation of the research lab
-
-Five runs on simulated data, with 780 held-out observations per run. Results do not establish real-world railway performance.
-
-| Predictor | Mean absolute error |
+| Historical comparison on 185,240 next stops in 2026 | Mean absolute error |
 | --- | ---: |
-| Training median | 9.60 min |
-| Linear regression | 4.29 min |
-| Boosted median | 4.44 min |
+| Predict the training median | 39.10 min |
+| Carry the departure delay forward | 9.32 min |
+| Deployed LightGBM | 6.68 min |
+| XGBoost research comparison | 6.49 min |
 
-Held-out interval coverage improved from 72.1% to 80.5% after calibration. Linear regression outperformed the boosted median on every synthetic split. The generator contains many linear terms. [Methodology and results](docs/BENCHMARKS.md).
+The selected model reduced mean absolute error by 28.3% against carrying the previous delay forward in this test. Its historical 80% interval covered 80.09% of test arrivals. These results concern 92 selected services. They do not measure the accuracy of the live provider or of phone GPS. [Data and rebuild instructions](docs/DATASETS.md) · [Benchmarks](docs/BENCHMARKS.md) · [Model limits](docs/MODEL_CARD.md)
+
+## How the system fits together
+
+```mermaid
+flowchart TD
+    A[Web app or Android tracker] --> B[FastAPI on Vercel]
+    B --> C[RailRadar with server credential]
+    B --> D[Portable trees and archive summaries]
+    B --> E[Cache and online error correction]
+    F[Public dated observations] --> G[Local SQLite and training scripts]
+    G --> D
+    H[Phone GPS and OS network location] --> I[Local speed and halt detection]
+    A --> J[Optional trip journal]
+```
+
+Python, pandas and scikit-learn handle cleaning and comparisons. The runtime evaluates exported trees without importing the training libraries. JavaScript and Leaflet power the browser interface. Android uses Java and platform location and sensor APIs. The older [research lab](https://railai-sentinel-x.vercel.app/lab) has a separate synthetic model and experiments. [Architecture](docs/ARCHITECTURE.md) · [History](docs/HISTORICAL_ANALYSIS.md) · [Contributions](docs/CONTRIBUTIONS.md)
 
 ## Run locally
 
-Python 3.12–3.14. From a fresh virtual environment:
+Use Python 3.12–3.14 and Git. In a Linux or macOS terminal run
 
 ```bash
 git clone https://github.com/syedayaan110/RailAI-Sentinel-X.git
 cd RailAI-Sentinel-X
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev]"
-uvicorn app:app --reload --port 8000
+python -m uvicorn app:app --reload --port 8000
 ```
 
-Open `http://127.0.0.1:8000` or `http://127.0.0.1:8000/docs` for the API schema.
+Open http://127.0.0.1:8000. No API key is required for history, local inference or sample mode. Set a private server credential only for live train queries using the [tracker setup](docs/TRACKER.md). See the [API reference](docs/API_REFERENCE.md) for a prediction request and the [beginner guide](docs/BEGINNER_GUIDE.md) for Windows.
 
-Run the checks:
+From an activated terminal in the same directory, run the checks with Python and Node 22 or later.
 
 ```bash
-python -m compileall -q app.py src tests
 python -m pytest
+node --test tests/onboard.test.cjs
+curl -s http://127.0.0.1:8000/api/v7/model
 ```
 
-[CI run](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/49050539309): Python 3.12 and 3.14 jobs succeeded.
-
-## Structure and documentation
-
-| Path | Purpose |
-| --- | --- |
-| [src/sentinelx/](src/sentinelx/) | ML, data, sensor fusion and service modules |
-| [public/](public/) | Browser UI |
-| [tests/](tests/) | API, model, archive and real-data pipeline tests |
-| [scripts/](scripts/) | Synthetic benchmark reproduction |
-| [docs/INDEX.md](docs/INDEX.md) | Full documentation index |
-
-Read [architecture](docs/ARCHITECTURE.md), [features](docs/FEATURES.md), [data pipeline](docs/DATA_PIPELINE.md), [safety](docs/SAFETY_AND_VALIDATION.md) and [deployment history](docs/DEPLOYMENTS.md) before extending the prototype.
-
-<img src="assets/saiyan-divider.svg" width="100%" alt="Seven Dragon Balls section divider">
+[Verified release checks](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/50840594945) · [Tests](tests/) · [Training](training/) · [Backend](src/sentinelx/) · [Frontend](public/) · [Android](mobile/android/) · [Documentation](docs/INDEX.md) · [Release notes](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Attribution and limitations
 
-Internal Smart India Hackathon 2026 team project. Ayaan Hasan coordinated team responsibilities and communication. Subsequent changes used AI coding assistance. See [release provenance](docs/RELEASE_PROVENANCE.md). Real-world evaluation is pending. Existing proprietary demo terms remain unchanged; this README does not grant a new license.
+RailAI began as an internal Smart India Hackathon 2026 team project. Project owner Syed Mohammad Ayaan Hasan coordinated team responsibilities and communication. Subsequent development used AI coding assistance. See [release provenance](docs/RELEASE_PROVENANCE.md), [deployment history](docs/DEPLOYMENTS.md) and the [earlier README](README-previous.md).
 
-[Previous full README and release history](README-previous.md)
+The history is derived from yadavsaurabh's Indian Railways runs dataset. [GPL v3 notice and source](training/NOTICE.md). Maps © OpenStreetMap contributors. Other existing proprietary demo terms remain unchanged. No new rights to private uploads are granted. The Android download is a signed preview with a temporary certificate. Real-device validation and durable shared learning remain open.

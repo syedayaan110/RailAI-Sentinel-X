@@ -1,5 +1,9 @@
 # Release provenance and history
 
+## 7.0.0
+
+AI-assisted engineering, dataset profiling, training and testing on the existing RailAI project. The public archive is independently collected and the Android preview is a new build. [Source, test runs and deployment mapping](DEPLOYMENTS.md).
+
 ## V5 archive
 
 The V5 repository state is preserved on the v5-archive branch and in Git history. It is not the active implementation.

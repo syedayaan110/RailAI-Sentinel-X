@@ -1,5 +1,22 @@
 # RailAI Sentinel X: beginner walkthrough
 
+## Try the passenger app first
+
+1. Visit the [tracker](https://railai-sentinel-x.vercel.app). The sample lets you explore without spending a live request. A train number and the date it left its first station identify a journey.
+2. Use **History**, train 12002 and station LAR. Read the sample count and median. If a train normally runs 15 minutes late, that describes previous journeys. It does not prove it is late today.
+3. Enter the number on your ticket and tap **Track train**. Compare the timestamp, last station, next stop and map. Live data can be delayed or unavailable. Confirm important changes at the station.
+4. Choose **Start ride** on board to measure your own movement. Your phone can move differently from the selected train. Tap **Stop** to clear the current ride. [Install the Android preview](../mobile/android/README.md) or add the website to your home screen.
+
+### Explaining the engineering in an interview
+
+A simple way to predict the next stop is to assume the current delay will carry forward. RailAI asks how much time similar journeys gained or lost before their next station. It learned that change using dated stops. If a train departs 13 minutes late and the model expects another 0.4 minutes lost, the estimate is 13.4 minutes late. There is still uncertainty.
+
+To measure performance the team simulated a forecast using only information known at departure, then compared the estimate with a later arrival. Older journeys trained the model and newer ones tested it. On 185,240 held-out legs, carrying the delay forward missed by 9.32 minutes on average. The trained model missed by 6.68 minutes. Both early and late errors count. The result covers a selected archive. The live website can disagree with the provider, and neither forecast should override an official announcement.
+
+A separate learning step remembers the first live prediction and scores it when someone checks the same train after it arrives. It needs persistent storage to retain progress across server restarts. Weather, delays and unusual stops alone do not establish a cause. See [how to reproduce the experiments](DATASETS.md).
+
+The remaining chapters cover the lab, installation and API exercises.
+
 [Project home](../README.md) | [Documentation index](INDEX.md) | [Feature guide](FEATURES.md)
 
 ## 1. What is this project?

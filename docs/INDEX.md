@@ -1,5 +1,7 @@
 # Documentation index
 
+[Passenger release](../CHANGELOG.md) · [Installation](../mobile/android/README.md) · [API guide](API_REFERENCE.md) · [Speed and halts](GPS_TRACKING.md) · [Data audit and training](DATASETS.md) · [History](HISTORICAL_ANALYSIS.md) · [Privacy](PRIVACY.md) · [Journal](CONTRIBUTIONS.md) · [Troubleshooting](TROUBLESHOOTING.md)
+
 [Live tracker and learning setup](TRACKER.md)
 
 This is the ordered reading path for RailAI Sentinel X. Start at the top if you are new to the repository; use the later sections as implementation references.
@@ -34,7 +36,7 @@ This is the ordered reading path for RailAI Sentinel X. Start at the top if you 
 | Location | Responsibility |
 |---|---|
 | ../app.py | FastAPI app, request schemas and API routes |
-| ../public/index.html | Browser interface, gallery, Camera AI and device controls |
+| ../public/index.html | Passenger tracker. See public/lab.html for lab controls |
 | ../src/sentinelx/ | Model, data, fusion, drift, corridor and archive modules |
 | ../tests/ | Automated tests for API, core modules, archive bundling and real-data pipeline |
 | ../.github/workflows/ci.yml | Continuous integration test matrix |

@@ -1,5 +1,15 @@
 # Model card
 
+## Next scheduled arrival · passenger model 7.0.0
+
+LightGBM fits the change from previous departure delay to next arrival delay, using 75 trees with up to 15 leaves. The other inputs are scheduled segment duration, distance, scheduled departure hour IST, weekday and month at origin. The runtime adds the estimated change to the known departure delay. [Evaluation and baselines](BENCHMARKS.md) and [source limitations](DATASETS.md) apply.
+
+The live adapter requires a fresh running service, no listed exception, a reported departure, feasible times and distances and a future estimate. It can abstain. The direct API accepts a hypothetical leg without asserting that it occurred. The same interval width is used across trains, so conditional coverage can differ. Performance is unverified for new schedules, high disruptions, short-distance services outside the sample and live provider definitions. This estimate is separate from the provider's next arrival and the [online correction](TRACKER.md).
+
+Do not infer accident risk, causes, exact platform or safety decisions from these outputs. Compare incoming service-level residuals over time before replacing the model. Revert the application and bundle together if regression tests fail.
+
+## Research lab models
+
 ## Intended use
 
 Educational exploration of uncertainty-aware delay estimation, input-range checks, sensor-fusion logic, synthetic corridor scheduling and drift-monitoring concepts.
