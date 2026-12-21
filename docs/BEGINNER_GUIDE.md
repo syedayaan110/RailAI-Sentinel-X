@@ -1,179 +1,146 @@
-# RailAI Sentinel X: beginner walkthrough
+# Getting started with RailAI Sentinel X
 
-## Try the passenger app first
+[Open RailAI](https://railai-sentinel-x.vercel.app/) · [Track your train](#track-your-train) · [Explore past journeys](#explore-past-journeys) · [How it works](#how-it-works) · [Run it on your computer](#run-it-on-your-computer)
 
-1. Visit the [tracker](https://railai-sentinel-x.vercel.app). The sample lets you explore without spending a live request. A train number and the date it left its first station identify a journey.
-2. Use **History**, train 12002 and station LAR. Read the sample count and median. If a train normally runs 15 minutes late, that describes previous journeys. It does not prove it is late today.
-3. Enter the number on your ticket and tap **Track train**. Compare the timestamp, last station, next stop and map. Live data can be delayed or unavailable. Confirm important changes at the station.
-4. Choose **Start ride** on board to measure your own movement. Your phone can move differently from the selected train. Tap **Stop** to clear the current ride. [Install the Android preview](../mobile/android/README.md) or add the website to your home screen.
+RailAI helps you follow an Indian train, check when it may reach the next station and see how often it ran late on previous journeys. You can try it in your browser without installing anything, signing in or sharing your location.
 
-[Project home](../README.md) | [Documentation index](INDEX.md) | [Feature guide](FEATURES.md)
+## Read your first train report
 
-## 1. What is this project?
+Imagine you're meeting someone at **Gwalior Junction**. When should you expect their train?
 
-Suppose you want to estimate the delay of a train on an imaginary journey. Instead of guessing a single number, RailAI experiments with an estimated delay and a range of plausible delays. The research lab uses simulated journeys. The [train tracker](TRACKER.md) can also display RailRadar reports. It does not control trains or provide safety decisions.
+1. [Open the tracker](https://railai-sentinel-x.vercel.app/) and scroll past the search box. Look for **12002 Bhopal Shatabdi Express** and the **Sample data** label. Leave the search box empty for this example.
+2. Find **Next halt** and **Expected arrival**. The train has passed Morena and is expected at Gwalior Jn at **09:20**.
+3. In **Station timeline**, find **Gwalior Jn**. The scheduled time is **09:08**. The difference is **12 minutes**, which explains the delay shown above the timeline.
+4. Tap the station to find it on the map. On a phone, use **Journey** and **Route map** to switch views.
 
-This started as an internal hackathon team project. See [project credits](../README.md#attribution-and-limitations) and [release history](RELEASE_PROVENANCE.md).
+![Sample report for train 12002 showing the train past Morena, 12 minutes late and expected at Gwalior Jn at 09:20 IST](../assets/guide-sample.jpg)
 
-| Term | Simple meaning |
+The sample stays the same so you can practise. For a real pickup, look up the journey and check the report time first. All times use Indian Standard Time (IST).
+
+## Track your train
+
+1. Enter the train number from your ticket in **Number, name or station**. Keep any leading zeros.
+2. Leave **Start date (IST)** blank for the current run, or choose the day the train left its **first station**. If it left Delhi on Friday and you board on Saturday, choose Friday.
+3. Tap **Track train**. Check the train name, route, journey date and report time before reading the arrival estimate.
+
+| What you see | What it means |
 | --- | --- |
-| Synthetic data | Artificial examples created using mathematical rules and noise. |
-| Feature | An input, such as journey distance or weather. |
-| Model | A mathematical system that learns patterns from examples. |
-| Regression | Estimating a number, such as minutes of delay. |
-| ETA | Estimated time of arrival. |
-| MAE | Mean absolute error: average size of a prediction mistake. Lower is better. |
-| Prediction interval | A range around the central estimate; not a guaranteed outcome. |
-| Calibration | Adjusting the interval using separate example data to improve coverage. |
-| API | A way for software to send requests and receive structured results. |
+| **Live report** | RailRadar recently reported the train's position. The train may have moved since the time shown. |
+| **Last report** or **Saved trip** | You're looking at an earlier observation. Refresh when you have a connection. |
+| **Schedule only** | The timetable is available. The actual position is unknown. |
+| **Sample data** or **Simulated** | The journey is an example. Use a fresh report for travel. |
+| **PF** | Platform number. Confirm it on station displays or through announcements. |
 
-## 2. Try the browser interface without installation
+**If a search fails**, the previous train can stay on screen. Check the number above the timeline before using the result. The live service has a shared request limit. You can still explore the archive below. For important updates, check [Indian Railways' enquiry service](https://enquiry.indianrail.gov.in/mntes/).
 
-Open the [public demonstration](https://railai-sentinel-x.vercel.app). The hosted snapshot may differ from main; see [deployment history](DEPLOYMENTS.md). If unavailable, use the local steps below.
+### Use RailAI on board
 
-1. Choose Research Lab and open the Model Status/Benchmarks area. Read whether the model is synthetic.
-2. Open the ETA lab. Enter an imaginary journey, such as 100 km, clear weather and medium congestion.
-3. Submit the prediction. Look for lower, median and upper delay estimates. Exact values depend on model version and inputs.
-4. Change one input, such as weather, and compare the new output. A change is not proof of a real-world causal effect.
-5. Open the corridor lab to explore simplified scheduling policies on a generated scenario.
-6. Open the drift monitor to see an experiment with changing synthetic data distributions.
-7. Optionally try Camera AI, following the permission and privacy notes below.
+- **Check your speed.** Tap **Start ride**, allow location and keep the page visible. The dial measures your phone's movement. A dash means the phone lacks a reliable reading. Tap **Stop** to clear the ride.
+- **Prepare for a weak connection.** While online, open the trip and choose **Save trip offline**. Later, use **View saved trip**. The saved report keeps its original timestamp. The bookmark icon saves the train number for another search.
+- **Install on your phone.** Choose **Install web app** or use your browser menu. On iPhone, open Safari and choose **Share → Add to Home Screen**. The separate [Android 11+ preview](../mobile/android/README.md) includes a native ride tracker. Physical-device testing is still pending.
 
-### What each feature means
+[Location and speed details](GPS_TRACKING.md) · [Privacy controls](PRIVACY.md) · [Fix common problems](TROUBLESHOOTING.md)
 
-| Feature | What you can explore | What it is not |
+## Explore past journeys
+
+**How late was train 12002 at Lalitpur?** You can answer this even when live tracking is unavailable.
+
+1. Tap **History**. In **Journey history**, enter **12002** in the **Train** field and tap **Load history**.
+2. Under **Station**, choose **LAR · Lalitpur**. LAR is the station code.
+3. Set **Window** to **30 days**. Check the date range at the top. The window ends on the train's last archived journey.
+
+![Lalitpur history for train 12002 with 29 reports, an average delay of 18.21 minutes, a median of 17 minutes and six recent visits](../assets/guide-lalitpur.jpg)
+
+In the archive ending **1 September 2026**, there were **29 reports** in that window. The **average** was 18.21 minutes late. The **median** was 17 minutes late, the middle value after sorting all 29 delays.
+
+Now read the row for **31 August**. The train was due at 11:42, arrived at 11:48 and left at 11:52. It arrived **6 minutes late** and **stopped for 4 minutes**. Those numbers answer different questions.
+
+Try **7 days** to see how the summary changes, or choose **Compare other services at LAR** to explore the station. The recent visits and historical platform counts below the summary cover their own sets of records. [More about the archive](HISTORICAL_ANALYSIS.md)
+
+## How it works
+
+RailAI began as an internal Smart India Hackathon 2026 team project. Project owner **Syed Mohammad Ayaan Hasan** coordinated team responsibilities and communication. The project grew from a railway research lab into a passenger tracker with a web app, an Android preview and a model trained on recorded journeys. [Project credits](../README.md#attribution-and-limitations) · [Release notes](../CHANGELOG.md)
+
+### Where the information comes from
+
+| Passenger question | How RailAI answers it | Explore the work |
 | --- | --- | --- |
-| ETA lab | Estimated delay and uncertainty | Live train tracker |
-| Sensor fusion | Example speed readings with confidence and age | Verified railway sensor integration |
-| Corridor lab | Synthetic scheduling comparison | Operational dispatch system |
-| Drift monitor | Simulated change in input distribution | Live railway monitoring |
-| Camera AI | Common-object detection in the browser | Certified track-hazard detector |
-| Device hub | GPS permission and depth capability checks | Continuous LiDAR stream into the model |
-| Benchmarks | Recorded model metrics and provenance | Real-world accuracy guarantee |
+| Where was the train last seen? | The server asks RailRadar for a report. The website places reported coordinates on a map and lists the stops. | [Live data](../src/sentinelx/live.py) · [Map and timeline](../public/tracker/tracker.js) |
+| When might it reach the next stop? | After a confirmed departure, a model estimates how much delay the train may gain or recover. Look for the separate estimate under **RailAI arrival forecast**. | [Prediction code](../src/sentinelx/passenger.py) · [Model guide](MODEL_CARD.md) |
+| How often was it late here? | The project groups dated arrival records by train and station. The archive covers 92 selected services. | [Data sources and cleaning](DATASETS.md) · [History calculations](../training/history.py) |
+| How fast am I moving? | The phone supplies speed or successive positions. SHIELD checks for sustained stops and can compare them with past station waits. | [Browser tracking](../public/tracker/onboard.js) · [Android source](../mobile/android/src/) |
 
-Read [feature details](FEATURES.md) for more.
+A report can show **where** a delay first appeared. Stop times alone cannot prove **why** it happened. RailAI leaves the cause unknown when it lacks verified evidence.
 
-## 3. Install on your computer
+### How well did the predictions work?
 
-Use [Python 3.12](https://www.python.org/downloads/) (the package supports 3.12–3.14), [Git](https://git-scm.com/downloads) and a browser. You do not need a GPU, real dataset or API key for the ordinary local synthetic demo.
+The project tested the next-stop model on **185,240 trips from one stop to the next** from 2026. The model learned from earlier records. The test compared each estimate with the actual arrival, counting early and late mistakes equally.
 
-### Windows PowerShell
+| Method | Average size of the error |
+| --- | ---: |
+| Assume the train stays just as late as when it left the previous station | 9.32 minutes |
+| Use RailAI's trained model, LightGBM | 6.68 minutes |
 
-~~~powershell
-py -3.12 --version
-git --version
+This measure is called **mean absolute error (MAE)**. Individual predictions can miss by more. These figures describe the historical test on selected services. [See the full comparison](BENCHMARKS.md) or [follow the training steps](DATASETS.md#rebuild-on-linux-with-python-312).
+
+The [Research Lab](https://railai-sentinel-x.vercel.app/lab) is a separate place to experiment with simulated journeys, sensors and scheduling. Its example results use different data. [Explore the lab features](FEATURES.md)
+
+## Try a prediction without coding
+
+An **API** lets the website ask the server for information. You can try one request directly without a live train lookup.
+
+1. Open the [interactive API page](https://railai-sentinel-x.vercel.app/docs). Expand **POST /api/v7/arrival** and choose **Try it out**.
+2. Replace the example in the request box with the following fictional trip segment. The train left 12 minutes late and is scheduled to travel 40 km in 35 minutes.
+
+```json
+{
+  "departure_delay": 12,
+  "scheduled_minutes": 35,
+  "distance_km": 40,
+  "departure_hour_ist": 8,
+  "origin_date": "2026-03-05"
+}
+```
+
+3. Choose **Execute**. Look under **Server response** for code **200** and the **Response body**. In version 7.0.0, `delay_min` is **10.8**. The model expects the train to recover about **1.2 minutes** before the next stop.
+4. Change only `departure_delay` and choose **Execute** again. Compare the two estimates. If you see **422**, check the field names, numbers and date format against the example.
+
+[API reference](API_REFERENCE.md) · [How the website and server connect](ARCHITECTURE.md)
+
+## Run it on your computer
+
+This part is optional. Install [Python 3.12](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads), then open a terminal. Choose the instructions for your system. The commands download the project, install its tools in a separate folder and start a local copy.
+
+<details>
+<summary><strong>Windows PowerShell</strong></summary>
+
+```powershell
 git clone https://github.com/syedayaan110/RailAI-Sentinel-X.git
-cd RailAI-Sentinel-X
+Set-Location RailAI-Sentinel-X
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\python.exe -m uvicorn app:app --reload --port 8000
-~~~
+.\.venv\Scripts\python.exe -m uvicorn app:app --port 8000
+```
 
-### macOS or Linux
+</details>
 
-~~~bash
+<details>
+<summary><strong>macOS or Linux</strong></summary>
+
+```bash
 git clone https://github.com/syedayaan110/RailAI-Sentinel-X.git
 cd RailAI-Sentinel-X
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m uvicorn app:app --reload --port 8000
-~~~
+.venv/bin/python -m uvicorn app:app --port 8000
+```
 
-Run commands from the folder containing app.py and pyproject.toml. If you do not use Git, download the ZIP from the Code menu, extract it and start in that folder instead.
+</details>
 
-A virtual environment keeps this project's packages separate. FastAPI serves the application; Uvicorn runs the local web server. Keep the terminal open. Open http://127.0.0.1:8000 in a browser, and press Ctrl+C in the terminal when finished.
+Already downloaded the project? Open the folder containing `app.py` and skip the first two commands.
 
-## 4. Try an actual API request
+Keep the terminal open and visit [your local tracker](http://127.0.0.1:8000/). Look for the same **12002** sample, then try the history steps above. Press **Ctrl+C** in the terminal to stop the server.
 
-You don't need to write any code to use FastAPI's interactive API documentation.
+The sample, history summaries and prediction example work without a key. For live train searches on your own computer, follow the [RailRadar setup guide](TRACKER.md). Keep your key private.
 
-1. Open http://127.0.0.1:8000/docs.
-2. Expand GET /api/health, click Try it out and Execute. Expect status "ok" and environment "synthetic-demo" when no valid private model is installed.
-3. Expand GET /api/model/status and execute to inspect model provenance.
-4. Expand POST /api/predict and click Try it out.
-5. Replace the request body with this fictional journey:
-
-~~~json
-{
-  "distance_km": 100,
-  "weather": "Clear",
-  "day_of_week": "Monday",
-  "time_of_day": "Day",
-  "train_type": "Express",
-  "congestion": "Medium",
-  "visibility_km": 20,
-  "upstream_delay_min": 0,
-  "initial_delay_min": 0
-}
-~~~
-
-6. Execute. A successful response should include prediction.delay_p10_min, delay_p50_min, delay_p90_min, interval_width_min, model and notice. It also includes risk and out-of-distribution information (whether inputs differ from familiar patterns). Without scheduled_eta the ETA window is null.
-7. As a harmless validation exercise, change distance_km to -1. Expect HTTP 422, indicating invalid input. Restore the valid value afterward.
-
-P50 is the middle estimate; P10 and P90 are lower and upper quantile-style estimates. An interval can miss the true value. The public model applies a calibration correction; do not interpret the endpoints as guaranteed arrival bounds. [Request schema](../app.py) | [Prediction service](../src/sentinelx/service.py).
-
-## 5. Understand the recorded benchmark
-
-Across five simulated runs, each with 5,200 generated journeys, 3,120 rows fit the models, 1,300 calibrate intervals, and 780 assess performance.
-
-| Predictor | Average MAE |
-| --- | ---: |
-| Always predict the training median | 9.60 min |
-| Linear regression | 4.29 min |
-| Boosted median | 4.44 min |
-
-If actual delay is 12 minutes and a model predicts 9, absolute error is 3 minutes. MAE averages such errors.
-
-The observed average interval coverage increased from 72.1% to 80.5% after correction. This means about 80.5% of the held-out simulated observations fell inside the corrected intervals. It does not mean 80.5% accuracy for Indian Railways. Linear regression performed best here partly because the simulation contains linear terms.
-
-To reproduce the recorded setup, use a fresh Python 3.12 environment and follow [benchmark methodology](BENCHMARKS.md#reproduce-the-comparison). Example Windows commands from the root:
-
-~~~powershell
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]" "numpy==2.3.5" "scikit-learn==1.8.0"
-.\.venv\Scripts\python.exe scripts/benchmark_synthetic.py
-.\.venv\Scripts\python.exe -m pytest tests/test_demo_evaluation.py
-~~~
-
-On macOS/Linux substitute .venv/bin/python. Compare results with [recorded JSON](results/synthetic.json); values can change with environment or code.
-
-## 6. Explore the code in order
-
-1. [public/lab.html](../public/lab.html) holds the research interface. [public/index.html](../public/index.html) contains the train tracker.
-2. [app.py](../app.py): validates input and exposes endpoints.
-3. [service.py](../src/sentinelx/service.py): selects model and constructs the response.
-4. [data.py](../src/sentinelx/data.py): generated journeys and encoding.
-5. [delay_model.py](../src/sentinelx/delay_model.py): prediction and calibration.
-6. [test_demo_evaluation.py](../tests/test_demo_evaluation.py): checks synthetic evaluation.
-7. [Architecture](ARCHITECTURE.md) and [model card](MODEL_CARD.md): full context.
-
-Browser → FastAPI request → validated features → prediction service → model → response displayed in browser.
-
-## 7. Camera and device experiments
-
-Open Camera AI and press Start camera + AI only if you want to use the camera. The browser asks for permission, downloads TensorFlow.js and COCO-SSD weights, then performs general object detection inside the tab. Use an ordinary object in a safe room. Stop the camera when done. It is not trained or validated for track defects or railway hazards. Do not test on active tracks.
-
-GPS displays coordinates locally after permission. LiDAR/depth is a browser/device capability check, not a functioning railway depth-data pipeline. These optional features require compatible browser/hardware and permissions; camera models need network access on first load.
-
-## 8. Tests, troubleshooting and next steps
-
-With the server stopped, run:
-
-~~~powershell
-.\.venv\Scripts\python.exe -m compileall -q app.py src tests
-.\.venv\Scripts\python.exe -m pytest
-~~~
-
-For macOS/Linux, substitute .venv/bin/python. See [CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml).
-
-| Problem | First check |
-| --- | --- |
-| Python version mismatch | Use 3.12, 3.13 or 3.14, preferably 3.12 for reproduction. |
-| Module not found | Run pip install -e ".[dev]" with the same virtual-environment interpreter. |
-| Port 8000 busy | Stop the other server or choose another free port and update the browser URL. |
-| API returns 422 | Check numeric ranges, required fields and exact spelling of accepted categories. |
-| Camera does not start | Check permissions, supported browser, secure context and CDN access. |
-| No real-data model | Expected for the public synthetic demo. |
-
-The private-data trainer is an advanced path, not necessary for beginners. Read [data policy](../data/README.md) and [data pipeline](DATA_PIPELINE.md) first. Use only authorized data; don't upload private archives. See [safety](SAFETY_AND_VALIDATION.md), [contributing](../CONTRIBUTING.md) and [issues](https://github.com/syedayaan110/RailAI-Sentinel-X/issues). Report what you expected and observed, without confidential information.
-
-The guide is based on current source and recorded tests. It is not a fresh live deployment or hardware validation. Existing licensing and attribution remain unchanged.
+[Run the tests](QUICKSTART.md#4-run-checks) · [See what's planned](ROADMAP.md) · [Browse all documentation](INDEX.md) · [Project home](../README.md)
