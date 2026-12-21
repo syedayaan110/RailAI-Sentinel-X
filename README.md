@@ -6,9 +6,11 @@ A railway delay prediction prototype using simulated journeys to compare regress
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
-[Live UI](https://railai-sentinel-x.vercel.app) · [Latest deployment](https://railai-sentinel-qgdpuz7yq-ayaan-hasan.vercel.app) · [Quickstart](docs/QUICKSTART.md) · [Benchmarks](docs/BENCHMARKS.md) · [Model card](docs/MODEL_CARD.md)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Launch%20RailAI-0891b2?style=for-the-badge)](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/)
 
-> **Hosted deployment status:** The [production UI](https://railai-sentinel-x.vercel.app) and [latest deployment snapshot](https://railai-sentinel-qgdpuz7yq-ayaan-hasan.vercel.app) returned HTTP 200 on 21 December 2026. The production `/api/health` endpoint returned HTTP 404. API-dependent features are not verified on this release; use the local FastAPI setup for backend experiments. See [deployment history](docs/DEPLOYMENTS.md).
+[Live Working Demo](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/) · [Quickstart](docs/QUICKSTART.md) · [Benchmarks](docs/BENCHMARKS.md) · [Model card](docs/MODEL_CARD.md)
+
+> **Live demo:** [Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). Homepage and backend health endpoint returned HTTP 200 on 21 December 2026. The backend reports synthetic-demo mode; individual features have not been exhaustively tested. See [deployment history](docs/DEPLOYMENTS.md).
 
 > [!CAUTION]
 > Synthetic research and demonstration only. Not validated for railway operations, train control or safety-critical decisions. No verified real-data model is included.
