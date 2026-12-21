@@ -1,0 +1,5 @@
+# Public archive attribution
+
+The delay history in src/sentinelx/bundle/history.b64 is a modified subset of [Indian Railways stop-level running and delay history](https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs) by yadavsaurabh, revision d131017ee61b65681a1908025b93813169e8fb8f. Its dataset card lists [GPL version 3](GPL-3.txt). Retain this notice and license with the derived history. The source list with SHA-256 hashes and scripts for the transformation are included here. RailAI selected 92 train files, filtered and normalized stop observations, then summarized histories and retained six recent records per stop. Data comes from an independent public running history archive with gaps and no warranty. No endorsement is implied.
+
+The published estimator is a new fit on eligible stop pairs. No model binaries from the private uploads are distributed. The station label lookup contains station names and codes drawn from the supplied Core station table. Other private uploads remain outside this repository. See [dataset notes](../docs/DATASETS.md).

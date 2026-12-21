@@ -24,3 +24,16 @@ jobs:
         run: python -m compileall -q app.py src tests
       - name: Tests
         run: python -m pytest
+      - name: Passenger model, research and training checks
+        run: |
+          python -m ruff check training src/sentinelx/{passenger,research}.py tests/test_{passenger,research}.py
+          python -m ruff format --check training src/sentinelx/{passenger,research}.py tests/test_{passenger,research}.py
+          for file in public/tracker/*.js public/sw.js; do node --check "$file"; done
+          node --test tests/onboard.test.cjs
+          python -m pip check
+      - name: Check Python dependency advisories
+        if: matrix.python-version == '3.12'
+        continue-on-error: true
+        run: |
+          python -m pip install pip-audit
+          python -m pip_audit --skip-editable

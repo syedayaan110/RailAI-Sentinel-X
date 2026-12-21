@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08131f">
+<meta name="description" content="RailAI Sentinel X - Indian Railways delay intelligence, browser-based object detection and research tools.">
+<title>RailAI Sentinel X | Railway Decision-Support Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08131f;--bg2:#0d2235;--panel:#102438;--line:#25445b;--text:#e8f1f8;--muted:#9bb0c2;--cyan:#42d6d5;--amber:#f3bd67;--green:#83c9a8;--red:#e78378;--shadow:0 18px 55px #02091180}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#12364b 0,transparent 38%),linear-gradient(145deg,#07111d,#0d2235 62%,#08131f);color:var(--text);font:15px/1.5 Barlow,system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px 48px}
+header{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#42d6d5,#1b8291);display:grid;place-items:center;color:#06202a;font:800 18px "Barlow Condensed";box-shadow:0 8px 24px #42d6d533}.brandtext{font:700 24px/1 "Barlow Condensed";letter-spacing:.01em}.brandtext span{color:var(--cyan)}.sub{color:var(--muted);margin:5px 0 0}.status{color:var(--cyan);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.header-state{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.state-pill{border:1px solid #27616a;background:#0e303b;color:#9de5df;border-radius:999px;padding:7px 11px;font-size:11px}
+.hero,.panel{background:#102438;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px;box-shadow:var(--shadow)}.hero{background:linear-gradient(120deg,#12394d,#102438 72%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:280px;height:280px;right:-90px;top:-130px;border:1px solid #42d6d522;border-radius:50%;box-shadow:0 0 0 30px #42d6d508,0 0 0 60px #42d6d505;pointer-events:none}.hero h2{font:700 27px/1.1 "Barlow Condensed";letter-spacing:.01em;margin:0 0 6px}.hero p{max-width:760px}.notice{border-left:3px solid var(--amber);padding:10px 13px;background:#3a2e1d66;color:#f4d8a5;border-radius:8px;font-size:12px;margin-top:15px;position:relative;z-index:1}
+.gallery{margin-top:18px}.gallery-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px}.gallery-head h3{margin:0;font:700 18px "Barlow Condensed";letter-spacing:.05em;text-transform:uppercase}.gallery-head span{font-size:10px;color:var(--muted);letter-spacing:.12em}.gallery-track{display:grid;grid-auto-flow:column;grid-auto-columns:205px;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}.gallery-card{height:128px;position:relative;border:1px solid #31516a;border-radius:12px;overflow:hidden;background:#0b1d2d;scroll-snap-align:start}.gallery-card img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88;transition:transform .35s,opacity .35s;cursor:zoom-in}.gallery-card:hover img{transform:scale(1.06);opacity:1}.gallery-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#06111de8);pointer-events:none}.gallery-caption{position:absolute;z-index:1;left:11px;right:9px;bottom:8px;font-size:12px;font-weight:700}.gallery-caption small{display:block;color:#d4c092;font-size:9px;letter-spacing:.1em;text-transform:uppercase}.gallery-credit{font-size:9px;color:#b8c7d2;margin-top:3px}.gallery-credit a{color:#edc77e;text-decoration:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px;padding-bottom:12px;border-bottom:1px solid #ffffff18}.tab,button{border:1px solid #38617b;border-radius:9px;background:#15364c;color:var(--text);padding:9px 13px;cursor:pointer;font-weight:650;transition:background .18s,border .18s,transform .18s}.tab:hover,button:hover{border-color:#5b929f}.tab.active,button.primary{background:#176c7c;border-color:#42aeb6;color:#efffff}.tab:active,button:active{transform:translateY(1px)}.view{display:none}.view.active{display:block;animation:rise .22s ease}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#091a29;color:var(--text);outline:none}input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #42d6d522}.actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}.out{white-space:pre-wrap;overflow-wrap:anywhere;background:#091a29;border:1px dashed #36566e;border-radius:10px;padding:13px;min-height:170px;color:#cfe3ef;font:12px/1.55 ui-monospace,Consolas,monospace;max-height:430px;overflow:auto}.muted{font-size:12px;color:var(--muted)}.panel h3{font:700 18px "Barlow Condensed";letter-spacing:.025em;margin:0 0 7px}.panel p{margin-top:5px}.metric{border:1px solid #2a4b62;border-radius:11px;background:#0b1d2d;padding:12px}.metric span{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;display:block}.metric strong{display:block;font:700 24px "Barlow Condensed";color:var(--cyan);margin-top:3px}.hint{font-size:11px;color:var(--muted)}
+.camera-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr);gap:14px}.camera-stage{position:relative;width:100%;aspect-ratio:16/9;background:#030b12;border:1px solid #31516a;border-radius:12px;overflow:hidden;display:grid;place-items:center}.camera-stage video{width:100%;height:100%;object-fit:contain;display:block;background:#030b12}.camera-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.camera-placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:22px;color:#92aabd;font-size:13px;background:radial-gradient(circle at center,#12364a 0,#08131f 70%)}.camera-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.camera-controls button{width:100%}.camera-side{display:flex;flex-direction:column;gap:10px}.camera-side .out{min-height:120px}.object-list{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow:auto}.object-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid #2a4b62;border-radius:8px;padding:8px 10px;background:#0b1d2d;font-size:12px}.object-row strong{color:var(--cyan)}.confidence-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}input[type=range]{padding:0;accent-color:var(--cyan)}.camera-warning{border:1px solid #705b35;border-radius:9px;background:#302718;color:#ead3a2;padding:10px 12px;font-size:11px}.sensor-card{border:1px solid #2a4b62;border-radius:12px;background:#0b1d2d;padding:15px}.sensor-card h4{font:700 17px "Barlow Condensed";margin:0 0 6px}.sensor-value{font:600 16px "Barlow Condensed";color:var(--cyan);overflow-wrap:anywhere;margin:8px 0}.footer{margin-top:20px;padding:14px 2px;border-top:1px solid #ffffff18;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.footer a{color:var(--amber);text-decoration:none}.lightbox{position:fixed;z-index:80;inset:0;background:#020811ed;display:none;align-items:center;justify-content:center;padding:24px}.lightbox.open{display:flex}.lightbox img{max-width:95vw;max-height:86vh;object-fit:contain;border-radius:12px}.lightbox button{position:absolute;right:20px;top:18px;font-size:23px;border-radius:50%;width:42px;height:42px;padding:0}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:850px){.camera-layout{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}@media(max-width:760px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.wrap{padding:18px 13px 38px}.brandtext{font-size:21px}.hero h2{font-size:24px}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab{width:100%}.gallery-track{grid-auto-columns:190px}.grid3{grid-template-columns:1fr 1fr}.header-state{width:100%}.camera-controls{grid-template-columns:1fr 1fr}}@media(max-width:420px){.grid3{grid-template-columns:1fr}.camera-controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="brandmark">RX</div><div><div class="status">ADVISORY RESEARCH / V6.3</div><div class="brandtext">RAILAI <span>SENTINEL X</span></div><p class="sub">ETA estimation · sensor fusion · browser vision · corridor simulation</p></div></div>
+  <div class="header-state"><a class="state-pill" href="/">← Train tracker</a><span class="state-pill" id="apiStatus">Connecting to API…</span><span class="state-pill" id="modelBadge">Checking model…</span></div>
+</header>
+<section class="hero">
+  <h2>Railway decision-support research lab</h2>
+  <p class="sub">Explore uncertainty-aware delay estimates, sensor checks, general object detection from your device camera and corridor experiments. The compact lab layout is retained, with new tools added as dedicated tabs.</p>
+  <div class="notice"><b>Research/demo only.</b> No live railway feeds. The camera model detects common everyday objects, but it is not trained or validated to identify track hazards or support railway safety decisions. This system never controls trains, signals, interlocking, brakes or movement authority.</div>
+</section>
+<section class="gallery">
+ <div class="gallery-head"><h3>Indian Railways visual gallery</h3><span>SCROLL SIDEWAYS · TAP A PHOTO TO ZOOM</span></div>
+ <div class="gallery-track">
+  <article class="gallery-card"><img class="zoomable" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Vande_Bharat_Express.jpg/1280px-Vande_Bharat_Express.jpg" alt="Vande Bharat Express at Mumbai Central"><div class="gallery-caption"><small>SEMI-HIGH-SPEED</small>Vande Bharat Express<div class="gallery-credit">Rajendra B. Aklekar · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div></div></article>
+  <article class="gallery-card"><img class="zoomable" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Vande_Bharat_Sleeper_Express.jpg?width=1280" alt="Vande Bharat Sleeper Express"><div class="gallery-caption"><small>OVERNIGHT · SLEEPER</small>Vande Bharat Sleeper<div class="gallery-credit">Sameer2905 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div></div></article>
+  <article class="gallery-card"><img class="zoomable" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Palace_on_Wheels_luxury_train_at_Jaipur_India.jpg/1280px-Palace_on_Wheels_luxury_train_at_Jaipur_India.jpg" alt="Palace on Wheels at Jaipur"><div class="gallery-caption"><small>ROYAL TOURISM</small>Palace on Wheels<div class="gallery-credit">Photos Worldwide · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></div></div></article>
+  <article class="gallery-card"><img class="zoomable" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Lucknow_Charbagh_railway_station.jpg/1280px-Lucknow_Charbagh_railway_station.jpg" alt="Lucknow Charbagh railway station"><div class="gallery-caption"><small>LUCKNOW · UTTAR PRADESH</small>Charbagh Heritage<div class="gallery-credit">Shubham Agarwal · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div></div></article>
+  <article class="gallery-card"><img class="zoomable" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Chhatrapati_Shivaji_Maharaj_Terminus,_Mumbai_city.jpg?width=1280" alt="Chhatrapati Shivaji Maharaj Terminus in Mumbai"><div class="gallery-caption"><small>MUMBAI · MAHARASHTRA</small>Chhatrapati Shivaji Terminus<div class="gallery-credit">Sntshkumar750 · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></div></div></article>
+  <article class="gallery-card"><img class="zoomable" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Beautiful_View_of_New_Delhi_Railway_Station%2C_India.jpg/1280px-Beautiful_View_of_New_Delhi_Railway_Station%2C_India.jpg" alt="New Delhi railway station"><div class="gallery-caption"><small>NATIONAL CAPITAL</small>New Delhi Junction<div class="gallery-credit">Ravi Dwivedi · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div></div></article>
+ </div>
+</section>
+<nav class="tabs" aria-label="Research tools">
+ <button class="tab active" data-tab="eta">ETA lab</button>
+ <button class="tab" data-tab="fusion">Sensor fusion</button>
+ <button class="tab" data-tab="camera">Camera AI</button>
+ <button class="tab" data-tab="devices">Device hub</button>
+ <button class="tab" data-tab="corridor">Corridor lab</button>
+ <button class="tab" data-tab="drift">Drift monitor</button>
+ <button class="tab" data-tab="bench">Benchmarks</button>
+</nav>
+<main>
+<section class="view active" id="eta">
+ <div class="grid">
+  <div class="panel"><h3>Journey conditions</h3><form id="etaForm"><div class="fields">
+   <div class="field"><label>Distance remaining (km)</label><input id="distance" type="number" min="0" max="1000" value="280" required></div>
+   <div class="field"><label>Weather</label><select id="weather"><option>Clear</option><option>Rain</option><option>Fog</option><option>Storm</option></select></div>
+   <div class="field"><label>Time context</label><select id="time"><option>Day</option><option>Evening</option><option>Night</option><option>Peak</option></select></div>
+   <div class="field"><label>Train type</label><select id="train"><option>Express</option><option>Passenger</option><option>Local</option><option>Freight</option></select></div>
+   <div class="field"><label>Congestion</label><select id="congestion"><option>Low</option><option selected>Medium</option><option>High</option><option>Severe</option></select></div>
+   <div class="field"><label for="visibility">Visibility (km)</label><input id="visibility" type="number" min="0.1" max="100" step="0.1" value="18" required></div>
+   <div class="field"><label>Upstream delay (min)</label><input id="upstream" type="number" min="-30" max="240" value="12"></div>
+   <div class="field"><label>Current delay (min)</label><input id="initial" type="number" min="-30" max="240" value="8"></div>
+  </div><div class="actions"><button class="primary">Estimate delay</button></div></form></div>
+  <div class="panel"><h3>Prediction output</h3><p class="muted">P10/P50/P90 delay estimates, input-range checks and model notes.</p><pre class="out" id="etaOut">Submit the journey conditions to run a prediction.</pre></div>
+ </div>
+</section>
+<section class="view" id="fusion">
+ <div class="grid">
+  <div class="panel"><h3>Sensor observations</h3><div class="fields">
+   <div class="field"><label>Axle speed (km/h)</label><input id="axle" type="number" value="72"></div><div class="field"><label>Axle age (min)</label><input id="axleAge" type="number" step="0.1" value="0.4"></div>
+   <div class="field"><label>GPS speed (km/h)</label><input id="gps" type="number" value="76"></div><div class="field"><label>GPS age (min)</label><input id="gpsAge" type="number" step="0.1" value="1.1"></div>
+   <div class="field"><label>Vision speed (km/h)</label><input id="vision" type="number" value="70"></div><div class="field"><label>Vision age (min)</label><input id="visionAge" type="number" step="0.1" value="0.8"></div>
+  </div><div class="actions"><button class="primary" id="fuseBtn">Fuse readings</button><button id="outlierBtn">Inject outlier</button></div></div>
+  <div class="panel"><h3>Fusion assessment</h3><pre class="out" id="fusionOut">Sensor results will appear here.</pre></div>
+ </div>
+</section>
+<section class="view" id="camera">
+ <div class="camera-layout">
+  <div class="panel">
+   <h3>Live camera · automatic object detection</h3>
+   <p class="muted">Loads a general-purpose COCO-SSD model on demand and scans frames locally in your browser.</p>
+   <div class="camera-stage" id="cameraStage"><video id="cameraVideo" autoplay playsinline muted></video><canvas id="detectionCanvas"></canvas><div class="camera-placeholder" id="cameraPlaceholder">Camera is off.<br>Start the camera to request permission and load the detection model.</div></div>
+   <div class="camera-controls">
+    <button class="primary" id="cameraStart">Start camera + AI</button>
+    <button id="cameraPause" disabled>Pause detection</button>
+    <button id="cameraStop" disabled>Stop camera</button>
+    <button id="cameraSnapshot" disabled>Save annotated frame</button>
+   </div>
+   <div class="fields" style="margin-top:12px">
+    <div class="field"><label>Camera</label><select id="cameraFacing"><option value="environment">Rear camera</option><option value="user">Front camera</option></select></div>
+    <div class="field"><label>Object filter</label><select id="objectFilter"><option value="all">All detected classes</option><option value="rail">Railway-relevant classes</option><option value="people">People only</option><option value="vehicles">Vehicles only</option></select></div>
+   </div>
+  </div>
+  <aside class="camera-side">
+   <div class="panel"><h3>Detection telemetry</h3><div class="grid3">
+    <div class="metric"><span>Objects</span><strong id="objectCount">0</strong></div>
+    <div class="metric"><span>FPS</span><strong id="cameraFps">0</strong></div>
+    <div class="metric"><span>Engine</span><strong id="cameraEngine" style="font-size:15px">Idle</strong></div>
+   </div>
+   <div class="field" style="margin-top:13px"><div class="confidence-line"><label for="confidence">Minimum confidence</label><b id="confidenceLabel">55%</b></div><input id="confidence" type="range" min="20" max="95" value="55" step="5"></div>
+   <p class="hint" id="cameraStatus">Model not loaded. Start the camera to initialize TensorFlow.js and COCO-SSD.</p></div>
+   <div class="panel"><h3>Detected objects</h3><div class="object-list" id="objectResults"><div class="muted">No detections yet.</div></div></div>
+   <div class="camera-warning"><b>Important limitation:</b> COCO-SSD recognises common objects such as people, cars, buses, trucks and trains. It does not reliably detect rails, signals, track defects, stones or every obstacle. This is not a railway hazard-warning system.</div>
+  </aside>
+ </div>
+</section>
+<section class="view" id="devices">
+ <div class="grid3">
+  <div class="sensor-card"><div class="status">01 · LOCATION</div><h4>GPS / Geolocation</h4><p class="muted">Read browser location after explicit permission. Coordinates stay on this page.</p><div class="sensor-value" id="gpsValue">Not connected</div><div class="actions"><button class="primary" id="gpsStart">Enable GPS</button><button id="gpsStop">Stop</button></div></div>
+  <div class="sensor-card"><div class="status">02 · DEPTH</div><h4>LiDAR / depth sensing</h4><p class="muted">Check WebXR depth-sensing compatibility where supported by the device and browser.</p><div class="sensor-value" id="lidarValue">Not checked</div><div class="actions"><button class="primary" id="lidarCheck">Check compatibility</button></div></div>
+  <div class="sensor-card"><div class="status">03 · PRIVACY</div><h4>Local processing</h4><p class="muted">Camera frames are analysed on-device. GPS and camera streams are not uploaded by this website.</p><div class="sensor-value">Browser only</div><p class="hint">Model weights are downloaded from jsDelivr when you start detection. Frames remain in the tab.</p></div>
+ </div>
+ <pre class="out" id="deviceLog" style="margin-top:14px">Device events and compatibility checks will appear here. Permissions are requested only after you press a device button.</pre>
+</section>
+<section class="view" id="corridor">
+ <div class="grid"><div class="panel"><h3>Single-track what-if simulator</h3><p class="muted">Compare FCFS, Priority, Smith and bounded Look-ahead on one synthetic request list.</p><button class="primary" id="corridorBtn">Generate and compare</button></div><div class="panel"><h3>Policy comparison</h3><pre class="out" id="corridorOut">Generate a scenario to compare toy scheduling policies.</pre></div></div>
+</section>
+<section class="view" id="drift">
+ <div class="grid"><div class="panel"><h3>Concept-drift experiment</h3><div class="fields"><div class="field"><label>Seed</label><input id="seed" type="number" value="9"></div><div class="field"><label>Stream length</label><input id="length" type="number" value="500"></div><div class="field"><label>Shift sample</label><input id="shift" type="number" value="260"></div></div><div class="actions"><button class="primary" id="driftBtn">Run experiment</button></div></div><div class="panel"><h3>Detection output</h3><pre class="out" id="driftOut">Run an experiment to inspect synthetic drift detection.</pre></div></div>
+</section>
+<section class="view" id="bench">
+ <div class="grid"><div class="panel"><h3>Model and validation snapshot</h3><p class="muted">Inspect the active model status, data provenance and available held-out metrics. A demo model is not a trained user-data model.</p><div class="actions"><button class="primary" id="modelRefresh">Refresh model status</button><button id="benchBtn">Load benchmarks</button></div><div class="out" id="modelState" style="min-height:90px;margin-top:12px">Checking model status…</div></div><div class="panel"><h3>Metrics and provenance</h3><pre class="out" id="benchOut">Load the report to inspect metrics and data lineage.</pre></div></div>
+</section>
+</main>
+<footer class="footer"><span>RailAI Sentinel X · V6.3 · Independent research prototype</span><span><a href="/docs">API docs</a> · <a href="/api/health">Health</a> · <a href="https://github.com/syedayaan110/RailAI-Sentinel-X">GitHub repository</a></span></footer>
+</div>
+<div class="lightbox" id="lightbox"><button id="lightboxClose" aria-label="Close image">×</button><img id="lightboxImage" alt=""></div>
+<script>
+const el=id=>document.getElementById(id);
+const read=id=>el(id).value;
+const print=(id,data)=>el(id).textContent=JSON.stringify(data,null,2);
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.detail||("HTTP "+r.status));return d}
+function fail(id,e){el(id).textContent="Request failed: "+e.message}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))}));
+el("etaForm").addEventListener("submit",async e=>{e.preventDefault();try{print("etaOut",await api("/api/predict",{distance_km:+read("distance"),weather:read("weather"),time_of_day:read("time"),train_type:read("train"),congestion:read("congestion"),visibility_km:+read("visibility"),upstream_delay_min:+read("upstream"),initial_delay_min:+read("initial")}))}catch(x){fail("etaOut",x)}});
+el("fuseBtn").addEventListener("click",async()=>{try{print("fusionOut",await api("/api/fusion",{readings:[{source:"Axle",speed_kmh:+read("axle"),age_min:+read("axleAge"),confidence:.92},{source:"GPS",speed_kmh:+read("gps"),age_min:+read("gpsAge"),confidence:.82},{source:"Vision",speed_kmh:+read("vision"),age_min:+read("visionAge"),confidence:.68}]}))}catch(x){fail("fusionOut",x)}});
+el("outlierBtn").addEventListener("click",()=>{el("vision").value=150;el("visionAge").value=.8});
+el("corridorBtn").addEventListener("click",async()=>{try{print("corridorOut",await api("/api/corridor/sample?seed=17"))}catch(x){fail("corridorOut",x)}});
+el("driftBtn").addEventListener("click",async()=>{try{print("driftOut",await api("/api/drift",{seed:+read("seed"),length:+read("length"),shift_at:+read("shift")}))}catch(x){fail("driftOut",x)}});
+async function refreshModel(){try{const d=await api("/api/model/status");const badge=d.synthetic_only?"SYNTHETIC DEMO":"USER DATA MODEL";el("modelBadge").textContent=badge;el("modelState").textContent=JSON.stringify(d,null,2);return d}catch(e){el("modelBadge").textContent="MODEL STATUS UNKNOWN";el("modelState").textContent="Model status unavailable: "+e.message;return null}}
+el("modelRefresh").addEventListener("click",refreshModel);
+el("benchBtn").addEventListener("click",async()=>{try{const pair=await Promise.all([api("/api/model/status"),api("/api/benchmarks")]);print("benchOut",{model:pair[0],metrics:pair[1]})}catch(e){fail("benchOut",e)}});
+(async()=>{try{const h=await api("/api/health");el("apiStatus").textContent="API online · "+h.version;await refreshModel()}catch(e){el("apiStatus").textContent="API unavailable"}})();
+
+/* Camera pipeline: COCO-SSD runs in-browser; no frames are sent to the API. */
+let cameraStream=null,detectionModel=null,modelLoadPromise=null,detectionActive=false,detectionBusy=false,detectionRaf=null,lastDetectionAt=0,lastFrameAt=0,lastFps=0,lastPredictions=[];
+function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=resolve;s.onerror=()=>reject(new Error("Could not load AI library: "+src));document.head.appendChild(s)})}
+async function loadDetectionModel(){
+ if(detectionModel)return detectionModel;
+ if(modelLoadPromise)return modelLoadPromise;
+ modelLoadPromise=(async()=>{el("cameraStatus").textContent="Downloading TensorFlow.js and COCO-SSD model…";await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js");await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js");await window.tf.ready();el("cameraEngine").textContent=String(window.tf.getBackend()).toUpperCase();el("cameraStatus").textContent="Loading COCO-SSD MobileNet v2 weights…";detectionModel=await window.cocoSsd.load({base:"mobilenet_v2"});el("cameraStatus").textContent="AI model ready · COCO-SSD / MobileNet v2";return detectionModel})().catch(e=>{modelLoadPromise=null;throw e});
+ return modelLoadPromise
+}
+function setCameraControls(running,active){el("cameraStart").disabled=running;el("cameraPause").disabled=!running;el("cameraStop").disabled=!running;el("cameraSnapshot").disabled=!running;el("cameraPause").textContent=active?"Pause detection":"Resume detection"}
+function selectedClass(label){const f=el("objectFilter").value;const rail=["person","train","car","truck","bus","bicycle","motorcycle","backpack","suitcase"];const vehicles=["train","car","truck","bus","bicycle","motorcycle"];if(f==="rail")return rail.includes(label);if(f==="people")return label==="person";if(f==="vehicles")return vehicles.includes(label);return true}
+function renderDetections(items){
+ const confidence=Number(read("confidence"))/100;
+ const filtered=items.filter(x=>x.score>=confidence&&selectedClass(x.class));
+ const canvas=el("detectionCanvas"),video=el("cameraVideo"),ctx=canvas.getContext("2d");
+ if(video.videoWidth&&video.videoHeight&&(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight)){canvas.width=video.videoWidth;canvas.height=video.videoHeight;el("cameraStage").style.aspectRatio=video.videoWidth+" / "+video.videoHeight}
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ const scale=Math.max(1,canvas.width/640);
+ ctx.lineWidth=2.5*scale;ctx.font="bold "+Math.max(13,14*scale)+"px Barlow, sans-serif";
+ filtered.forEach(item=>{const x=item.bbox[0],y=item.bbox[1],w=item.bbox[2],h=item.bbox[3];const label=item.class+" "+Math.round(item.score*100)+"%";const tw=ctx.measureText(label).width;ctx.strokeStyle="#42d6d5";ctx.fillStyle="#42d6d5";ctx.strokeRect(x,y,w,h);ctx.fillRect(x,y-25*scale,tw+14*scale,25*scale);ctx.fillStyle="#061a20";ctx.fillText(label,x+7*scale,y-7*scale)});
+ el("objectCount").textContent=String(filtered.length);el("cameraFps").textContent=lastFps.toFixed(1);
+ const list=el("objectResults");list.replaceChildren();
+ if(!filtered.length){const empty=document.createElement("div");empty.className="muted";empty.textContent="No objects above the selected confidence threshold.";list.appendChild(empty)}
+ filtered.sort((a,b)=>b.score-a.score).slice(0,18).forEach(item=>{const row=document.createElement("div");row.className="object-row";const name=document.createElement("span");name.textContent=item.class;const score=document.createElement("strong");score.textContent=Math.round(item.score*100)+"%";row.append(name,score);list.appendChild(row)});
+ lastPredictions=filtered
+}
+async function detectionTick(now){
+ if(!detectionActive)return;
+ detectionRaf=requestAnimationFrame(detectionTick);
+ if(detectionBusy||!detectionModel||el("cameraVideo").readyState<2||now-lastDetectionAt<180)return;
+ detectionBusy=true;lastDetectionAt=now;
+ try{const predictions=await detectionModel.detect(el("cameraVideo"),20,0.01);if(lastFrameAt){const interval=now-lastFrameAt;lastFps=.7*lastFps+.3*(1000/Math.max(1,interval))}else{lastFps=0}lastFrameAt=now;renderDetections(predictions)}catch(e){el("cameraStatus").textContent="Detection error: "+e.message;pauseDetection()}
+ finally{detectionBusy=false}
+}
+async function startCamera(){
+ try{
+  el("cameraStatus").textContent="Requesting camera permission…";
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Camera access is unavailable. Open this site over HTTPS in a supported browser.");
+  const facing=read("cameraFacing");
+  try{cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}})}
+  catch(first){cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}
+  const video=el("cameraVideo");video.srcObject=cameraStream;await video.play();el("cameraPlaceholder").style.display="none";
+  setCameraControls(true,false);
+  await loadDetectionModel();
+  detectionActive=true;setCameraControls(true,true);el("cameraStatus").textContent="Live detection active · processing stays on this device";detectionRaf=requestAnimationFrame(detectionTick)
+ }catch(e){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el("cameraStatus").textContent="Camera / model error: "+e.message;el("cameraPlaceholder").style.display="grid";setCameraControls(false,false)}
+}
+function pauseDetection(){detectionActive=false;if(detectionRaf)cancelAnimationFrame(detectionRaf);detectionRaf=null;setCameraControls(!!cameraStream,false);if(cameraStream)el("cameraStatus").textContent="Camera is live; object detection is paused."}
+function resumeDetection(){if(!cameraStream||!detectionModel)return;detectionActive=true;setCameraControls(true,true);el("cameraStatus").textContent="Live detection active · processing stays on this device";detectionRaf=requestAnimationFrame(detectionTick)}
+function stopCamera(){detectionActive=false;if(detectionRaf)cancelAnimationFrame(detectionRaf);detectionRaf=null;if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;el("cameraVideo").srcObject=null;el("cameraPlaceholder").style.display="grid";el("cameraStage").style.aspectRatio="16/9";const c=el("detectionCanvas").getContext("2d");c.clearRect(0,0,el("detectionCanvas").width,el("detectionCanvas").height);el("objectCount").textContent="0";el("cameraFps").textContent="0";lastFps=0;lastFrameAt=0;lastPredictions=[];el("cameraStatus").textContent="Camera stopped. The model stays loaded in memory until the page is closed.";el("objectResults").textContent="No detections yet.";setCameraControls(false,false)}
+el("cameraStart").addEventListener("click",startCamera);
+el("cameraPause").addEventListener("click",()=>{if(detectionActive)pauseDetection();else resumeDetection()});
+el("cameraStop").addEventListener("click",stopCamera);
+el("confidence").addEventListener("input",()=>{el("confidenceLabel").textContent=read("confidence")+"%";renderDetections(lastPredictions)});
+el("objectFilter").addEventListener("change",()=>renderDetections(lastPredictions));
+el("cameraSnapshot").addEventListener("click",()=>{const v=el("cameraVideo"),overlay=el("detectionCanvas");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext("2d");x.drawImage(v,0,0,c.width,c.height);x.drawImage(overlay,0,0);const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="railai-camera-detections.png";a.click()});
+el("cameraFacing").addEventListener("change",async()=>{if(cameraStream){stopCamera();await startCamera()}});
+window.addEventListener("pagehide",()=>{if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop())});
+
+/* Device sensors */
+let gpsWatch=null;
+el("gpsStart").addEventListener("click",()=>{if(!navigator.geolocation){el("deviceLog").textContent="Geolocation API unavailable in this browser.";return}gpsWatch=navigator.geolocation.watchPosition(p=>{const c=p.coords;el("gpsValue").textContent=c.latitude.toFixed(5)+", "+c.longitude.toFixed(5)+" · ±"+Math.round(c.accuracy)+" m";el("deviceLog").textContent=JSON.stringify({source:"browser_geolocation",latitude:c.latitude,longitude:c.longitude,accuracy_m:c.accuracy,timestamp:new Date(p.timestamp).toISOString(),uploaded:false},null,2)},e=>{el("deviceLog").textContent="GPS permission/error: "+e.message},{enableHighAccuracy:true,maximumAge:5000,timeout:15000})});
+el("gpsStop").addEventListener("click",()=>{if(gpsWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;el("gpsValue").textContent="Stopped"});
+el("lidarCheck").addEventListener("click",async()=>{let session=null;try{if(!navigator.xr)throw new Error("WebXR is not exposed by this browser/device.");const supported=await navigator.xr.isSessionSupported("immersive-ar");if(!supported)throw new Error("Immersive AR is not supported here.");session=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:["depth-sensing"],optionalFeatures:["local-floor"]});el("lidarValue").textContent="Depth session available";el("deviceLog").textContent="WebXR depth-sensing session accepted. This page checks availability only; no depth map is fed into the delay model."}catch(e){el("lidarValue").textContent="Not available";el("deviceLog").textContent="LiDAR/depth check: "+e.message}finally{if(session)try{await session.end()}catch{}}});
+
+/* Image zoom */
+document.querySelectorAll(".zoomable").forEach(img=>img.addEventListener("click",()=>{el("lightboxImage").src=img.src;el("lightboxImage").alt=img.alt;el("lightbox").classList.add("open")}));
+el("lightboxClose").addEventListener("click",()=>el("lightbox").classList.remove("open"));
+el("lightbox").addEventListener("click",e=>{if(e.target===el("lightbox"))el("lightbox").classList.remove("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")el("lightbox").classList.remove("open")});
+</script>
+</body>
+</html>

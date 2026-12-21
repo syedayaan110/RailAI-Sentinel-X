@@ -25,7 +25,7 @@ class NumericDefaults(HTMLParser):
 
 def test_default_journey_passes_number_constraints():
     parser = NumericDefaults()
-    parser.feed((Path(__file__).parents[1] / "public/index.html").read_text(encoding="utf-8"))
+    parser.feed((Path(__file__).parents[1] / "public/lab.html").read_text(encoding="utf-8"))
     for key in ("distance", "visibility", "initial", "upstream"):
         field = parser.fields[key]
         value, low, high = (Decimal(field[k]) for k in ("value", "min", "max"))

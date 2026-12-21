@@ -1,12 +1,10 @@
 # RailAI Sentinel X: beginner walkthrough
 
-> **Live demo:** [Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). Homepage and backend health endpoint returned HTTP 200 on 21 December 2026. The backend reports synthetic-demo mode; individual features have not been exhaustively tested. See [deployment history](DEPLOYMENTS.md).
-
 [Project home](../README.md) | [Documentation index](INDEX.md) | [Feature guide](FEATURES.md)
 
 ## 1. What is this project?
 
-Suppose you want to estimate the delay of a train on an imaginary journey. Instead of guessing a single number, RailAI experiments with an estimated delay and a range of plausible delays. The public prototype uses simulated journeys, not live Indian Railways records. It does not control trains or provide safety decisions.
+Suppose you want to estimate the delay of a train on an imaginary journey. Instead of guessing a single number, RailAI experiments with an estimated delay and a range of plausible delays. The research lab uses simulated journeys. The [train tracker](TRACKER.md) can also display RailRadar reports. It does not control trains or provide safety decisions.
 
 This started as an internal hackathon team project. See [project credits](../README.md#attribution-and-limitations) and [release history](RELEASE_PROVENANCE.md).
 
@@ -24,9 +22,9 @@ This started as an internal hackathon team project. See [project credits](../REA
 
 ## 2. Try the browser interface without installation
 
-Open the [public demonstration](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). The hosted snapshot may differ from main; see [deployment history](DEPLOYMENTS.md). If unavailable, use the local steps below.
+Open the [public demonstration](https://railai-sentinel-x.vercel.app). The hosted snapshot may differ from main; see [deployment history](DEPLOYMENTS.md). If unavailable, use the local steps below.
 
-1. Open the Model Status/Benchmarks area. Read whether the model is synthetic.
+1. Choose Research Lab and open the Model Status/Benchmarks area. Read whether the model is synthetic.
 2. Open the ETA lab. Enter an imaginary journey, such as 100 km, clear weather and medium congestion.
 3. Submit the prediction. Look for lower, median and upper delay estimates. Exact values depend on model version and inputs.
 4. Change one input, such as weather, and compare the new output. A change is not proof of a real-world causal effect.
@@ -133,7 +131,7 @@ On macOS/Linux substitute .venv/bin/python. Compare results with [recorded JSON]
 
 ## 6. Explore the code in order
 
-1. [public/index.html](../public/index.html): browser interface and controls.
+1. [public/lab.html](../public/lab.html) holds the research interface. [public/index.html](../public/index.html) contains the train tracker.
 2. [app.py](../app.py): validates input and exposes endpoints.
 3. [service.py](../src/sentinelx/service.py): selects model and constructs the response.
 4. [data.py](../src/sentinelx/data.py): generated journeys and encoding.

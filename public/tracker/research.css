@@ -1,0 +1,181 @@
+#contributions .journal {
+  padding: 16px 20px;
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: 14px;
+}
+#contributions summary {
+  display: list-item;
+  font-size: 16px;
+  color: var(--teal);
+}
+#jrFlag {
+  display: inline-block;
+  font-weight: 500;
+  margin-left: 10px;
+  font-size: 13px;
+}
+#contributions p {
+  margin: 10px 0;
+  color: var(--muted);
+  max-width: 80ch;
+}
+#contributions #jrRoute,
+#contributions #jrMessage {
+  color: var(--ink);
+  font-weight: 600;
+}
+#contributions label,
+.railAdmin label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 44px;
+  color: inherit;
+  padding: 8px 0;
+  border: 0;
+  line-height: 1.55;
+}
+#contributions label span {
+  font: inherit;
+  color: inherit;
+}
+#contributions input[type="checkbox"] {
+  margin: 2px 0 0;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  accent-color: #06756c;
+}
+#contributions .jrGrid,
+.railAdmin form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+#contributions .jrGrid label,
+.railAdmin label {
+  display: grid;
+  gap: 4px;
+  flex: 1 0 140px;
+  padding: 0;
+}
+#contributions .jrGrid label:first-child {
+  flex-basis: 210px;
+}
+#contributions select,
+#contributions #jrValue,
+.railAdmin input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #8da3a8;
+  background: white;
+  color: #112e37;
+  font: inherit;
+  font-size: 16px;
+}
+body.dark #contributions select,
+body.dark #contributions #jrValue {
+  background: #15383d;
+  color: #f4fafa;
+}
+#contributions button,
+.railAdmin button {
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: none;
+  background: #08665f;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#contributions button:hover,
+.railAdmin button:hover {
+  background: #054e4a;
+}
+#contributions .jrControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+#contributions .jrControls span {
+  margin-right: auto;
+  font-size: 13px;
+}
+#contributions .jrControls button {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: var(--teal);
+}
+#contributions .jrControls button:last-child {
+  color: #aa3f13;
+}
+body.dark #contributions .jrControls button:last-child {
+  color: #ffc099;
+}
+#contributions .jrControls button:hover {
+  background: #0a877914;
+}
+.railAdmin {
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: #142f33;
+  background: #f4f7f7;
+  margin: 0;
+}
+.railAdmin * {
+  box-sizing: border-box;
+}
+.railAdmin main {
+  max-width: 950px;
+  margin: 5vh auto;
+  padding: 0 20px;
+}
+.railAdmin p {
+  max-width: 76ch;
+  color: #496065;
+}
+.railAdmin a,
+.railAdmin dt {
+  color: #08665f;
+}
+.railAdmin dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.railAdmin dl > div {
+  background: white;
+  border: 1px solid #dfe9e8;
+  border-radius: 12px;
+  padding: 15px;
+}
+.railAdmin dd {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.railAdmin h1 {
+  line-height: 1.1;
+}
+@media (max-width: 560px) {
+  #contributions .jrGrid label,
+  #contributions .jrGrid label:first-child {
+    flex-basis: 100%;
+  }
+  #contributions .jrGrid button {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,7 +1,5 @@
 # Quickstart
 
-> **Live demo:** [Launch RailAI Sentinel X](https://railai-sentinel-c53ydfbct-ayaan-hasan.vercel.app/). Homepage and backend health endpoint returned HTTP 200 on 21 December 2026. The backend reports synthetic-demo mode; individual features have not been exhaustively tested. See [deployment history](DEPLOYMENTS.md).
-
 ## 1. Requirements
 
 - Python 3.12 or a version inside the range declared in pyproject.toml.
@@ -27,7 +25,8 @@ uvicorn app:app --reload --port 8000
 
 Open:
 
-- UI: http://127.0.0.1:8000
+- Train tracker at http://127.0.0.1:8000 with a [RailRadar setup guide](TRACKER.md)
+- Research lab at http://127.0.0.1:8000/lab
 - API schema: http://127.0.0.1:8000/docs
 - Health endpoint: http://127.0.0.1:8000/api/health
 - Model status: http://127.0.0.1:8000/api/model/status

@@ -10,3 +10,13 @@ htmlcov/
 !.env.example
 .DS_Store
 Thumbs.db
+
+*.egg-info/
+.railai/
+research/
+*.sqlite
+*.sqlite-*
+*.p12
+*.jks
+*.keystore
+mobile/android/*.apk*

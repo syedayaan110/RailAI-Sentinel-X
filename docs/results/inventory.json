@@ -1,0 +1,1994 @@
+{
+  "ADSI_Table_1A.2_2.csv": {
+    "bytes": 5647,
+    "sha256": "534945ce6d8e532f66d5472463c189650036a13a52213e385ad7bef72433aa81",
+    "rows": 93,
+    "columns": [
+      "Sl. No.",
+      "State/UT/City",
+      "Road Accidents - Cases",
+      "Road Accidents - Injured",
+      "Road Accidents - Died",
+      "Railway Accidents - Cases",
+      "Railway Accidents - Injured",
+      "Railway Accidents - Died",
+      "Railway Crossing Accidents - Cases",
+      "Railway Crossing Accidents - Injured",
+      "Railway Crossing Accidents - Died",
+      "Total Traffic Accidents - Cases",
+      "Total Traffic Accidents - Injured",
+      "Total Traffic Accidents - Died"
+    ],
+    "nulls": {},
+    "duplicate_rows": 0
+  },
+  "Bhuvan_Railway_bridges.geojsonl.7z": {
+    "bytes": 775745,
+    "sha256": "67a29c2caccabdb82c3ab56e83362b6c8c474deefb2ae0b86db8037e0b4b2a9e",
+    "contents": {
+      "Bhuvan_Railway_bridges.geojsonl": 7182084
+    }
+  },
+  "IR_Track_POIs.geojsonl.7z": {
+    "bytes": 28961709,
+    "sha256": "0b90908706b0032b1dfd508ec4305ab06a7730ae59d347838ab19cbbfbea0451",
+    "contents": {
+      "IR_Track_POIs.geojsonl": 461586304
+    }
+  },
+  "RailAI_03_Geospatial_OSM.zip": {
+    "bytes": 12161211,
+    "sha256": "90cb669beb2202d61ba44e26086ce24a0ba24782c0e878093ab24c806851a9c6",
+    "members": {
+      "source/hotosm_ind_railways_osm_geojson(1).zip": {
+        "bytes": 12160683,
+        "sha256": "df24921b56a0dc9b1c5e306e1aa13575ec543110eb676ec846bd99dc08eff996",
+        "members": {
+          "railways.geojson": {
+            "bytes": 93037482,
+            "sha256": "ee4b1ec8f6f232172af29c6163b7fb998bfc199ba34fa5d1624a09111e5e951d",
+            "feature_markers": 108373
+          },
+          "README.txt": {
+            "bytes": 1016,
+            "sha256": "ef5b99812783527c3933481b2af7e50cb313ad466845d45e0c46543c7997b950"
+          },
+          "config.yaml": {
+            "bytes": 2016,
+            "sha256": "aa029e5b866f1e83274582d8810a1c71491173cf502bc20d92d2ddfc5e5f2d29"
+          },
+          "metadata.json": {
+            "bytes": 10368,
+            "sha256": "741e7fc92899e98bba7da84098a8e14a3eee8c281452dae32546a11ccfb93c9f"
+          }
+        }
+      },
+      "README.txt": {
+        "bytes": 244,
+        "sha256": "91c9c99dbaa5cd8c1568355b1cfbce693ce23a82a0c1efdd959e0d83fbe807dc"
+      }
+    }
+  },
+  "RailAI_04_Survey_Geography.zip": {
+    "bytes": 5652053,
+    "sha256": "c6db6d24e88a3c7b611aceacb1a473301f21d0dbb0e0f24f01e7231e4fa6ac18",
+    "members": {
+      "source/SOI_Railway_Tracks.geojsonl(1).7z": {
+        "bytes": 4490925,
+        "sha256": "8471ddbb41da65e6e0eaa979434721963d19f65b0619553ef05e9ffddb966d53",
+        "contents": {
+          "SOI_Railway_Tracks.geojsonl": 18610769
+        }
+      },
+      "source/SOI_Railway_Stations.geojsonl(1).7z": {
+        "bytes": 297469,
+        "sha256": "666d4b8dc2bc79241a6352eedd72daa6f981bf09ca8e6633462b005ad0f5bd1c",
+        "contents": {
+          "SOI_Railway_Stations.geojsonl": 4087536
+        }
+      },
+      "source/SOI_Railway_Sidings.geojsonl(1).7z": {
+        "bytes": 81961,
+        "sha256": "f5766690e8ab5b7106acaed21b3f8e0e5b0046a06e683a9fd0dadc24cc7885a5",
+        "contents": {
+          "SOI_Railway_Sidings.geojsonl": 568829
+        }
+      },
+      "source/SOI_metros.geojsonl(1).7z": {
+        "bytes": 4819,
+        "sha256": "ed7f5ea74d423063a25df1adbb37c8109000ddf34b683727f21c0bc5094f72dd",
+        "contents": {
+          "SOI_metros.geojsonl": 23607
+        }
+      },
+      "source/Bhuvan_Railway_bridges.geojsonl.7z": {
+        "bytes": 775745,
+        "sha256": "67a29c2caccabdb82c3ab56e83362b6c8c474deefb2ae0b86db8037e0b4b2a9e",
+        "duplicate_of": "Bhuvan_Railway_bridges.geojsonl.7z"
+      },
+      "README.txt": {
+        "bytes": 244,
+        "sha256": "91c9c99dbaa5cd8c1568355b1cfbce693ce23a82a0c1efdd959e0d83fbe807dc",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/README.txt"
+      }
+    }
+  },
+  "RailAI_05_Route_Delay_Research.zip": {
+    "bytes": 688420,
+    "sha256": "6ca38b9d2310e7b01ab26b7c5a6dcb483e217f7d53e3c3507f61c6894b8ee897",
+    "members": {
+      "source/DA323_IndianRailwayTrainDelayDatasets-main(1).zip": {
+        "bytes": 687870,
+        "sha256": "f915d2e4326090288a1cbaa2c4777671dfe34d82c8696913f2cd2711db163cb1",
+        "members": {
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_List.csv": {
+            "bytes": 1819,
+            "sha256": "1186745f901a950239700b264b5774270cce32e0667654378b84673503fcc5ec",
+            "rows": 42,
+            "columns": [
+              "Train_Number",
+              "Train_Name",
+              "From_Station",
+              "To_Station",
+              "Type"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/02501.csv": {
+            "bytes": 1051,
+            "sha256": "96bf77814209c50f348908debb22287da18816ca9bd7244ec29f6ab3843174f4",
+            "rows": 21,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/02502.csv": {
+            "bytes": 1058,
+            "sha256": "41f8d043138bcc89640f47052af89af87990ad9ffb4451a538fc9ceeb1756cc0",
+            "rows": 21,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/02517.csv": {
+            "bytes": 792,
+            "sha256": "a94f9d92bdb5fd459d194dac6e08ab79c6106f4c205f8341bd72af4b1d946fea",
+            "rows": 15,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/02518.csv": {
+            "bytes": 794,
+            "sha256": "674ebd9d68c89edc07becbf4e4879ad3fe8a32b85740fa7627f02321b08f57d0",
+            "rows": 15,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/05639.csv": {
+            "bytes": 1387,
+            "sha256": "3b26fe475394a8923cdf5f36b6e366f622f7c552b1302c8536d069e8c62d944a",
+            "rows": 29,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/05640.csv": {
+            "bytes": 1396,
+            "sha256": "765698a7ce25649b9a953e3ee3b66ed9538a1f5236ffe71db1c20cd1a565e5b1",
+            "rows": 29,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12346.csv": {
+            "bytes": 800,
+            "sha256": "288fa69164897554b4ed8e02558644bc56041922516adb4de741ff851763bb30",
+            "rows": 15,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12423.csv": {
+            "bytes": 1155,
+            "sha256": "c9b956c79e311617675ae1297857abb2da2fc5a4420ba82f2c5dd1e452c1ec0d",
+            "rows": 23,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12424.csv": {
+            "bytes": 1117,
+            "sha256": "86aece9f0702e806962d929bf8cd7a7f42ced37d7363ffbaddf18478103089c0",
+            "rows": 22,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12503.csv": {
+            "bytes": 1482,
+            "sha256": "a4744334e5032a9dbe0f612a80dec9bffa64b4019a8c1bcd99e1af617cf171d8",
+            "rows": 31,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12504.csv": {
+            "bytes": 1480,
+            "sha256": "d74f2a86b0f45994711f79a48f0c9b57574b27def6f31c99a606d3c4d6a1f03e",
+            "rows": 31,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12507.csv": {
+            "bytes": 2546,
+            "sha256": "4172570e7a9d2091b5609a7d860798b78e9453b60150eed3bc4cc875c75823ac",
+            "rows": 57,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12508.csv": {
+            "bytes": 2590,
+            "sha256": "27c404347b5a88d832ce6d79f9b63a9d95a5e616eeaccae58d59bf604def997f",
+            "rows": 57,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12509.csv": {
+            "bytes": 1927,
+            "sha256": "b41229c15e3a591ef7975fc80124a31a6540ee721590c83ad4f5f7b92654e668",
+            "rows": 41,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12510.csv": {
+            "bytes": 1927,
+            "sha256": "27a46555a34f806ded844d8419e3f2793c4e698e3b19d2d492c6408920a8922e",
+            "rows": 41,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12515.csv": {
+            "bytes": 2128,
+            "sha256": "3a0175ad0bf55b73ba3427dece354e30f4cc1882cf6c4fd2b0e622c0593326ef",
+            "rows": 46,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12516.csv": {
+            "bytes": 2108,
+            "sha256": "3c8efeb589dd45e2e84d9afef4ab0b783af125168acd1f16f088beb1cbdf7844",
+            "rows": 46,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12519.csv": {
+            "bytes": 1783,
+            "sha256": "0068f5778a3ba31f9b6c4ca89ac3c1f3e609492e39f2f378754a7104f4f58eb7",
+            "rows": 38,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/12520.csv": {
+            "bytes": 1829,
+            "sha256": "d013e71c3ce2a27b192bfdb0d5c6ce850f52fc5d0f7a55df05aa1b238c74ccfc",
+            "rows": 39,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/13181.csv": {
+            "bytes": 890,
+            "sha256": "62d508e06cdfbba07416c99b7a19855e3f70523d121d07d98b7e86d56090fde9",
+            "rows": 17,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/13182.csv": {
+            "bytes": 886,
+            "sha256": "fb0489d2c9615fa44c53abc5b48728d85add98f341b8013b599b24845814bec6",
+            "rows": 17,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/14037.csv": {
+            "bytes": 809,
+            "sha256": "225203409ed472e1a89d8c868fef78ce56da7ae9c31c06430db734368a17d942",
+            "rows": 15,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/14038.csv": {
+            "bytes": 821,
+            "sha256": "0f1a32a64e3c14f85abe7d10f539b2c54de968d77ff5647c30070cdc81cb305e",
+            "rows": 15,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/14619.csv": {
+            "bytes": 1478,
+            "sha256": "1ddd9e3597f75a810b36af772b5a01ba37bde4f1106c377676efc0c09456ab60",
+            "rows": 31,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/14620.csv": {
+            "bytes": 1457,
+            "sha256": "8679317a188f7e6d7f51475c002c232616ecb25f7c916b48f602d0cd5cf9b1ac",
+            "rows": 31,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15629.csv": {
+            "bytes": 1975,
+            "sha256": "cac8b2dd23acf4eb98d46b8207795a987ccadc973ba6f6b4ca030b61544ca7e0",
+            "rows": 43,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15630.csv": {
+            "bytes": 2058,
+            "sha256": "784dd677bad3dde19272dcb02208d850a987a089b02ab70a881ec71c96c7dfa2",
+            "rows": 44,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15647.csv": {
+            "bytes": 2433,
+            "sha256": "9e0c41fc27e8312a10edee915b535fe04aa87f1a4f66b641877abab2c28f4d14",
+            "rows": 53,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15648.csv": {
+            "bytes": 2493,
+            "sha256": "059775ccad50f4a5a061bbd6e9cc5a2abd7bc4452ce59e0289889c88b067ce76",
+            "rows": 55,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15909.csv": {
+            "bytes": 3842,
+            "sha256": "c64784f599140843b0f1a1e67d1f271d69c5ceac12093911b319df1d4c7b1a6e",
+            "rows": 87,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15910.csv": {
+            "bytes": 3822,
+            "sha256": "0ef327e33cf1c993c885b30751c3830359ea1ec08012c2127d58a06125a2f91a",
+            "rows": 86,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15945.csv": {
+            "bytes": 2457,
+            "sha256": "123a9e64bd63f8e1f907043679afc348ae808c3fed9dddd4322c906cb31a1a29",
+            "rows": 54,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15946.csv": {
+            "bytes": 2613,
+            "sha256": "4122cf5a51f4ca1fa06696aef3803eb13441abebd94e64b2f5838bba3a0e4301",
+            "rows": 58,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/15960.csv": {
+            "bytes": 2479,
+            "sha256": "f098a1b79f64e1273eea3aab643c6e7113078f0315f47e3a47e86b63fe0ea108",
+            "rows": 55,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/20501.csv": {
+            "bytes": 1014,
+            "sha256": "d9bebb48d6754779f3e4a987c1ff4d4ff4764890c955e2a032c9caa74233f725",
+            "rows": 20,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/20503.csv": {
+            "bytes": 1212,
+            "sha256": "a5403bee557be3a479fec83e08918c1f394c365c879015fb3f035701211518c0",
+            "rows": 25,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/20504.csv": {
+            "bytes": 1174,
+            "sha256": "308f24a933ba5b2565f96464edfe2ca37b1ba13e547abf4ebfb5611f49c6aafb",
+            "rows": 24,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/22449.csv": {
+            "bytes": 684,
+            "sha256": "cf24600f4c68f5a0358165ea65825c29004dbea8c61cb67a3629f8f823e9c15d",
+            "rows": 12,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/22450.csv": {
+            "bytes": 694,
+            "sha256": "90ef9b57b0debd76e2ee372346ded13132a5977e4eeb1d3f86d27d03b86ab8d1",
+            "rows": 12,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/22501.csv": {
+            "bytes": 1881,
+            "sha256": "4ac986d8468e9e349bcd779d187f3ba9d405c4e2f15977f8139ca79cb59933b8",
+            "rows": 40,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/22502.csv": {
+            "bytes": 1856,
+            "sha256": "26e1b9148512877073578a47f6545cfc1016a2528028c2deb64860b80042b965",
+            "rows": 39,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Dataset/Train_Route/22512.csv": {
+            "bytes": 1384,
+            "sha256": "e06e21726a4999dcd960a42ec9667eabefa29bbe782f1eb63d3da0c228507615",
+            "rows": 29,
+            "columns": [
+              "Station",
+              "Station_Name",
+              "Average_Delay(min)",
+              "Right Time (0-15 min's)",
+              "Slight Delay (15-60 min's)",
+              "Significant Delay (>1 Hour)",
+              "Cancelled/Unknown"
+            ],
+            "nulls": {},
+            "duplicate_rows": 0
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/DatasheetReport.pdf": {
+            "bytes": 131180,
+            "sha256": "b7708403243c039e69a83bf950c1f8693aa2393833054e8f040af50abcf102f2"
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/README.md": {
+            "bytes": 3412,
+            "sha256": "0e0275e98b6c05a94cf07a67cd753924ee007277b4d3e0384ecec83073944543"
+          },
+          "DA323_IndianRailwayTrainDelayDatasets-main/Scraping&Visualization.ipynb": {
+            "bytes": 884243,
+            "sha256": "99df9ff6a8eb13bb6891a8bc8b4bf77d1b1c4837d6f00106a0a16f250c6f6d2d",
+            "cells": 11
+          }
+        }
+      },
+      "README.txt": {
+        "bytes": 244,
+        "sha256": "91c9c99dbaa5cd8c1568355b1cfbce693ce23a82a0c1efdd959e0d83fbe807dc",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/README.txt"
+      }
+    }
+  },
+  "RailAI_06_Train_Station_JSON.zip": {
+    "bytes": 17170807,
+    "sha256": "171e6355a970d7cf8df8b00b0bc29c7a90884a75ec21bd3f731566ea92171b8f",
+    "members": {
+      "source/archive.zip": {
+        "bytes": 17170333,
+        "sha256": "2b35319455233aadf48a9b5870530a79d4030a5dfae262ba63f04ae9f9513bfc",
+        "members": {
+          "schedules.json": {
+            "bytes": 82174280,
+            "sha256": "105d63816acb177eac30a7d156eb2d312625a42ddebd273edee810d2989878ec"
+          },
+          "stations.json": {
+            "bytes": 1864683,
+            "sha256": "9bd5e1da3a859e5359a95f40b6009aa468efb177da4faac57ffdcd7daeb4df18"
+          },
+          "trains.json": {
+            "bytes": 14768598,
+            "sha256": "e434d9c56016ccdf2291ccd446586ef87a7fab101084efa5f68871ab27800167"
+          }
+        }
+      },
+      "README.txt": {
+        "bytes": 244,
+        "sha256": "91c9c99dbaa5cd8c1568355b1cfbce693ce23a82a0c1efdd959e0d83fbe807dc",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/README.txt"
+      }
+    }
+  },
+  "RailAI_07_Data_Catalog_and_Collection_Schemas.zip": {
+    "bytes": 2445,
+    "sha256": "0342398f801f33186de77697693520b67fb4cfe3fffcbc9f8a88149feca361eb",
+    "members": {
+      "source_inventory.csv": {
+        "bytes": 2522,
+        "sha256": "946e6a0d3cf592d041491e81ca70c80b26a9fa059757708bd2b9932937969646",
+        "rows": 26,
+        "columns": [
+          "source_filename",
+          "bytes",
+          "status"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "empty_schemas/halt_events.csv": {
+        "bytes": 168,
+        "sha256": "6c6b8a2fb9c59ff21866f9326fea07f5aae634be4bba9700b0493f091cb643cb",
+        "rows": 0,
+        "columns": [
+          "halt_id",
+          "journey_id",
+          "train_no",
+          "segment_id",
+          "direction",
+          "latitude",
+          "longitude",
+          "accuracy_m",
+          "start_utc",
+          "end_utc",
+          "duration_s",
+          "delay_before_min",
+          "delay_after_min",
+          "source",
+          "verification_status"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "empty_schemas/platform_observations.csv": {
+        "bytes": 111,
+        "sha256": "58ed73286fea9a9793bbd0ff5b55924f508df896edde38401381fc866136839b",
+        "rows": 0,
+        "columns": [
+          "journey_id",
+          "train_no",
+          "station_code",
+          "observed_at_utc",
+          "announced_platform",
+          "actual_platform",
+          "source",
+          "verification_status"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "empty_schemas/weather_observations.csv": {
+        "bytes": 84,
+        "sha256": "43cace85b234b1a955915d6165d5241eb631a98e90597622e3dad71be7383559",
+        "rows": 0,
+        "columns": [
+          "latitude",
+          "longitude",
+          "timestamp_utc",
+          "temperature_c",
+          "precipitation_mm",
+          "visibility_m",
+          "source"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "empty_schemas/segment_passages.csv": {
+        "bytes": 81,
+        "sha256": "e9d6d45fbde33ce685b8ed0fa0f9b0b768ed74dabb01c5bac9e2bf3b14faf561",
+        "rows": 0,
+        "columns": [
+          "journey_id",
+          "train_no",
+          "segment_id",
+          "entry_utc",
+          "exit_utc",
+          "halt_count",
+          "verification_status"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "empty_schemas/prediction_outcomes.csv": {
+        "bytes": 112,
+        "sha256": "79a3305ea856f071dcd5a56bbc600c60b66d140e17358dfc1d37db1599fa778e",
+        "rows": 0,
+        "columns": [
+          "prediction_id",
+          "journey_id",
+          "target",
+          "predicted_at_utc",
+          "predicted_value",
+          "actual_value",
+          "model_version",
+          "verification_status"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "README.txt": {
+        "bytes": 294,
+        "sha256": "dcab47d35f9c6ed35c41d72491661310468a6c18b07e59650f3419e1d15fe543"
+      },
+      "external_sources.txt": {
+        "bytes": 349,
+        "sha256": "d1dad94a108267754ce08f1354e0f18ccaefc3a0539df4f2a67ed1af3d4e112c"
+      }
+    }
+  },
+  "RailAI_08_Multi_Window_Delay_History.zip": {
+    "bytes": 5123234,
+    "sha256": "9790c2a3c12c44eecfebbc921b177829cc0110ce0a2255c110c3cdef7f2a5eb2",
+    "members": {
+      "railviz_weekly_aggregate.csv": {
+        "bytes": 6913108,
+        "sha256": "16381b9c9060c3c1207d0c715b6e2ae3464b15730ec8e0c41c72885dae326c21",
+        "rows": 132562,
+        "columns": [
+          "train_no",
+          "train_name",
+          "station_name",
+          "station_code",
+          "reported_average_delay_min",
+          "railway_zone",
+          "snapshot_window",
+          "snapshot_end_date"
+        ],
+        "nulls": {
+          "snapshot_end_date": 132562
+        },
+        "duplicate_rows": 0
+      },
+      "railviz_monthly_aggregate.csv": {
+        "bytes": 7105440,
+        "sha256": "c73239976090d086f2abf9dab63bef22839353f3e8d1aaa8569db293ef7b1536",
+        "rows": 133481,
+        "columns": [
+          "train_no",
+          "train_name",
+          "station_name",
+          "station_code",
+          "reported_average_delay_min",
+          "railway_zone",
+          "snapshot_window",
+          "snapshot_end_date"
+        ],
+        "nulls": {
+          "snapshot_end_date": 133481
+        },
+        "duplicate_rows": 0
+      },
+      "railviz_3m_aggregate.csv": {
+        "bytes": 6605149,
+        "sha256": "1924de45ef04e978fe18de70c94185f26ae31270bd7ef9b55534685e351295a7",
+        "rows": 136948,
+        "columns": [
+          "train_no",
+          "train_name",
+          "station_name",
+          "station_code",
+          "reported_average_delay_min",
+          "railway_zone",
+          "snapshot_window",
+          "snapshot_end_date"
+        ],
+        "nulls": {
+          "snapshot_end_date": 136948
+        },
+        "duplicate_rows": 0
+      },
+      "railviz_6m_aggregate.csv": {
+        "bytes": 6728528,
+        "sha256": "2eb635fc192e53d3069340f040fb5eb5349a812b7f6320535a37f633850a6172",
+        "rows": 139521,
+        "columns": [
+          "train_no",
+          "train_name",
+          "station_name",
+          "station_code",
+          "reported_average_delay_min",
+          "railway_zone",
+          "snapshot_window",
+          "snapshot_end_date"
+        ],
+        "nulls": {
+          "snapshot_end_date": 139521
+        },
+        "duplicate_rows": 0
+      },
+      "railviz_yearly_aggregate.csv": {
+        "bytes": 7388126,
+        "sha256": "ad355aaae46dd86c2d44a3f62db5a4603e0685562f1e4fed90a3899364014342",
+        "rows": 141401,
+        "columns": [
+          "train_no",
+          "train_name",
+          "station_name",
+          "station_code",
+          "reported_average_delay_min",
+          "railway_zone",
+          "snapshot_window",
+          "snapshot_end_date"
+        ],
+        "nulls": {
+          "snapshot_end_date": 141401
+        },
+        "duplicate_rows": 0
+      },
+      "quality_report.json": {
+        "bytes": 1555,
+        "sha256": "74194c84cff7a777f41222394479e69b695ea0d0a28f66b762114ed0c621b104"
+      },
+      "README.txt": {
+        "bytes": 647,
+        "sha256": "691d18510cc2fd58993d0cffb686478f3eef1009156e262c758c76f1994812a5"
+      }
+    }
+  },
+  "RailAI_09_Scheduled_Segments_and_Dwell.zip": {
+    "bytes": 6308933,
+    "sha256": "5e8101980bf5400ec057df059445fab4eca8d77de8bb86fb68a1c00a186905da",
+    "members": {
+      "scheduled_train_stop_features.csv": {
+        "bytes": 12868013,
+        "sha256": "9f1123652993a095e003a899fbb3311da87f436b2aa16e177bbe9f9afdb1ece0",
+        "rows": 172112,
+        "columns": [
+          "train_no",
+          "station_code",
+          "stop_sequence",
+          "arrival_day",
+          "arrival_time",
+          "departure_day",
+          "departure_time",
+          "scheduled_dwell_min",
+          "distance_from_origin_km",
+          "latitude",
+          "longitude",
+          "state",
+          "railway_zone_code",
+          "is_junction"
+        ],
+        "nulls": {
+          "arrival_time": 8673,
+          "departure_time": 8673,
+          "scheduled_dwell_min": 17346,
+          "latitude": 9780,
+          "longitude": 9780,
+          "state": 9466,
+          "railway_zone_code": 106100,
+          "is_junction": 9348
+        },
+        "duplicate_rows": 0
+      },
+      "scheduled_train_segment_features.csv": {
+        "bytes": 20070556,
+        "sha256": "22f68589c2e35f115fab37a88c03a66c34459a4a5f5a2dbe51420f96657d2645",
+        "rows": 163439,
+        "columns": [
+          "train_no",
+          "previous_stop_sequence",
+          "stop_sequence",
+          "previous_station_code",
+          "station_code",
+          "previous_latitude",
+          "previous_longitude",
+          "latitude",
+          "longitude",
+          "previous_state",
+          "state",
+          "previous_railway_zone_code",
+          "railway_zone_code",
+          "scheduled_segment_km",
+          "scheduled_segment_min",
+          "scheduled_avg_speed_kmh",
+          "straight_line_km",
+          "speed_outlier_flag",
+          "geometry_distance_warning"
+        ],
+        "nulls": {
+          "previous_latitude": 9076,
+          "previous_longitude": 9076,
+          "latitude": 9064,
+          "longitude": 9064,
+          "previous_state": 8765,
+          "state": 8753,
+          "previous_railway_zone_code": 100661,
+          "railway_zone_code": 100650,
+          "scheduled_segment_km": 74,
+          "scheduled_segment_min": 74,
+          "scheduled_avg_speed_kmh": 74,
+          "straight_line_km": 13319
+        },
+        "duplicate_rows": 0
+      },
+      "quality_report.json": {
+        "bytes": 337,
+        "sha256": "aab2afe7352c1bca5cfa746eb4477d04de4240da01e31302e42efaaf11814081"
+      },
+      "README.txt": {
+        "bytes": 619,
+        "sha256": "3a5b2a79802063b08910e7c09bb99274e3b7e8aa2257b0a0874cfe8f6fddab4c"
+      }
+    }
+  },
+  "RailAI_10_Platform_Data_Importer.zip": {
+    "bytes": 4433,
+    "sha256": "19be00517ea9f7b1283a641cf846ba0da659f9acb7b80bc1ac07a68fcc6ddf46",
+    "members": {
+      "import_hf_railway_runs.py": {
+        "bytes": 6063,
+        "sha256": "69c91f37ca48a9823e62db8aa3e05012dcee28f47712868012a28b0edbc26f0f"
+      },
+      "requirements.txt": {
+        "bytes": 22,
+        "sha256": "1519208be7f24a9f225c27741ccf51dc15a730cbea5791d4d5d4e95bf4544340"
+      },
+      "README.md": {
+        "bytes": 2922,
+        "sha256": "c8efe3c5f85eaeb4cf4198300a7cb41748ae69403c2e54b6845824e223789310"
+      }
+    }
+  },
+  "RailAI_11_Full_Train_Stop_History.zip": {
+    "bytes": 6041732,
+    "sha256": "3b5e2371a936f91bc52834ddacb20cc53c9fce2b7128d4e66d12330bf1be71ea",
+    "members": {
+      "train_stop_history.csv": {
+        "bytes": 11845224,
+        "sha256": "70da648261761274ce5b14e22156d820070c5b4bfa798b626afa371c43f48f68",
+        "rows": 146705,
+        "columns": [
+          "train_no",
+          "station_no",
+          "station_code",
+          "n",
+          "min_delay",
+          "max_delay",
+          "late_15",
+          "late_60",
+          "on_time",
+          "first_date",
+          "last_date",
+          "mean_delay_min",
+          "pct_delay_15plus",
+          "pct_delay_60plus",
+          "pct_delay_le_5"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0,
+        "first_date": [
+          "2025-02-08 00:00:00",
+          "2026-02-07 00:00:00"
+        ],
+        "last_date": [
+          "2025-02-08 00:00:00",
+          "2026-02-07 00:00:00"
+        ],
+        "invalid_count": 0
+      },
+      "station_month_history.csv": {
+        "bytes": 8540514,
+        "sha256": "3ca78a4521382da32345b1ca0ae99e0cd06aed1eb701fbe6699133fec519acec",
+        "rows": 105328,
+        "columns": [
+          "station_code",
+          "month",
+          "n",
+          "min_delay",
+          "max_delay",
+          "late_15",
+          "late_60",
+          "on_time",
+          "first_date",
+          "last_date",
+          "mean_delay_min",
+          "pct_delay_15plus",
+          "pct_delay_60plus",
+          "pct_delay_le_5"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0,
+        "first_date": [
+          "2025-02-08 00:00:00",
+          "2026-02-06 00:00:00"
+        ],
+        "last_date": [
+          "2025-02-13 00:00:00",
+          "2026-02-07 00:00:00"
+        ],
+        "invalid_count": 0
+      },
+      "build_history.py": {
+        "bytes": 5980,
+        "sha256": "95ffd12e1c037f3c9197ac7f1c371653f6f1540b1ac70f37f9eff6ef2ec25d25"
+      },
+      "README.txt": {
+        "bytes": 1588,
+        "sha256": "d1747035cebc9a94df6ea5cf8d64e7c9fd2a7b115dd205fb83ffbeab0e09559f"
+      },
+      "quality_report.json": {
+        "bytes": 1663,
+        "sha256": "beefcb2f7923fef89d67df389e175b48b88e65a428b7543dde2747a17733e2c8"
+      }
+    }
+  },
+  "RailAI_12_Chronological_Delay_Profiles.zip": {
+    "bytes": 6185944,
+    "sha256": "d908113d2858d89d01860d8e2d5e930cc7dab88bc90f7b8e9efaf8b53577b628",
+    "members": {
+      "train_stop_time_split.csv": {
+        "bytes": 27160693,
+        "sha256": "b2e101361ed028160c04b57a04fb39f518c7cd8780f3048499c0bc19847bb6d1",
+        "rows": 281915,
+        "columns": [
+          "train_no",
+          "station_no",
+          "station_code",
+          "period",
+          "n",
+          "min_delay",
+          "max_delay",
+          "late_15",
+          "late_60",
+          "on_time",
+          "first_date",
+          "last_date",
+          "mean_delay_min",
+          "pct_delay_15plus",
+          "pct_delay_60plus",
+          "pct_delay_le_5"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0,
+        "first_date": [
+          "2025-02-08 00:00:00",
+          "2026-02-07 00:00:00"
+        ],
+        "last_date": [
+          "2025-02-08 00:00:00",
+          "2026-02-07 00:00:00"
+        ],
+        "invalid_count": 0
+      },
+      "README.txt": {
+        "bytes": 1588,
+        "sha256": "d1747035cebc9a94df6ea5cf8d64e7c9fd2a7b115dd205fb83ffbeab0e09559f",
+        "duplicate_of": "RailAI_11_Full_Train_Stop_History.zip/README.txt"
+      },
+      "quality_report.json": {
+        "bytes": 1663,
+        "sha256": "beefcb2f7923fef89d67df389e175b48b88e65a428b7543dde2747a17733e2c8",
+        "duplicate_of": "RailAI_11_Full_Train_Stop_History.zip/quality_report.json"
+      }
+    }
+  },
+  "RailAI_13_Weekday_History_Mon_Thu.zip": {
+    "bytes": 7581361,
+    "sha256": "bf949d64e9a18d666e95f68a7be76980fd0b81dbd7f4136c94cb1779672495b7",
+    "members": {
+      "train_stop_weekday.csv": {
+        "bytes": 34328809,
+        "sha256": "99ebca27a47b72c6507407dc71adc4ff385e9a0cebb9dd8032a97eda4815c6e1",
+        "rows": 433156,
+        "columns": [
+          "train_no",
+          "station_no",
+          "station_code",
+          "weekday",
+          "n",
+          "min_delay",
+          "max_delay",
+          "late_15",
+          "late_60",
+          "on_time",
+          "first_date",
+          "last_date",
+          "mean_delay_min",
+          "pct_delay_15plus",
+          "pct_delay_60plus",
+          "pct_delay_le_5"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0,
+        "first_date": [
+          "2025-02-10 00:00:00",
+          "2026-02-05 00:00:00"
+        ],
+        "last_date": [
+          "2025-02-10 00:00:00",
+          "2026-02-05 00:00:00"
+        ],
+        "invalid_count": 0
+      },
+      "README.txt": {
+        "bytes": 1588,
+        "sha256": "d1747035cebc9a94df6ea5cf8d64e7c9fd2a7b115dd205fb83ffbeab0e09559f",
+        "duplicate_of": "RailAI_11_Full_Train_Stop_History.zip/README.txt"
+      },
+      "quality_report.json": {
+        "bytes": 1663,
+        "sha256": "beefcb2f7923fef89d67df389e175b48b88e65a428b7543dde2747a17733e2c8",
+        "duplicate_of": "RailAI_11_Full_Train_Stop_History.zip/quality_report.json"
+      }
+    }
+  },
+  "RailAI_14_Weekday_History_Fri_Sun.zip": {
+    "bytes": 5820246,
+    "sha256": "ac053d681687ef85b0baa873813e2944f2d5e428642c3f1f3626b37b9340f585",
+    "members": {
+      "train_stop_weekday.csv": {
+        "bytes": 25548623,
+        "sha256": "64d8a673003e01ccf3e77e9af4a91a0fd8cd83b1b79dafcc8cf3cab59390c6e9",
+        "rows": 322219,
+        "columns": [
+          "train_no",
+          "station_no",
+          "station_code",
+          "weekday",
+          "n",
+          "min_delay",
+          "max_delay",
+          "late_15",
+          "late_60",
+          "on_time",
+          "first_date",
+          "last_date",
+          "mean_delay_min",
+          "pct_delay_15plus",
+          "pct_delay_60plus",
+          "pct_delay_le_5"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0,
+        "first_date": [
+          "2025-02-08 00:00:00",
+          "2026-02-07 00:00:00"
+        ],
+        "last_date": [
+          "2025-02-08 00:00:00",
+          "2026-02-07 00:00:00"
+        ],
+        "invalid_count": 0
+      },
+      "README.txt": {
+        "bytes": 1588,
+        "sha256": "d1747035cebc9a94df6ea5cf8d64e7c9fd2a7b115dd205fb83ffbeab0e09559f",
+        "duplicate_of": "RailAI_11_Full_Train_Stop_History.zip/README.txt"
+      },
+      "quality_report.json": {
+        "bytes": 1663,
+        "sha256": "beefcb2f7923fef89d67df389e175b48b88e65a428b7543dde2747a17733e2c8",
+        "duplicate_of": "RailAI_11_Full_Train_Stop_History.zip/quality_report.json"
+      }
+    }
+  },
+  "RailAI_Cleaned_Starter_Data.zip": {
+    "bytes": 4737625,
+    "sha256": "521c59ebe09944ab101e85704a1112a1bc5a73d7ac4646c695fc5d8ad80d6736",
+    "members": {
+      "cleaned/Train_details_22122017 (1).csv": {
+        "bytes": 16518711,
+        "sha256": "0044a13854c0cf9df4fe3c3c1156e34af46f430aa21b484e78d34dfa374442c2",
+        "rows": 186124,
+        "columns": [
+          "train_no",
+          "train_name",
+          "seq",
+          "station_code",
+          "station_name",
+          "arrival_time",
+          "departure_time",
+          "distance",
+          "source_station",
+          "source_station_name",
+          "destination_station",
+          "destination_station_name"
+        ],
+        "nulls": {
+          "arrival_time": 5,
+          "departure_time": 5,
+          "distance": 5,
+          "source_station": 10,
+          "source_station_name": 10,
+          "destination_station": 10,
+          "destination_station_name": 10
+        },
+        "duplicate_rows": 0
+      },
+      "cleaned/ADSI_Table_1A.2_2.csv": {
+        "bytes": 5527,
+        "sha256": "25a2bc00499cbaddc9fc875d76b19bf434eb0409293cac8d784dafc007a759c0",
+        "rows": 93,
+        "columns": [
+          "sl_no",
+          "state_ut_city",
+          "road_accidents_cases",
+          "road_accidents_injured",
+          "road_accidents_died",
+          "railway_accidents_cases",
+          "railway_accidents_injured",
+          "railway_accidents_died",
+          "railway_crossing_accidents_cases",
+          "railway_crossing_accidents_injured",
+          "railway_crossing_accidents_died",
+          "total_traffic_accidents_cases",
+          "total_traffic_accidents_injured",
+          "total_traffic_accidents_died"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "cleaned/india_railway_stations.csv": {
+        "bytes": 584362,
+        "sha256": "8cead9449dc633e3de3300655f64d783f668548df5bf6538f5914aafa612ffd2",
+        "rows": 8990,
+        "columns": [
+          "station_name",
+          "station_code",
+          "state",
+          "railway_zone_code",
+          "latitude",
+          "longitude",
+          "is_junction",
+          "route_count",
+          "station_count_in_state"
+        ],
+        "nulls": {
+          "station_name": 1,
+          "state": 98,
+          "railway_zone_code": 4532,
+          "latitude": 189,
+          "longitude": 189,
+          "station_count_in_state": 98
+        },
+        "duplicate_rows": 0
+      },
+      "cleaned/combined_schedule.csv": {
+        "bytes": 5491587,
+        "sha256": "263995ec6f30253fe44d7dc5374309ccef397b1e6a4b81295d54a27f865925ac",
+        "rows": 172112,
+        "columns": [
+          "station_no",
+          "station_name",
+          "distance_from_origin",
+          "arrival_day",
+          "arrival_time",
+          "departure_day",
+          "departure_time",
+          "train_no"
+        ],
+        "nulls": {
+          "arrival_time": 8673,
+          "departure_time": 8673
+        },
+        "duplicate_rows": 0
+      },
+      "cleaned/station_full_names.csv": {
+        "bytes": 462816,
+        "sha256": "7608250e79d6759ba931e207db3373d01603a61f0813dbbfcc01e458e9e46c35",
+        "rows": 8963,
+        "columns": [
+          "station_name",
+          "station_full_name",
+          "station_zone",
+          "station_address"
+        ],
+        "nulls": {
+          "station_address": 94
+        },
+        "duplicate_rows": 0
+      },
+      "cleaned/train_details.csv": {
+        "bytes": 288627,
+        "sha256": "b3877b8b773c883c8c6a6d967576c8e8b9ed50ef9c14e2104ce06c9606917965",
+        "rows": 8992,
+        "columns": [
+          "train_no",
+          "train_name",
+          "type_code"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "quality_report.json": {
+        "bytes": 2868,
+        "sha256": "7e28d4f768328b047f2f28361c2233a85d660efba399f0c33cfb67d1451d0ced"
+      },
+      "README.txt": {
+        "bytes": 276,
+        "sha256": "ffafbe1e724562bca00d34185c27f7bd658cf179fcd49ccf980a8b7f4f65368f"
+      }
+    }
+  },
+  "RailAI_Core_Data_Download.zip": {
+    "bytes": 4737844,
+    "sha256": "adfa1e8549330b312e8dfd75afb2bfc691e7a58194a3b34703f1066d40d688af",
+    "members": {
+      "cleaned/Train_details_22122017 (1).csv": {
+        "bytes": 16518711,
+        "sha256": "0044a13854c0cf9df4fe3c3c1156e34af46f430aa21b484e78d34dfa374442c2",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/Train_details_22122017 (1).csv"
+      },
+      "cleaned/ADSI_Table_1A.2_2.csv": {
+        "bytes": 5527,
+        "sha256": "25a2bc00499cbaddc9fc875d76b19bf434eb0409293cac8d784dafc007a759c0",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/ADSI_Table_1A.2_2.csv"
+      },
+      "cleaned/india_railway_stations.csv": {
+        "bytes": 584362,
+        "sha256": "8cead9449dc633e3de3300655f64d783f668548df5bf6538f5914aafa612ffd2",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/india_railway_stations.csv"
+      },
+      "cleaned/combined_schedule.csv": {
+        "bytes": 5491587,
+        "sha256": "263995ec6f30253fe44d7dc5374309ccef397b1e6a4b81295d54a27f865925ac",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/combined_schedule.csv"
+      },
+      "cleaned/station_full_names.csv": {
+        "bytes": 462816,
+        "sha256": "7608250e79d6759ba931e207db3373d01603a61f0813dbbfcc01e458e9e46c35",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/station_full_names.csv"
+      },
+      "cleaned/train_details.csv": {
+        "bytes": 288627,
+        "sha256": "b3877b8b773c883c8c6a6d967576c8e8b9ed50ef9c14e2104ce06c9606917965",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/train_details.csv"
+      },
+      "quality_report.json": {
+        "bytes": 2868,
+        "sha256": "7e28d4f768328b047f2f28361c2233a85d660efba399f0c33cfb67d1451d0ced",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/quality_report.json"
+      },
+      "README.txt": {
+        "bytes": 276,
+        "sha256": "ffafbe1e724562bca00d34185c27f7bd658cf179fcd49ccf980a8b7f4f65368f",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/README.txt"
+      },
+      "DOWNLOAD_NOTES.txt": {
+        "bytes": 137,
+        "sha256": "41721cf9676fafe49f94bf1a6d9c79fb3e5ce05326e0b779e0f6c905a78a14da"
+      }
+    }
+  },
+  "RailAI_Download_Test.zip": {
+    "bytes": 218851,
+    "sha256": "745d129e7883cc578ba80fa4e7a2ce5891e50c8da15674705c27b46c75fa16c5",
+    "members": {
+      "manifest.json": {
+        "bytes": 7425,
+        "sha256": "5da448755d4addd8e4b825d6d93bb96d5fee25c18755e2a6595e81148fef5adc"
+      },
+      "README_MASTER.txt": {
+        "bytes": 594,
+        "sha256": "d567c5c3f90bc0f1bfad13483fa34148b6b914f0f70ca3599989346eebc87ccf"
+      },
+      "external_sources_pending.txt": {
+        "bytes": 349,
+        "sha256": "d1dad94a108267754ce08f1354e0f18ccaefc3a0539df4f2a67ed1af3d4e112c",
+        "duplicate_of": "RailAI_07_Data_Catalog_and_Collection_Schemas.zip/external_sources.txt"
+      },
+      "starter/quality_report.json": {
+        "bytes": 2868,
+        "sha256": "7e28d4f768328b047f2f28361c2233a85d660efba399f0c33cfb67d1451d0ced",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/quality_report.json"
+      },
+      "starter/cleaned/station_full_names.csv": {
+        "bytes": 462816,
+        "sha256": "7608250e79d6759ba931e207db3373d01603a61f0813dbbfcc01e458e9e46c35",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/station_full_names.csv"
+      },
+      "starter/cleaned/train_details.csv": {
+        "bytes": 288627,
+        "sha256": "b3877b8b773c883c8c6a6d967576c8e8b9ed50ef9c14e2104ce06c9606917965",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/train_details.csv"
+      }
+    }
+  },
+  "RailAI_Experimental_Journey_Data.zip": {
+    "bytes": 5196697,
+    "sha256": "1914785487ac5c9b63b397a4ef343d2e62572403b68843d02c4365640740ded0",
+    "members": {
+      "experimental_journeys.csv": {
+        "bytes": 22477449,
+        "sha256": "7f1d10ba51c60df9fb15997978188acaffb01e9234746ee2a3a41df886eaaf8e",
+        "rows": 100000,
+        "columns": [
+          "journey_id",
+          "train_number",
+          "train_type",
+          "departure_date",
+          "year",
+          "month",
+          "day_of_week",
+          "departure_hour",
+          "is_weekend",
+          "is_night_departure",
+          "is_peak_hour",
+          "is_festival_season",
+          "season",
+          "zone",
+          "zone_abbr",
+          "source_station_category",
+          "destination_station_category",
+          "distance_km",
+          "num_scheduled_stops",
+          "scheduled_travel_hours",
+          "track_doubled",
+          "is_hdn_route",
+          "traction_type",
+          "is_electrified",
+          "psr_count",
+          "is_circular_route",
+          "is_monsoon_season",
+          "is_fog_risk",
+          "fog_risk_score",
+          "zone_fog_index",
+          "zone_congestion_index",
+          "season_severity_score",
+          "loco_age_years",
+          "coach_age_years",
+          "has_lhb_coaches",
+          "is_rake_shared",
+          "maintenance_score",
+          "seat_utilisation_pct",
+          "is_overloaded",
+          "late_incoming_rake",
+          "is_special_train",
+          "route_historical_ontime_pct",
+          "primary_delay_cause",
+          "delay_minutes",
+          "is_delayed"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0,
+        "departure_date": [
+          "2018-01-01 00:00:00",
+          "2024-12-30 00:00:00"
+        ]
+      },
+      "README.txt": {
+        "bytes": 383,
+        "sha256": "a93372378f51f39faef2a9e0f016fe1dc9f71df23a0587b92ead7aed511b007e"
+      }
+    }
+  },
+  "RailAI_Historical_Delay_Expanded.zip": {
+    "bytes": 2188831,
+    "sha256": "7e34b56e814d24a4d332d29ad5cd0410bed383a3653071a2bdc579b2d3916f59",
+    "members": {
+      "historical_station_delay_subset.csv": {
+        "bytes": 15067396,
+        "sha256": "628220e29fde99d83849d3552dcdb8c76082b6c1726ca0c17f4fe8208cd892e6",
+        "rows": 460479,
+        "columns": [
+          "date",
+          "station_no",
+          "station_name",
+          "delay",
+          "train_no",
+          "month",
+          "weekday"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0,
+        "date": [
+          "2025-02-08 00:00:00",
+          "2026-02-07 00:00:00"
+        ]
+      },
+      "train_station_delay_summary.csv": {
+        "bytes": 190445,
+        "sha256": "22e8b9dd03680e9a933e917750c544acf8f605ede8debb30233e2ac2743014d7",
+        "rows": 4401,
+        "columns": [
+          "train_no",
+          "station_name",
+          "count",
+          "mean",
+          "median",
+          "min",
+          "max"
+        ],
+        "nulls": {},
+        "duplicate_rows": 0
+      },
+      "README.txt": {
+        "bytes": 476,
+        "sha256": "2d1220ff327fff9cc319f6f07f94d087e9bea5bc2ae0501fa555bab810b2aee7"
+      }
+    }
+  },
+  "SOI_Railway_Sidings.geojsonl.7z": {
+    "bytes": 81961,
+    "sha256": "f5766690e8ab5b7106acaed21b3f8e0e5b0046a06e683a9fd0dadc24cc7885a5",
+    "duplicate_of": "RailAI_04_Survey_Geography.zip/source/SOI_Railway_Sidings.geojsonl(1).7z"
+  },
+  "SOI_Railway_Stations.geojsonl.7z": {
+    "bytes": 297469,
+    "sha256": "666d4b8dc2bc79241a6352eedd72daa6f981bf09ca8e6633462b005ad0f5bd1c",
+    "duplicate_of": "RailAI_04_Survey_Geography.zip/source/SOI_Railway_Stations.geojsonl(1).7z"
+  },
+  "SOI_Railway_Tracks.geojsonl.7z": {
+    "bytes": 4490925,
+    "sha256": "8471ddbb41da65e6e0eaa979434721963d19f65b0619553ef05e9ffddb966d53",
+    "duplicate_of": "RailAI_04_Survey_Geography.zip/source/SOI_Railway_Tracks.geojsonl(1).7z"
+  },
+  "SOI_metros.geojsonl.7z": {
+    "bytes": 4819,
+    "sha256": "ed7f5ea74d423063a25df1adbb37c8109000ddf34b683727f21c0bc5094f72dd",
+    "duplicate_of": "RailAI_04_Survey_Geography.zip/source/SOI_metros.geojsonl(1).7z"
+  },
+  "Train_details_22122017 (1).csv": {
+    "bytes": 16704995,
+    "sha256": "ca6b9a677212601e303f8ba8ea3f7639133a9ffa7f6208649cbae3140de84235",
+    "rows": 186124,
+    "columns": [
+      "Train No",
+      "Train Name",
+      "SEQ",
+      "Station Code",
+      "Station Name",
+      "Arrival time",
+      "Departure Time",
+      "Distance",
+      "Source Station",
+      "Source Station Name",
+      "Destination Station",
+      "Destination Station Name"
+    ],
+    "nulls": {
+      "Arrival time": 5,
+      "Departure Time": 5,
+      "Distance": 5,
+      "Source Station": 10,
+      "Source Station Name": 10,
+      "Destination Station": 10,
+      "Destination Station Name": 10
+    },
+    "duplicate_rows": 0
+  },
+  "archive (2).zip": {
+    "bytes": 528944,
+    "sha256": "ed7b1a5411a914b23151bf7ebfab4918d1639180fb2ace15d0e94cf6feb64d10",
+    "members": {
+      "india_railway_stations.csv": {
+        "bytes": 584362,
+        "sha256": "8cead9449dc633e3de3300655f64d783f668548df5bf6538f5914aafa612ffd2",
+        "duplicate_of": "RailAI_Cleaned_Starter_Data.zip/cleaned/india_railway_stations.csv"
+      },
+      "india_railway_stations.parquet": {
+        "bytes": 359395,
+        "sha256": "d97fafc01683c942016ff7fd44d91f38c40c8764e673af0ff58b993a4e22b821"
+      }
+    }
+  },
+  "archive.zip": {
+    "bytes": 17170333,
+    "sha256": "2b35319455233aadf48a9b5870530a79d4030a5dfae262ba63f04ae9f9513bfc",
+    "duplicate_of": "RailAI_06_Train_Station_JSON.zip/source/archive.zip"
+  },
+  "hotosm_ind_railways_osm_geojson.zip": {
+    "bytes": 12160683,
+    "sha256": "df24921b56a0dc9b1c5e306e1aa13575ec543110eb676ec846bd99dc08eff996",
+    "duplicate_of": "RailAI_03_Geospatial_OSM.zip/source/hotosm_ind_railways_osm_geojson(1).zip"
+  },
+  "hotosm_ind_railways_osm_gpkg.zip": {
+    "bytes": 18079339,
+    "sha256": "87e3ee8a5d4ccdc9ea7bc8afa12ecb463d2bcf21148a044f37788f87a1f85e9a",
+    "members": {
+      "railways.gpkg": {
+        "bytes": 48504832,
+        "sha256": "17b73dfd513fb2c775924e4631555fa72ad08b5ee04b8f7f22c4b3c64b043a62"
+      },
+      "README.txt": {
+        "bytes": 1045,
+        "sha256": "4553acfbd1fbb0cf89a666df6f26c07428f3c96e00e459f563695ead0ca370aa"
+      },
+      "config.yaml": {
+        "bytes": 2016,
+        "sha256": "aa029e5b866f1e83274582d8810a1c71491173cf502bc20d92d2ddfc5e5f2d29",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/source/hotosm_ind_railways_osm_geojson(1).zip/config.yaml"
+      },
+      "metadata.json": {
+        "bytes": 10368,
+        "sha256": "741e7fc92899e98bba7da84098a8e14a3eee8c281452dae32546a11ccfb93c9f",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/source/hotosm_ind_railways_osm_geojson(1).zip/metadata.json"
+      }
+    }
+  },
+  "hotosm_ind_railways_osm_kml.zip": {
+    "bytes": 12385718,
+    "sha256": "4c11aab33333cdb3ef7d97362ed9be7dee54a058880bc03a9d910d6afb85e06a",
+    "members": {
+      "railways.kml": {
+        "bytes": 114361407,
+        "sha256": "9f4908e35b7df6155ed0ae9cb5a1e11634d7206c7362bc64c4c6a54b7d650260"
+      },
+      "README.txt": {
+        "bytes": 1094,
+        "sha256": "057dfd43326f4ba74bd2f7738d71ce957d4198d57beecf8d128ef2ca662bd2bf"
+      },
+      "config.yaml": {
+        "bytes": 2016,
+        "sha256": "aa029e5b866f1e83274582d8810a1c71491173cf502bc20d92d2ddfc5e5f2d29",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/source/hotosm_ind_railways_osm_geojson(1).zip/config.yaml"
+      },
+      "metadata.json": {
+        "bytes": 10368,
+        "sha256": "741e7fc92899e98bba7da84098a8e14a3eee8c281452dae32546a11ccfb93c9f",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/source/hotosm_ind_railways_osm_geojson(1).zip/metadata.json"
+      }
+    }
+  },
+  "hotosm_ind_railways_osm_shp.zip": {
+    "bytes": 17226500,
+    "sha256": "2cd33e10614a0907b083bc31ed5327f09af19edc2702e9dbf88bce6d6b34386c",
+    "members": {
+      "railways_points.shp": {
+        "bytes": 248488,
+        "sha256": "9e939c522249ecec73118bafc1dfb96858cf81d227022cf14a4fc6b42df36b83"
+      },
+      "railways_points.shx": {
+        "bytes": 71068,
+        "sha256": "9fb8f71c0d4fbe177df48a0765026ecdcb238c0f4d5c7624a264ddf173000c99"
+      },
+      "railways_points.dbf": {
+        "bytes": 16154829,
+        "sha256": "75f0fc223a2a01fce28f23749d8492a5215ad7f36ffc9018c8a2e5e8eddd78fb"
+      },
+      "railways_points.cpg": {
+        "bytes": 18,
+        "sha256": "5f04eac596a55106c489c618652e18755f7b0cc78a498edf82e1840b6a05d894"
+      },
+      "railways_points.prj": {
+        "bytes": 145,
+        "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+      },
+      "railways_polygons.shp": {
+        "bytes": 86420,
+        "sha256": "e1eb6962b2f1c57f6943c5bd7a6e0d2fc991dda6e7d6041c9a9605b19276ef72"
+      },
+      "railways_polygons.shx": {
+        "bytes": 2996,
+        "sha256": "581dd97a1979790f15e727bb1d7b041b943e4392c274bd6f796eb665be46b46b"
+      },
+      "railways_polygons.dbf": {
+        "bytes": 647270,
+        "sha256": "ccae5549d626ff7ed4ceaf904b848575972173a0f892789fbfdd59456514026b"
+      },
+      "railways_polygons.cpg": {
+        "bytes": 18,
+        "sha256": "5f04eac596a55106c489c618652e18755f7b0cc78a498edf82e1840b6a05d894",
+        "duplicate_of": "hotosm_ind_railways_osm_shp.zip/railways_points.cpg"
+      },
+      "railways_polygons.prj": {
+        "bytes": 145,
+        "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+        "duplicate_of": "hotosm_ind_railways_osm_shp.zip/railways_points.prj"
+      },
+      "railways_lines.shp": {
+        "bytes": 21269252,
+        "sha256": "94242e7a87849a18175e62704f7d4bb691d0cd17c24887978e6e82e0acbc687c"
+      },
+      "railways_lines.shx": {
+        "bytes": 793220,
+        "sha256": "2e33c5596bf5c41bf4f6267b0769b619d45cfa7a3add4576155b90aae90f4cb9"
+      },
+      "railways_lines.dbf": {
+        "bytes": 181526078,
+        "sha256": "a8a769beee111cc28a7c68b0354cde2d1fe4596fecbdd4f2b5be0a791407936c"
+      },
+      "railways_lines.cpg": {
+        "bytes": 18,
+        "sha256": "5f04eac596a55106c489c618652e18755f7b0cc78a498edf82e1840b6a05d894",
+        "duplicate_of": "hotosm_ind_railways_osm_shp.zip/railways_points.cpg"
+      },
+      "railways_lines.prj": {
+        "bytes": 145,
+        "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+        "duplicate_of": "hotosm_ind_railways_osm_shp.zip/railways_points.prj"
+      },
+      "README.txt": {
+        "bytes": 1205,
+        "sha256": "06320a03c5ee76fe78112d1a9ead963811927e8e20ba144e58ef377829f133ae"
+      },
+      "config.yaml": {
+        "bytes": 2016,
+        "sha256": "aa029e5b866f1e83274582d8810a1c71491173cf502bc20d92d2ddfc5e5f2d29",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/source/hotosm_ind_railways_osm_geojson(1).zip/config.yaml"
+      },
+      "metadata.json": {
+        "bytes": 10368,
+        "sha256": "741e7fc92899e98bba7da84098a8e14a3eee8c281452dae32546a11ccfb93c9f",
+        "duplicate_of": "RailAI_03_Geospatial_OSM.zip/source/hotosm_ind_railways_osm_geojson(1).zip/metadata.json"
+      }
+    }
+  },
+  "indian-railways-eda.ipynb": {
+    "bytes": 2213128,
+    "sha256": "664088f0f5e423ce676235653d8ae7c12af4dc6c2ef0213e7a0381f6cc2605ec",
+    "cells": 59
+  },
+  "rail-sanket-eda.ipynb": {
+    "bytes": 3358666,
+    "sha256": "f6b8072491804c1dbdfe61addae6c5ecfb7206edc68d4b1907ae7b7fadeee477",
+    "cells": 32
+  },
+  "railai_initial_model.joblib": {
+    "bytes": 252541,
+    "sha256": "2a0b81c064a660e67c6a06ef5738ec2a641adc35b913d2d360c9f26e2627c9ee",
+    "metadata_only": [
+      "zone_abbr_SR",
+      "zone_abbr_SWR",
+      "zone_abbr_WCR",
+      "zone_abbr_WR",
+      "features",
+      "day_of_week",
+      "departure_hour",
+      "distance_km",
+      "num_scheduled_stops",
+      "scheduled_travel_hours",
+      "train_type",
+      "zone_abbr"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "platform_test_rows": 243932,
+  "platform_top1_top3_mean_confidence": [
+    0.8889444599314563,
+    0.9852499877014905,
+    0.915726111674363
+  ],
+  "platform_top1_brier": 0.07358880920743584,
+  "halt_test_landmarks": 488484,
+  "halt_conditional_mae_unconditional_mae_coverage": [
+    1.8512387304394822,
+    2.0296089534150554,
+    0.8902870923100858
+  ]
+}
