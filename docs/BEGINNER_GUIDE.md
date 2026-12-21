@@ -1,5 +1,7 @@
 # RailAI Sentinel X: beginner walkthrough
 
+> **Hosted deployment status:** The [production UI](https://railai-sentinel-x.vercel.app) and [latest deployment snapshot](https://railai-sentinel-qgdpuz7yq-ayaan-hasan.vercel.app) returned HTTP 200 on 21 December 2026. The production `/api/health` endpoint returned HTTP 404. API-dependent features are not verified on this release; use the local FastAPI setup for backend experiments. See [deployment history](DEPLOYMENTS.md).
+
 [Project home](../README.md) | [Documentation index](INDEX.md) | [Feature guide](FEATURES.md)
 
 ## 1. What is this project?
