@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -73,7 +74,12 @@ def test_eligible_next_halt_only():
 def test_history_and_exclusions():
     route = client.get("/api/v7/history?train=12002&station=lar").json()
     stop = route["stops"]["LAR"]
+    # Keep the published 7.0 Lalitpur walkthrough in sync with the bundled archive.
+    assert route["end"] == "2026-09-01"
+    assert stop["last"] == "2026-08-31"
+    assert stop["windows"]["30"][:3] == [29, 18.21, 17.0]
     assert len(stop["records"]) == 6
+    assert stop["records"][-1][:7] == ["2026-08-31", 702, 708, 703, 712, 6, 4]
     assert stop["windows"]["all"][0] >= stop["windows"]["30"][0] > 0
     rows = client.get("/api/v7/station", params={"station": "LAR", "previous": stop["prev"]}).json()
     assert not rows["incidents"] and any(t["train"] == "12002" for t in rows["trains"])
@@ -99,5 +105,10 @@ def test_downloads():
     assert client.get("/sw.js").status_code == 200
     for icon in client.get("/manifest.webmanifest").json()["icons"]:
         assert client.get(icon["src"]).is_success
-    assert client.get("/RailAI-7-Android.apk").content.startswith(b"PK")
+    apk = client.get("/RailAI-7-Android.apk")
+    assert apk.is_success and apk.content.startswith(b"PK")
+    # Match the published v7.0.0 release, including the preview signature.
+    digest = "293be519dc0adea6a36fcea741ecdc37a975d369f6e5aa41382d95f00f882f7a"
+    assert hashlib.sha256(apk.content).hexdigest() == digest
+    assert digest in Path("mobile/android/README.md").read_text(encoding="utf-8")
     assert json.loads(Path("src/sentinelx/bundle/model.json").read_text())["version"] == "7.0.0"

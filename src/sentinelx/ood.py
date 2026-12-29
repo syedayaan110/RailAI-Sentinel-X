@@ -23,4 +23,8 @@ def inspect_input(row: dict[str, Any]) -> dict[str, Any]:
         if not low <= value <= high:
             warnings.append(f"{key} is outside the synthetic training range [{low}, {high}]")
     severe = any("outside the synthetic training range" in item for item in warnings)
-    return {"flagged": bool(warnings), "severity": "high" if severe else ("review" if warnings else "none"), "warnings": warnings}
+    return {
+        "flagged": bool(warnings),
+        "severity": "high" if severe else ("review" if warnings else "none"),
+        "warnings": warnings,
+    }

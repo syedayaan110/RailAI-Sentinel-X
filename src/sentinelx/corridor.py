@@ -37,14 +37,16 @@ def _timeline(order: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], float,
         total_weighted_wait += wait * float(train["weight"])
         if train["train_type"] == "Freight":
             freight_wait += wait
-        items.append({
-            "train_id": train["train_id"],
-            "train_type": train["train_type"],
-            "arrival_min": round(float(train["arrival_min"]), 1),
-            "start_min": round(start, 1),
-            "finish_min": round(finish, 1),
-            "wait_min": round(wait, 1),
-        })
+        items.append(
+            {
+                "train_id": train["train_id"],
+                "train_type": train["train_type"],
+                "arrival_min": round(float(train["arrival_min"]), 1),
+                "start_min": round(start, 1),
+                "finish_min": round(finish, 1),
+                "wait_min": round(wait, 1),
+            }
+        )
         clock = finish
     return items, total_weighted_wait, freight_wait
 
@@ -54,9 +56,13 @@ def _choose_order(trains: list[dict[str, Any]], policy: str) -> list[dict[str, A
         return sorted(trains, key=lambda x: (x["arrival_min"], x["train_id"]))
     if policy == "Priority":
         # Age-adjusted priority prevents an old request from being permanently ignored.
-        return sorted(trains, key=lambda x: (-(x["weight"] + x["arrival_min"] * 0.012), x["arrival_min"]))
+        return sorted(
+            trains, key=lambda x: (-(x["weight"] + x["arrival_min"] * 0.012), x["arrival_min"])
+        )
     if policy == "Smith":
-        return sorted(trains, key=lambda x: (x["run_min"] / max(x["weight"], 0.1), x["arrival_min"]))
+        return sorted(
+            trains, key=lambda x: (x["run_min"] / max(x["weight"], 0.1), x["arrival_min"])
+        )
     if policy == "Look-ahead":
         if len(trains) > 8:
             raise ValueError("Look-ahead supports at most 8 trains per scenario")
@@ -87,15 +93,20 @@ def simulate(trains: list[dict[str, Any]], policies: tuple[str, ...] = POLICIES)
         order = _choose_order(trains, policy)
         timeline, weighted_wait, freight_wait = _timeline(order)
         total_wait = sum(x["wait_min"] for x in timeline)
-        results.append({
-            "policy": policy,
-            "timeline": timeline,
-            "total_wait_min": round(total_wait, 1),
-            "weighted_wait_min": round(weighted_wait, 1),
-            "freight_wait_min": round(freight_wait, 1),
-            "max_wait_min": round(max(x["wait_min"] for x in timeline), 1),
-        })
+        results.append(
+            {
+                "policy": policy,
+                "timeline": timeline,
+                "total_wait_min": round(total_wait, 1),
+                "weighted_wait_min": round(weighted_wait, 1),
+                "freight_wait_min": round(freight_wait, 1),
+                "max_wait_min": round(max(x["wait_min"] for x in timeline), 1),
+            }
+        )
     return {
-        "notice": "Toy single-track scenario only; no interlocking, signalling, timetable or capacity constraints.",
+        "notice": (
+            "Toy single-track scenario only; no interlocking, "
+            "signalling, timetable or capacity constraints."
+        ),
         "results": results,
     }

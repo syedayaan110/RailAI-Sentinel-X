@@ -24,10 +24,10 @@ jobs:
         run: python -m compileall -q app.py src tests
       - name: Tests
         run: python -m pytest
-      - name: Passenger model, research and training checks
+      - name: Check Python code and formatting across the repository
         run: |
-          python -m ruff check training src/sentinelx/{passenger,research}.py tests/test_{passenger,research}.py
-          python -m ruff format --check training src/sentinelx/{passenger,research}.py tests/test_{passenger,research}.py
+          python -m ruff check .
+          python -m ruff format --check .
           for file in public/tracker/*.js public/sw.js; do node --check "$file"; done
           node --test tests/onboard.test.cjs
           python -m pip check

@@ -4,6 +4,7 @@ The first supported supervised schema is the labelled seven-column schema alread
 documented by this project. Other CSV members are audited and reported, but they
 are not misused as delay labels merely because they are in the same ZIP.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -13,7 +14,7 @@ import json
 import re
 import zipfile
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -31,29 +32,53 @@ MAX_UNCOMPRESSED_BYTES = 8 * 1024**3
 MAX_ARCHIVE_MEMBERS = 20_000
 
 CORE = {
-    "distance_km": ("distance between stations (km)", "distance_km", "distance km", "distance (km)"),
+    "distance_km": (
+        "distance between stations (km)",
+        "distance_km",
+        "distance km",
+        "distance (km)",
+    ),
     "weather": ("weather conditions", "weather", "weather condition"),
     "day_of_week": ("day of the week", "day of week", "day", "weekday"),
     "time_of_day": ("time of day", "time", "time period"),
     "train_type": ("train type", "service type", "train category"),
     "route_congestion": ("route congestion", "congestion", "route traffic"),
-    "delay_min": ("historical delay (min)", "delay minutes", "delay (min)", "delay_min", "delay_minutes", "historical delay"),
+    "delay_min": (
+        "historical delay (min)",
+        "delay minutes",
+        "delay (min)",
+        "delay_min",
+        "delay_minutes",
+        "historical delay",
+    ),
 }
 REQUIRED = tuple(CORE)
-STRUCTURED_UNSUPPORTED = {".parquet", ".pq", ".json", ".jsonl", ".ndjson", ".xlsx", ".xls", ".feather", ".orc", ".zip", ".gz", ".7z", ".rar"}
+STRUCTURED_UNSUPPORTED = {
+    ".parquet",
+    ".pq",
+    ".json",
+    ".jsonl",
+    ".ndjson",
+    ".xlsx",
+    ".xls",
+    ".feather",
+    ".orc",
+    ".zip",
+    ".gz",
+    ".7z",
+    ".rar",
+}
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def canonical_header(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value).strip().casefold())
 
 
-ALIAS_TO_CANONICAL = {
-    alias: canonical for canonical, aliases in CORE.items() for alias in aliases
-}
+ALIAS_TO_CANONICAL = {alias: canonical for canonical, aliases in CORE.items() for alias in aliases}
 
 
 def canonical_columns(columns: list[Any]) -> dict[str, str]:
@@ -63,7 +88,10 @@ def canonical_columns(columns: list[Any]) -> dict[str, str]:
         canonical = ALIAS_TO_CANONICAL.get(key)
         if canonical:
             if canonical in mapping:
-                raise ValueError(f"Multiple source columns map to {canonical}: {mapping[canonical]} and {original}")
+                raise ValueError(
+                    f"Multiple source columns map to {canonical}: "
+                    f"{mapping[canonical]} and {original}"
+                )
             mapping[canonical] = str(original)
     return mapping
 
@@ -138,9 +166,13 @@ def inspect_archive(zip_path: str | Path) -> tuple[dict[str, Any], pd.DataFrame]
         total_uncompressed = sum(item.file_size for item in infos)
         if total_uncompressed > MAX_UNCOMPRESSED_BYTES:
             raise ValueError("Archive expands beyond the configured 8 GiB safety limit.")
-        unsafe = [item.filename for item in infos if not item.is_dir() and not _safe_member(item.filename)]
+        unsafe = [
+            item.filename for item in infos if not item.is_dir() and not _safe_member(item.filename)
+        ]
         if unsafe:
-            raise ValueError(f"Unsafe archive paths found; refusing extraction/processing: {unsafe[:10]}")
+            raise ValueError(
+                f"Unsafe archive paths found; refusing extraction/processing: {unsafe[:10]}"
+            )
         corrupt = archive.testzip()
         if corrupt:
             raise ValueError(f"ZIP CRC validation failed for member: {corrupt}")
@@ -183,11 +215,15 @@ def inspect_archive(zip_path: str | Path) -> tuple[dict[str, Any], pd.DataFrame]
                     for col in chunk.columns:
                         per_column_missing[str(col)] += int(chunk[col].isna().sum())
                     if matched:
-                        normalized = pd.DataFrame({
-                            key: chunk[source].copy() for key, source in colmap.items()
-                        })
-                        normalized["distance_km"] = pd.to_numeric(normalized["distance_km"], errors="coerce")
-                        normalized["delay_min"] = pd.to_numeric(normalized["delay_min"], errors="coerce")
+                        normalized = pd.DataFrame(
+                            {key: chunk[source].copy() for key, source in colmap.items()}
+                        )
+                        normalized["distance_km"] = pd.to_numeric(
+                            normalized["distance_km"], errors="coerce"
+                        )
+                        normalized["delay_min"] = pd.to_numeric(
+                            normalized["delay_min"], errors="coerce"
+                        )
                         missing_target += int(normalized["delay_min"].isna().sum())
                         normalized["_source_member"] = info.filename
                         records.append(normalized)
@@ -197,13 +233,15 @@ def inspect_archive(zip_path: str | Path) -> tuple[dict[str, Any], pd.DataFrame]
                 entry["errors"] = errors
             else:
                 entry["status"] = "labelled_delay_candidate" if matched else "audited_context_only"
-            entry.update({
-                "parsed_rows": rows,
-                "schema_matches_primary_delay": matched,
-                "columns": original_columns,
-                "missing_by_column": dict(per_column_missing),
-                "missing_or_non_numeric_target_rows": missing_target,
-            })
+            entry.update(
+                {
+                    "parsed_rows": rows,
+                    "schema_matches_primary_delay": matched,
+                    "columns": original_columns,
+                    "missing_by_column": dict(per_column_missing),
+                    "missing_or_non_numeric_target_rows": missing_target,
+                }
+            )
             total_missing_target += missing_target
             members.append(entry)
 
@@ -229,8 +267,10 @@ def inspect_archive(zip_path: str | Path) -> tuple[dict[str, Any], pd.DataFrame]
         "members": members,
         "training_schema": list(REQUIRED),
         "training_scope_note": (
-            "Only CSV/TSV members matching the documented labelled delay schema are supervised targets. "
-            "Timetables, metadata, images and other files are retained in this manifest and are not "
+            "Only CSV/TSV members matching the documented labelled "
+            "delay schema are supervised targets. "
+            "Timetables, metadata, images and other files "
+            "are retained in this manifest and are not "
             "mistaken for observed delay labels."
         ),
     }
@@ -247,7 +287,9 @@ def _clean_labeled_rows(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
     data["distance_km"] = pd.to_numeric(data["distance_km"], errors="coerce")
     negative_distance = int((data["distance_km"] < 0).fillna(False).sum())
     data.loc[data["distance_km"] < 0, "distance_km"] = np.nan
-    distance_median = float(data["distance_km"].median()) if data["distance_km"].notna().any() else 0.0
+    distance_median = (
+        float(data["distance_km"].median()) if data["distance_km"].notna().any() else 0.0
+    )
     data["distance_km"] = data["distance_km"].fillna(distance_median)
     category_columns = ["weather", "day_of_week", "time_of_day", "train_type", "route_congestion"]
     for col in category_columns:
@@ -266,7 +308,9 @@ def _clean_labeled_rows(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
         "delay_min": float(data["delay_min"].min()) if len(data) else None,
         "delay_median": float(data["delay_min"].median()) if len(data) else None,
         "delay_max": float(data["delay_min"].max()) if len(data) else None,
-        "source_member_rows": {str(k): int(v) for k, v in data["_source_member"].value_counts().items()},
+        "source_member_rows": {
+            str(k): int(v) for k, v in data["_source_member"].value_counts().items()
+        },
     }
     return data.reset_index(drop=True), accounting
 
@@ -279,11 +323,15 @@ def _make_categories(frame: pd.DataFrame) -> dict[str, list[str]]:
     return cats
 
 
-def _encode(frame: pd.DataFrame, categories: dict[str, list[str]], distance_median: float) -> np.ndarray:
+def _encode(
+    frame: pd.DataFrame, categories: dict[str, list[str]], distance_median: float
+) -> np.ndarray:
     out = np.empty((len(frame), 6), dtype=np.float64)
     distance = pd.to_numeric(frame["distance_km"], errors="coerce").fillna(distance_median)
     out[:, 0] = distance.to_numpy(dtype=np.float64)
-    for index, col in enumerate(("weather", "day_of_week", "time_of_day", "train_type", "route_congestion"), start=1):
+    for index, col in enumerate(
+        ("weather", "day_of_week", "time_of_day", "train_type", "route_congestion"), start=1
+    ):
         allowed = set(categories[col][:-1])
         values = frame[col].astype("string").fillna("Unknown").astype(str)
         values = values.where(values.isin(allowed), "__OTHER__")
@@ -310,7 +358,10 @@ def train_archive(
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     read_errors = [m["member"] for m in manifest["members"] if m.get("status") == "read_error"]
     if read_errors:
-        raise ValueError("One or more tabular archive members could not be fully read: " + ", ".join(read_errors[:10]))
+        raise ValueError(
+            "One or more tabular archive members could not be fully read: "
+            + ", ".join(read_errors[:10])
+        )
     if manifest["unsupported_structured_members"]:
         raise ValueError(
             "Archive contains structured formats that this run has not parsed: "
@@ -318,7 +369,7 @@ def train_archive(
         )
     if candidate.empty:
         schemas = [
-            f'{m["member"]}: {m.get("columns", [])}'
+            f"{m['member']}: {m.get('columns', [])}"
             for m in manifest["members"]
             if m.get("status") == "audited_context_only"
         ]
@@ -330,18 +381,24 @@ def train_archive(
     if len(cleaned) < 50:
         raise ValueError(f"Only {len(cleaned)} valid target rows; at least 50 are required.")
     if cleaned["delay_min"].nunique() < 2:
-        raise ValueError("The target has fewer than two distinct values; regression training is not meaningful.")
+        raise ValueError(
+            "The target has fewer than two distinct values; regression training is not meaningful."
+        )
 
-    # Reserve an untouched test group before calibration; exact duplicate observations stay together.
+    # Reserve a holdout before calibration. Keep exact duplicates together.
     row_hash = pd.util.hash_pandas_object(cleaned[list(REQUIRED)], index=False).to_numpy()
     unique_groups = pd.Series(row_hash).factorize()[0]
     if len(np.unique(unique_groups)) < 8:
-        raise ValueError("Too few distinct feature/target groups to create fit, calibration and test partitions.")
+        raise ValueError(
+            "Too few distinct feature/target groups to create fit, calibration and test partitions."
+        )
 
     test_fraction = 0.15
     outer_splitter = GroupShuffleSplit(n_splits=1, test_size=test_fraction, random_state=seed)
     fit_cal_idx, test_idx = next(
-        outer_splitter.split(np.zeros(len(cleaned)), cleaned["delay_min"].to_numpy(), groups=unique_groups)
+        outer_splitter.split(
+            np.zeros(len(cleaned)), cleaned["delay_min"].to_numpy(), groups=unique_groups
+        )
     )
     # calibration_fraction is a fraction of all labelled rows, not of the remainder.
     calibration_within_fit_cal = calibration_fraction / (1.0 - test_fraction)
@@ -369,7 +426,9 @@ def train_archive(
         or group_sets[0].intersection(group_sets[2])
         or group_sets[1].intersection(group_sets[2])
     ):
-        raise RuntimeError("Duplicate-group leakage detected across fit/calibration/test partitions.")
+        raise RuntimeError(
+            "Duplicate-group leakage detected across fit/calibration/test partitions."
+        )
 
     train = cleaned.iloc[train_idx]
     calibration = cleaned.iloc[calibration_idx]
@@ -410,9 +469,7 @@ def train_archive(
     cal_p90 = models[0.90].predict(X_cal)
     cal_p10 = np.minimum(cal_p10, cal_p50)
     cal_p90 = np.maximum(cal_p90, cal_p50)
-    nonconformity = np.maximum.reduce(
-        [cal_p10 - y_cal, y_cal - cal_p90, np.zeros_like(y_cal)]
-    )
+    nonconformity = np.maximum.reduce([cal_p10 - y_cal, y_cal - cal_p90, np.zeros_like(y_cal)])
     alpha = 0.10
     rank = min(
         len(nonconformity) - 1,
@@ -452,7 +509,8 @@ def train_archive(
         "conformal_correction_min": correction,
         "nominal_interval_coverage": 0.90,
         "validation_scope": (
-            "untouched test holdout; exact duplicate rows grouped before fit/calibration/test split; "
+            "untouched test holdout; exact duplicate rows "
+            "grouped before fit/calibration/test split; "
             "conformal correction estimated on a separate calibration partition"
         ),
     }
@@ -463,7 +521,14 @@ def train_archive(
         "version": VERSION,
         "trained_at_utc": utc_now(),
         "target": "Historical Delay (min)",
-        "feature_order": ["distance_km", "weather", "day_of_week", "time_of_day", "train_type", "route_congestion"],
+        "feature_order": [
+            "distance_km",
+            "weather",
+            "day_of_week",
+            "time_of_day",
+            "train_type",
+            "route_congestion",
+        ],
         "categories": categories,
         "distance_median": distance_median,
         "models": models,
@@ -492,20 +557,28 @@ def train_archive(
         "metrics": metrics,
     }
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    (out / "reports" / "training_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    (out / "reports" / "training_metrics.json").write_text(
+        json.dumps(metrics, indent=2), encoding="utf-8"
+    )
     return {"manifest": manifest, "metrics": metrics, "model_path": str(bundle_path)}
 
 
-def predict_real_delay(row: dict[str, Any], model_path: str | Path = "models/railai_delay_v6_2.joblib") -> dict[str, Any]:
+def predict_real_delay(
+    row: dict[str, Any], model_path: str | Path = "models/railai_delay_v6_2.joblib"
+) -> dict[str, Any]:
     bundle = joblib.load(model_path)
-    frame = pd.DataFrame([{
-        "distance_km": row.get("distance_km"),
-        "weather": row.get("weather", "Unknown"),
-        "day_of_week": row.get("day_of_week", "Unknown"),
-        "time_of_day": row.get("time_of_day", "Unknown"),
-        "train_type": row.get("train_type", "Unknown"),
-        "route_congestion": row.get("congestion", "Unknown"),
-    }])
+    frame = pd.DataFrame(
+        [
+            {
+                "distance_km": row.get("distance_km"),
+                "weather": row.get("weather", "Unknown"),
+                "day_of_week": row.get("day_of_week", "Unknown"),
+                "time_of_day": row.get("time_of_day", "Unknown"),
+                "train_type": row.get("train_type", "Unknown"),
+                "route_congestion": row.get("congestion", "Unknown"),
+            }
+        ]
+    )
     X = _encode(frame, bundle["categories"], bundle["distance_median"])
     models = bundle["models"]
     p10 = float(models[0.10].predict(X)[0]) - bundle["conformal_correction_min"]
@@ -528,7 +601,10 @@ def predict_real_delay(row: dict[str, Any], model_path: str | Path = "models/rai
             "synthetic_only": False,
             "target": bundle["target"],
         },
-        "notice": "Historical-pattern delay estimate trained on the user's labelled dataset. Not live train tracking.",
+        "notice": (
+            "Historical-pattern delay estimate trained on the user's "
+            "labelled dataset. Not live train tracking."
+        ),
     }
 
 
@@ -555,7 +631,12 @@ def model_status(model_path: str | Path = "models/railai_delay_v6_2.joblib") -> 
             "metrics": bundle.get("metrics"),
         }
     except Exception as exc:
-        return {"status": "model_load_error", "active_model": "synthetic_demo_baseline", "synthetic_only": True, "error": type(exc).__name__}
+        return {
+            "status": "model_load_error",
+            "active_model": "synthetic_demo_baseline",
+            "synthetic_only": True,
+            "error": type(exc).__name__,
+        }
 
 
 def main() -> None:
@@ -573,7 +654,16 @@ def main() -> None:
         print(json.dumps(manifest, indent=2))
     else:
         result = train_archive(args.archive, args.output_dir, args.calibration_fraction)
-        print(json.dumps({"metrics": result["metrics"], "model_path": result["model_path"], "row_accounting": result["manifest"]["row_accounting"]}, indent=2))
+        print(
+            json.dumps(
+                {
+                    "metrics": result["metrics"],
+                    "model_path": result["model_path"],
+                    "row_accounting": result["manifest"]["row_accounting"],
+                },
+                indent=2,
+            )
+        )
 
 
 if __name__ == "__main__":

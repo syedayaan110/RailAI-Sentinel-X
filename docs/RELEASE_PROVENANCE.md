@@ -2,11 +2,17 @@
 
 ## 7.0.0 passenger release
 
-[Live tracker](https://railai-sentinel-x.vercel.app/) · [GitHub releases and Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases) · [Changelog](../CHANGELOG.md)
+[Live tracker](https://railai-sentinel-x.vercel.app/) · [GitHub release and Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.0) · [Changelog](../CHANGELOG.md)
 
 The passenger tracker combines RailRadar reports, an archive of 92 selected services and a next-stop model. The native Android package is a preview. For the exact evidence behind the release, see the [review guide](REVIEWER_GUIDE.md).
 
 AI-assisted engineering, dataset profiling, training and testing on the existing RailAI project. The public archive is independently collected and the Android preview is a new build. [Source, test runs and deployment mapping](DEPLOYMENTS.md).
+
+### Public checks on 29 December 2026
+
+- [Health](https://railai-sentinel-x.vercel.app/api/health) reported 7.0.0. Its `synthetic-demo` environment describes the lab. The [passenger model](https://railai-sentinel-x.vercel.app/api/v7/model) reported a separate archive of 92 selected trains.
+- The [12002 history response](https://railai-sentinel-x.vercel.app/api/v7/history?train=12002&station=LAR) matched the [Lalitpur example](BEGINNER_GUIDE.md#explore-past-journeys). This check used the archive and made no live train request.
+- The APK served by the website, the repository copy and the GitHub release matched the [published SHA-256](../mobile/android/README.md). Each copy contained 33,327 bytes. This verifies the download. GPS and background tracking still need a physical phone test.
 
 ## V5 archive
 

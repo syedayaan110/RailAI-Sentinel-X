@@ -17,7 +17,19 @@ Open the [interactive schema](https://railai-sentinel-x.vercel.app/docs) for con
 | GET /api/v7/halt?train=12002&station=LAR&elapsed=1 | Conditional remaining minutes and two-minute resumption frequency with at least 15 longer stops. |
 | /api/v7/research | See [consent, tokens and deletion](CONTRIBUTIONS.md). |
 
-Try a local inference without a provider key.
+### Read a station history
+
+Open the [12002 response for Lalitpur](https://railai-sentinel-x.vercel.app/api/v7/history?train=12002&station=LAR). The route’s `end` is 1 September 2026. The last recorded stop, `stops.LAR.last`, is 31 August. Use the route end when interpreting the 30-day window.
+
+| Field under `stops.LAR` | Meaning | Example |
+| --- | --- | --- |
+| `windows["30"][0]` | Reports in the window | 29 |
+| `windows["30"][1]` | Mean arrival delay in minutes | 18.21 |
+| `windows["30"][2]` | Median arrival delay in minutes | 17 |
+
+The last row of `records` gives scheduled and actual times in minutes from midnight. On 31 August arrival was due at 11:42 (702) and recorded at 11:48 (708). Departure was at 11:52 (712), after a four-minute stop.
+
+### Try a local inference without a provider key
 
 ```bash
 curl -s http://127.0.0.1:8000/api/v7/arrival -H 'Content-Type: application/json' -d '{"departure_delay":13,"scheduled_minutes":40,"distance_km":55,"departure_hour_ist":10,"origin_date":"2026-03-01"}'

@@ -26,7 +26,9 @@ def fuse_readings(readings: list[dict[str, Any]], stale_after_min: float = 5.0) 
         if reason:
             rejected.append({"source": source, "reason": reason})
         else:
-            accepted.append({"source": source, "speed_kmh": value, "age_min": age, "confidence": confidence})
+            accepted.append(
+                {"source": source, "speed_kmh": value, "age_min": age, "confidence": confidence}
+            )
 
     if not accepted:
         return {

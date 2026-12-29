@@ -1,6 +1,8 @@
 # Quickstart
 
-For immediate passenger use open the [website](https://railai-sentinel-x.vercel.app), enter a train number and check the origin date. Use [Android installation](../mobile/android/README.md) for the native preview or your browser menu to install the web app. The local setup below provides the sample, archive and inference without credentials. Check /api/v7/model for the passenger model and /api/model/status for the lab.
+For immediate passenger use open the [website](https://railai-sentinel-x.vercel.app), enter a train number and check the origin date. Use [Android installation](../mobile/android/README.md) for the native preview or your browser menu to install the web app. The local setup below provides the sample, archive and inference without credentials.
+
+Check `/api/v7/model` for the passenger model and `/api/model/status` for the lab. The `synthetic-demo` label in `/api/health` refers to the lab. To check the passenger archive, [read a station history](API_REFERENCE.md#read-a-station-history).
 
 ## 1. Requirements
 

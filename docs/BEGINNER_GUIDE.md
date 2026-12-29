@@ -53,6 +53,8 @@ The sample stays the same so you can practise. For a real pickup, look up the jo
 
 In the archive ending **1 September 2026**, there were **29 reports** in that window. The **average** was 18.21 minutes late. The **median** was 17 minutes late, the middle value after sorting all 29 delays.
 
+To check the example yourself, open the [archived reports](https://railai-sentinel-x.vercel.app/api/v7/history?train=12002&station=LAR) and look for `"30":[29,18.21,17.0`. The [field guide](API_REFERENCE.md#read-a-station-history) explains these numbers and the last recorded visit.
+
 Now read the row for **31 August**. The train was due at 11:42, arrived at 11:48 and left at 11:52. It arrived **6 minutes late** and **stopped for 4 minutes**. Those numbers answer different questions.
 
 Try **7 days** to see how the summary changes, or choose **Compare other services at LAR** to explore the station. The recent visits and historical platform counts below the summary cover their own sets of records. [More about the archive](HISTORICAL_ANALYSIS.md)

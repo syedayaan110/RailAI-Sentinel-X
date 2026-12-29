@@ -1,12 +1,16 @@
 # RailAI Sentinel X 7.0
 
-[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) · [GitHub releases](https://github.com/syedayaan110/RailAI-Sentinel-X/releases) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
+[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) · [7.0 release and checksum](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.0) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
 RailAI helps passengers check the latest reported position of an Indian train, follow its next stops and see how delay has changed. On board, your phone can measure speed even if the live train feed is unavailable. The website and Android preview share the same passenger dashboard.
 
 ![Production tracker with a Kerala Express report on 21 December 2026](assets/kerala.jpg)
+
+## Try it without a live lookup
+
+Open **History**, load train **12002**, select **LAR · Lalitpur** and choose **30 days**. In the archive ending 1 September 2026, the train arrived a median of **17 minutes late** across 29 reports. The average delay was 18.21 minutes. You can [follow the illustrated example](docs/BEGINNER_GUIDE.md#explore-past-journeys) or [inspect the data](https://railai-sentinel-x.vercel.app/api/v7/history?train=12002&station=LAR). This uses no live tracking quota.
 
 ## Try it on a journey
 

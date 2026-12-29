@@ -1,6 +1,8 @@
 # RailAI for Android 11 and later
 
-[Download the preview APK](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) on an Android phone. The package is in.sentinelx.railai, version 7.0-preview1, code 70001. The [GitHub releases page](https://github.com/syedayaan110/RailAI-Sentinel-X/releases) also lists versioned downloads. Check the APK’s SHA-256 before installing.
+[Download the preview APK](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) on an Android phone. The package is in.sentinelx.railai, version 7.0-preview1, code 70001. The same APK is available from the [7.0.0 GitHub release](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.0/RailAI-7-Android.apk).
+
+Check the APK against [SHA256SUMS.txt](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.0/SHA256SUMS.txt) before installing. In the download folder, run `Get-FileHash .\RailAI-7-Android.apk -Algorithm SHA256` in PowerShell or `shasum -a 256 RailAI-7-Android.apk` on macOS. Compare all 64 characters, ignoring uppercase and lowercase. Stop if the values differ.
 
 ```text
 293be519dc0adea6a36fcea741ecdc37a975d369f6e5aa41382d95f00f882f7a

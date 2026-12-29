@@ -1,4 +1,5 @@
 """Guard the browser defaults and independently check synthetic validation results."""
+
 from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path

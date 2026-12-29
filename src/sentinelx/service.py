@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from sentinelx.data import encode_journey
 from sentinelx.delay_model import train_default
 from sentinelx.ood import inspect_input
-from sentinelx.risk import assess_risk
 from sentinelx.realdata import model_status, predict_real_delay
+from sentinelx.risk import assess_risk
 
 ROOT = Path(__file__).resolve().parents[2]
 REAL_MODEL_PATH = ROOT / "models" / "railai_delay_v6_2.joblib"
@@ -23,7 +23,12 @@ def predict_journey(row: dict[str, Any]) -> dict[str, Any]:
         result = predict_real_delay(row, REAL_MODEL_PATH)
         return {
             **result,
-            "eta_window": _eta_window(row.get("scheduled_eta"), result["prediction"]["delay_p10_min"], result["prediction"]["delay_p50_min"], result["prediction"]["delay_p90_min"]),
+            "eta_window": _eta_window(
+                row.get("scheduled_eta"),
+                result["prediction"]["delay_p10_min"],
+                result["prediction"]["delay_p50_min"],
+                result["prediction"]["delay_p90_min"],
+            ),
             "ood": ood,
             "risk": risk,
             "notice": result["notice"],
@@ -42,20 +47,27 @@ def predict_journey(row: dict[str, Any]) -> dict[str, Any]:
         "ood": ood,
         "risk": risk,
         "model": {
-            "name": "Synthetic quantile gradient-boosting baseline + split-conformal interval correction",
+            "name": (
+                "Synthetic quantile gradient-boosting baseline "
+                "+ split-conformal interval correction"
+            ),
             "training_rows": model.training_rows,
             "calibration_rows": model.calibration_rows,
             "synthetic_only": True,
         },
-        "notice": "Synthetic research/demo fallback. The user's dataset model has not been installed yet.",
+        "notice": (
+            "Synthetic research/demo fallback. The user's dataset model has not been installed yet."
+        ),
     }
 
 
-def _eta_window(scheduled_eta: datetime | None, p10: float, p50: float, p90: float) -> dict[str, str] | None:
+def _eta_window(
+    scheduled_eta: datetime | None, p10: float, p50: float, p90: float
+) -> dict[str, str] | None:
     if scheduled_eta is None:
         return None
     if scheduled_eta.tzinfo is None:
-        scheduled_eta = scheduled_eta.replace(tzinfo=timezone.utc)
+        scheduled_eta = scheduled_eta.replace(tzinfo=UTC)
     from datetime import timedelta
 
     def iso(delay: float) -> str:

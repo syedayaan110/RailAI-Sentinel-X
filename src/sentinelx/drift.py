@@ -30,7 +30,9 @@ class DriftMonitor:
         return self.cumulative > self.threshold
 
 
-def run_drift_experiment(seed: int = 9, length: int = 500, shift_at: int = 260) -> dict[str, object]:
+def run_drift_experiment(
+    seed: int = 9, length: int = 500, shift_at: int = 260
+) -> dict[str, object]:
     if not 20 <= shift_at < length:
         raise ValueError("shift_at must be between 20 and length - 1")
     rng = Random(seed)
@@ -50,5 +52,7 @@ def run_drift_experiment(seed: int = 9, length: int = 500, shift_at: int = 260) 
         "detected_at": detections[0] if detections else None,
         "delay_samples": detections[0] - shift_at if detections else None,
         "stream_preview": stream[:50] + stream[-50:],
-        "notice": "Synthetic stream with immediate labels; real railway labels are delayed and noisy.",
+        "notice": (
+            "Synthetic stream with immediate labels; real railway labels are delayed and noisy."
+        ),
     }

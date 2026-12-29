@@ -13,7 +13,10 @@ def test_combines_download_zip_and_nested_user_zip(tmp_path):
     downloads.mkdir()
     inner_buffer = io.BytesIO()
     with zipfile.ZipFile(inner_buffer, "w", compression=zipfile.ZIP_DEFLATED) as inner:
-        inner.writestr("data/train_delay.csv", "distance_km,weather,day_of_week,time_of_day,train_type,congestion,delay_min\n10,Clear,Monday,Day,Express,Low,4\n")
+        inner.writestr(
+            "data/train_delay.csv",
+            "distance_km,weather,day_of_week,time_of_day,train_type,congestion,delay_min\n10,Clear,Monday,Day,Express,Low,4\n",
+        )
         inner.writestr("notes/metadata.txt", "reference material")
     with zipfile.ZipFile(downloads / "kaggle_dataset.zip", "w") as outer:
         outer.writestr("uploaded/ir_train data.zip", inner_buffer.getvalue())

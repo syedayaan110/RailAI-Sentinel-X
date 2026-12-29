@@ -2,27 +2,29 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
-import sys
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "src"))
+# Load the local package when the server runs directly from a source checkout.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from sentinelx import SAFETY_NOTICE, __version__
 from sentinelx.corridor import random_scenario, simulate
 from sentinelx.drift import run_drift_experiment
 from sentinelx.fusion import fuse_readings
 from sentinelx.live import router as live_router
-from sentinelx.research import router as research_router
 from sentinelx.passenger import router as passenger_router
-from fastapi.middleware.gzip import GZipMiddleware
+from sentinelx.research import router as research_router
 from sentinelx.service import REAL_MODEL_PATH, benchmark_summary, model_status, predict_journey
+
+ROOT = Path(__file__).resolve().parent
 
 app = FastAPI(
     title="RailAI Sentinel X", version=__version__, description=SAFETY_NOTICE, docs_url="/docs"

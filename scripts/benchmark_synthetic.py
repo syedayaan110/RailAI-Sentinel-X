@@ -1,4 +1,5 @@
 """Compare point estimates and prediction intervals on synthetic journeys."""
+
 import json
 import platform
 from dataclasses import asdict
@@ -27,10 +28,16 @@ def evaluate(seed):
 
 if __name__ == "__main__":
     with threadpool_limits(limits=1):
-        print(json.dumps({
-            "scope": "synthetic journeys only",
-            "python": platform.python_version(),
-            "numpy": np.__version__,
-            "scikit-learn": sklearn.__version__,
-            "runs": [evaluate(seed) for seed in range(2026, 2031)],
-        }, indent=2, allow_nan=False))
+        print(
+            json.dumps(
+                {
+                    "scope": "synthetic journeys only",
+                    "python": platform.python_version(),
+                    "numpy": np.__version__,
+                    "scikit-learn": sklearn.__version__,
+                    "runs": [evaluate(seed) for seed in range(2026, 2031)],
+                },
+                indent=2,
+                allow_nan=False,
+            )
+        )

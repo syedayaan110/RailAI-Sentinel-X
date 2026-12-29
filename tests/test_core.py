@@ -50,24 +50,28 @@ def test_ood_accepts_in_range_fields():
 
 
 def test_fusion_weights_recent_high_confidence_readings():
-    result = fuse_readings([
-        {"source": "recent", "speed_kmh": 80, "age_min": 0, "confidence": 1.0},
-        {"source": "old", "speed_kmh": 60, "age_min": 4, "confidence": .3},
-    ])
+    result = fuse_readings(
+        [
+            {"source": "recent", "speed_kmh": 80, "age_min": 0, "confidence": 1.0},
+            {"source": "old", "speed_kmh": 60, "age_min": 4, "confidence": 0.3},
+        ]
+    )
     assert result["fused_speed_kmh"] > 75
 
 
 def test_fusion_rejects_everything_when_all_sources_stale():
-    result = fuse_readings([{"source": "A", "speed_kmh": 80, "age_min": 30, "confidence": .8}])
+    result = fuse_readings([{"source": "A", "speed_kmh": 80, "age_min": 30, "confidence": 0.8}])
     assert result["status"] == "no_valid_readings"
 
 
 def test_fusion_bounds_outlier_removal():
-    result = fuse_readings([
-        {"source": "A", "speed_kmh": 50, "age_min": 0, "confidence": .8},
-        {"source": "B", "speed_kmh": 52, "age_min": 0, "confidence": .8},
-        {"source": "C", "speed_kmh": 110, "age_min": 0, "confidence": .8},
-    ])
+    result = fuse_readings(
+        [
+            {"source": "A", "speed_kmh": 50, "age_min": 0, "confidence": 0.8},
+            {"source": "B", "speed_kmh": 52, "age_min": 0, "confidence": 0.8},
+            {"source": "C", "speed_kmh": 110, "age_min": 0, "confidence": 0.8},
+        ]
+    )
     assert result["fused_speed_kmh"] < 60
     assert len(result["rejected"]) == 1
 

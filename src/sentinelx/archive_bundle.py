@@ -50,7 +50,8 @@ def combine_nested_archives(
         raise ValueError("Archive safety limits must be positive (nesting may be zero).")
 
     downloads = sorted(
-        path for path in root.iterdir()
+        path
+        for path in root.iterdir()
         if path.is_file() and path.suffix.casefold() == ".zip" and path.resolve() != destination
     )
     if not downloads:
@@ -82,7 +83,9 @@ def combine_nested_archives(
                 stats["archive_members_seen"] += 1
                 stats["uncompressed_bytes_seen"] += info.file_size
                 if stats["archive_members_seen"] > max_members:
-                    raise ValueError(f"Archive member count exceeds configured limit ({max_members}).")
+                    raise ValueError(
+                        f"Archive member count exceeds configured limit ({max_members})."
+                    )
                 if stats["uncompressed_bytes_seen"] > max_uncompressed_bytes:
                     raise ValueError(
                         f"Expanded input exceeds configured limit "
@@ -105,7 +108,10 @@ def combine_nested_archives(
                 if target_name in used_names:
                     target_name = f"duplicate-{stats['files_written']:06d}/" + target_name
                 used_names.add(target_name)
-                with archive.open(info) as source_handle, bundle.open(target_name, "w") as target_handle:
+                with (
+                    archive.open(info) as source_handle,
+                    bundle.open(target_name, "w") as target_handle,
+                ):
                     shutil.copyfileobj(source_handle, target_handle, length=1024 * 1024)
                 stats["files_written"] += 1
 
