@@ -1,11 +1,11 @@
 # RailAI for Android 11 and later
 
-[Download the preview APK](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) on an Android phone. The package is in.sentinelx.railai, version 7.0-preview1, code 70001. The same APK is available from the [7.0.0 GitHub release](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.0/RailAI-7-Android.apk).
+[Download the preview APK](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.1-preview1/RailAI-7.0.1-Android.apk) on an Android phone. The package is in.sentinelx.railai.preview701, version 7.0.1-preview1, code 70002. The same APK is available from the [7.0.1 GitHub release](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.1-preview1).
 
-Check the APK against [SHA256SUMS.txt](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.0/SHA256SUMS.txt) before installing. In the download folder, run `Get-FileHash .\RailAI-7-Android.apk -Algorithm SHA256` in PowerShell or `shasum -a 256 RailAI-7-Android.apk` on macOS. Compare all 64 characters, ignoring uppercase and lowercase. Stop if the values differ.
+Check the APK against [SHA256SUMS.txt](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.1-preview1/SHA256SUMS.txt) before installing. In the download folder, run `Get-FileHash .\RailAI-7.0.1-Android.apk -Algorithm SHA256` in PowerShell or `shasum -a 256 RailAI-7.0.1-Android.apk` on macOS. Compare all 64 characters, ignoring uppercase and lowercase. Stop if the values differ.
 
 ```text
-293be519dc0adea6a36fcea741ecdc37a975d369f6e5aa41382d95f00f882f7a
+8104e36fbf42545c99c6de19b80113f091283c17d639450dd3adbba00296a9b5
 ```
 
 Open the download using the system installer. Android may ask you to allow this source to install apps. Turn that permission back off afterwards. Do not bypass security warnings or a managed device policy. Use the [web version](https://railai-sentinel-x.vercel.app/) if sideloading is unavailable. This build uses a temporary preview certificate. A differently signed update requires uninstalling first, which removes local data. Export any journal you want to keep and withdraw shared data before uninstalling.
@@ -22,6 +22,10 @@ On Linux install a full JDK 17+, zip, OpenSSL, Android SDK platform 35 and build
 bash mobile/android/build.sh
 ```
 
-The script runs MotionTest, compiles resources and Java, runs D8, aligns, signs and verifies the APK. By default it writes mobile/android/RailAI-7-Android.apk. To produce a maintainable release set RAILAI_KEYSTORE and RAILAI_PASSWORD using a private signing service and increment versionCode. Never commit the keystore. ECJ, TOOLS, SDK_JAR and APK_OUT support alternative installed tool locations. The distributed preview was compiled using ECJ with Android 35 tools.
+The script runs MotionTest, compiles resources and Java, runs D8, aligns, signs and verifies the APK. By default it writes mobile/android/RailAI-7-Android.apk. To produce a maintainable release set RAILAI_KEYSTORE and RAILAI_PASSWORD using a private signing service and increment versionCode. Never commit the keystore. ECJ, TOOLS, SDK_JAR and APK_OUT support alternative installed tool locations. The distributed preview was compiled using javac with Android 35 tools.
 
 The package and calculation checks ran on Linux. Physical tests remain open for first install, runtime permissions, offline recovery, background operation under battery restrictions, GPS loss, SIM and no-SIM behavior, a long journey and deletion. There is no store listing or native iOS build.
+
+## Earlier preview
+
+The [7.0.0 package](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) remains available under its original ID. Its SHA-256 is `293be519dc0adea6a36fcea741ecdc37a975d369f6e5aa41382d95f00f882f7a`. The 7.0.1 preview installs separately.

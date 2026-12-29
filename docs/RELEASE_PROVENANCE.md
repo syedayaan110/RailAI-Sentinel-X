@@ -1,5 +1,23 @@
 # Release provenance and history
 
+## 7.0.1 validation
+
+[Android preview and checksum](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.1-preview1) · [Release jobs](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/52634668173) · [Storage health](https://railai-sentinel-x.vercel.app/api/live/storage)
+
+The [expanded experiment](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/52633976930) used 128 services, including 36 additional services from the same [archive revision](../training/NOTICE.md). This expands the evaluation sample. The tracker still serves its original 92-service history.
+
+The experimental model learned delay changes from 1,346,803 pairs before 3 July 2026. The test includes 58,972 pairs from 127 services from 3 July through 31 August. The newest day was excluded to avoid partial journeys. The comparison uses the same test rows for all three methods.
+
+| Method | Mean absolute error in minutes | 90th percentile absolute error |
+|---|---:|---:|
+| Carry departure delay forward | 8.4806 | 21.0000 |
+| Current model | 6.1264 | 13.6236 |
+| Experimental model | 5.9798 | 13.3125 |
+
+The difference is about nine seconds per stop on average. This sample alone does not justify replacing the published estimator. Check different seasons and new routes before promotion. Among 80,210 reported platforms with earlier service and station history, the most frequent earlier platform matched 88.13%. The top three contained the reported platform 99.18% of the time. These are retrospective scores for recorded platforms only. Check station announcements when travelling.
+
+[Machine-readable results](results/expanded-7.0.1.json) · [Evaluation code](../training/revalidate.py)
+
 ## 7.0.0 passenger release
 
 [Live tracker](https://railai-sentinel-x.vercel.app/) · [GitHub release and Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.0) · [Changelog](../CHANGELOG.md)

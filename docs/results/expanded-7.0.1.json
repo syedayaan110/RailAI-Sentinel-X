@@ -1,0 +1,38 @@
+{
+  "first_test_date": "2026-07-03",
+  "excluded_from": "2026-09-01",
+  "fit_pairs": 1346803,
+  "test_pairs": 58972,
+  "services": 128,
+  "test_services": 127,
+  "persistence": {
+    "mae": 8.4806,
+    "median": 5,
+    "rmse": 13.788,
+    "p90": 21,
+    "p95": 29,
+    "r2": 0.9616
+  },
+  "incumbent": {
+    "mae": 6.1264,
+    "median": 3.4631,
+    "rmse": 11.0962,
+    "p90": 13.6236,
+    "p95": 20.4013,
+    "r2": 0.9751
+  },
+  "challenger": {
+    "mae": 5.9798,
+    "median": 3.3478,
+    "rmse": 10.9739,
+    "p90": 13.3125,
+    "p95": 20.2159,
+    "r2": 0.9757
+  },
+  "platform_rows": 80210,
+  "platform_top_one": 0.8813,
+  "platform_top_three": 0.9918,
+  "deployment": "evaluation only",
+  "revision": "d131017ee61b65681a1908025b93813169e8fb8f",
+  "additional_services": 36
+}
