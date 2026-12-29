@@ -1,7 +1,9 @@
 import hashlib
 import json
+from contextlib import contextmanager
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -112,3 +114,116 @@ def test_downloads():
     assert hashlib.sha256(apk.content).hexdigest() == digest
     assert digest in Path("mobile/android/README.md").read_text(encoding="utf-8")
     assert json.loads(Path("src/sentinelx/bundle/model.json").read_text())["version"] == "7.0.0"
+
+
+FIELDS = (
+    "date,train_no,station_code,reported,halts_here,sch_arrival_date,"
+    "sch_arrival,act_arrival_date,act_arrival,delay_arrival_min,seq,platform"
+)
+VISIT = "2026-03-01,12002,LAR,1,1,01 Mar 2026,11:42,01 Mar 2026,11:48,6,74,1"
+DATES = "/api/v7/records?train=12002&station=lar&start=2026-03-01&end=2026-03-31"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "",
+        FIELDS.replace("station_code", "station_id") + "\n" + VISIT,
+        FIELDS + ",seq\n" + VISIT + ",75",
+        FIELDS + '\n"truncated',
+        FIELDS + "\n" + VISIT + ",extra",
+    ],
+)
+def test_unexpected_archive_format_is_reported(monkeypatch, source):
+    monkeypatch.setattr(p, "source_csv", lambda _: source)
+    result = client.get(DATES)
+    assert result.status_code == 502
+    assert result.json()["detail"] == "Source format changed"
+
+
+def test_records_preserve_observations_and_remove_ambiguous_visits(monkeypatch):
+    second = VISIT.replace("2026-03-01", "2026-03-02")
+    rows = [
+        FIELDS,
+        VISIT,
+        second,
+        second,
+        second,
+        VISIT.replace(",74,", ",75,").replace("11:48", "not a time"),
+        VISIT.replace(",74,", ",76,").replace(",6,76", ",nan,76"),
+        VISIT.replace(",74,", ",77,").replace("2026-03-01", "2026-03-09"),
+        VISIT.replace("LAR", "GWL"),
+    ]
+    monkeypatch.setattr(p, "source_csv", lambda _: "\n".join(rows))
+    response = client.get(DATES)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 2 and data["median"] == 6
+    assert [item["day"] for item in data["items"]] == ["2026-03-09", "2026-03-01"]
+
+
+def test_header_order_is_irrelevant_and_dates_are_inclusive(monkeypatch):
+    source = "\n".join(",".join(reversed(row.split(","))) for row in [FIELDS, VISIT])
+    monkeypatch.setattr(p, "source_csv", lambda _: source)
+    result = client.get(DATES.replace("03-31", "03-01")).json()
+    assert result["items"][0]["delay"] == 6
+
+
+def test_archive_page_boundary_and_whole_selection_median(monkeypatch):
+    rows = [VISIT.replace("2026-03-01", f"2026-03-{day:02}") for day in range(1, 22)]
+    monkeypatch.setattr(p, "source_csv", lambda _: "\n".join([FIELDS, *rows]))
+    first = client.get(DATES).json()
+    second = client.get(DATES + "&page=2").json()
+    assert len(first["items"]) == 20
+    assert second["total"] == 21 and second["median"] == first["median"] == 6
+    assert [item["day"] for item in second["items"]] == ["2026-03-01"]
+
+
+@pytest.mark.parametrize("fault", ["order", "radius", "prediction", "missing"])
+def test_invalid_model_is_unavailable(tmp_path, monkeypatch, fault):
+    model = json.loads((p.BUNDLE / "model.json").read_text())
+    if fault == "order":
+        model["features"].reverse()
+    elif fault == "radius":
+        model["radius"] = -1
+    elif fault == "prediction":
+        model["checks"][0][1] += 1
+    else:
+        del model["version"]
+    (tmp_path / "model.json").write_text(json.dumps(model))
+    monkeypatch.setattr(p, "BUNDLE", tmp_path)
+    p.trained.cache_clear()
+    try:
+        assert client.get("/api/v7/model").status_code == 503
+    finally:
+        p.trained.cache_clear()
+
+
+@pytest.mark.parametrize(
+    ("status", "payload", "expected"),
+    [
+        (404, b"", 404),
+        (500, b"", 503),
+        (200, b"wrong,header", 502),
+        (200, b"\xff", 502),
+        (200, b"x" * 401, 413),
+    ],
+)
+def test_failed_download_is_not_cached(monkeypatch, status, payload, expected):
+    good = (FIELDS + "\n" + VISIT).encode("utf-8-sig")
+    responses = iter([(status, payload), (200, good)])
+
+    @contextmanager
+    def stream(method, url, **kwargs):
+        code, body = next(responses)
+        yield httpx.Response(code, content=body, request=httpx.Request(method, url))
+
+    monkeypatch.setattr(httpx, "stream", stream)
+    monkeypatch.setattr(p, "MAX_ARCHIVE_BYTES", 400)
+    p.source_csv.cache_clear()
+    try:
+        assert client.get(DATES).status_code == expected
+        assert client.get(DATES).json()["total"] == 1
+        assert client.get(DATES).json()["total"] == 1
+    finally:
+        p.source_csv.cache_clear()

@@ -36,7 +36,7 @@
       interrupt(r);
       return "Approximate location";
     }
-    let speed=null;
+    let speed=null, measuredSeconds=0;
     const old=r.speed, start=r.anchor;
     const direct=Number.isFinite(c.speed)&&c.speed>=0;
     if(direct&&c.speed<=100)speed=c.speed*3.6;
@@ -45,10 +45,14 @@
       const elapsed=(p.time-start.time)/1000, distance=metres(start,p);
       const jitter=Math.max(4,p.accuracy+start.accuracy);
       if(elapsed>=2&&distance>jitter){
-        if(distance/elapsed<=100) speed=distance*3.6/elapsed;
+        if(distance/elapsed<=100){
+          speed=distance*3.6/elapsed;
+          measuredSeconds=elapsed;
+        }
         r.anchor=p;
       } else if(elapsed>=7&&distance<=jitter&&p.accuracy<=15&&start.accuracy<=15){
         speed=0;
+        measuredSeconds=elapsed;
         r.anchor=p;
       } else if(elapsed>15)r.anchor=p;
       // Preserve the last displacement measurement only while it is very recent.
@@ -65,11 +69,15 @@
       start&&metres(start,p)>p.accuracy+start.accuracy?bearing(start,p):null):null;
     if(speed!==null){
       r.peak=Math.max(r.peak??0,speed);
-      if(prev&&old!==null){
-        r.acceleration=(speed-old)/3.6/dt;
-        const mean=(speed+old)/2;
-        if(mean<limits.still)r.stopped+=dt;
-        else {r.moving+=dt;r.distance+=dt*mean/3.6;}
+      // Displacement already measures the full interval from its anchor.
+      // A speed held for display during jitter adds no distance or time.
+      if(prev&&old!==null&&(direct||measuredSeconds))
+        r.acceleration=(speed-old)/3.6/(measuredSeconds||dt);
+      const seconds=direct&&prev&&old!==null?dt:measuredSeconds;
+      if(seconds){
+        const mean=direct?(speed+old)/2:speed;
+        if(mean<limits.still)r.stopped+=seconds;
+        else {r.moving+=seconds;r.distance+=seconds*mean/3.6;}
       }
     }
     r.samples.push({...p,speed});

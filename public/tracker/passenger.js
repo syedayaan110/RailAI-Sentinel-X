@@ -12,6 +12,7 @@
   };
   let searchSeq = 0,
     historySeq = 0,
+    recordsRequest,
     current,
     previousTrip,
     install,
@@ -40,8 +41,13 @@
   language(cache("hi") === true);
   $("language").onclick = () =>
     language(cache("hi", document.documentElement.lang !== "hi"));
-  async function readJSON(path) {
-    const r = await fetch(path, { signal: AbortSignal.timeout(23000) });
+  async function readJSON(path, cancellation) {
+    const timeout = AbortSignal.timeout(23000);
+    const signal =
+      cancellation && AbortSignal.any
+        ? AbortSignal.any([timeout, cancellation])
+        : timeout;
+    const r = await fetch(path, { signal });
     if (!r.ok) {
       const err = await r.json().catch(() => ({}));
       throw Error(
@@ -138,7 +144,17 @@
     grid.append(t);
     return grid;
   }
+  function clearRecords() {
+    recordsRequest?.abort();
+    recordsRequest = null;
+    $("customRows").replaceChildren();
+  }
+  $("fromDate").oninput = $("toDate").oninput = () => {
+    clearRecords();
+    text("customNote", "Select the date range and run the search again.");
+  };
   function summarize() {
+    clearRecords();
     if (!current) return;
     const code = $("stationChoice").value;
     const stop = current.stops[code],
@@ -272,7 +288,6 @@
     $("fromDate").value = new Date(Date.parse(stop.last) - 29 * 86400000)
       .toISOString()
       .slice(0, 10);
-    $("customRows").replaceChildren();
     text(
       "customNote",
       "Custom dates use the pinned public archive. Select up to one year.",
@@ -304,6 +319,8 @@
   }
   async function loadHistory(n, code) {
     const id = ++historySeq;
+    clearRecords();
+    $("custom").hidden = true;
     $("pastNo").value = n;
     text("archiveInfo", "Checking the archive…");
     let data;
@@ -344,23 +361,30 @@
   $("showHistory").onclick = () => loadHistory($("pastNo").value.trim());
   $("windowChoice").onchange = $("stationChoice").onchange = summarize;
   async function records(page) {
-    if (!current) return;
-    const train = current.train,
-      station = $("stationChoice").value;
+    if (!current || $("custom").hidden) return;
+    clearRecords();
+    const start = $("fromDate").value,
+      end = $("toDate").value;
+    const days = (Date.parse(end) - Date.parse(start)) / 86400000;
+    if (!Number.isFinite(days) || days < 0 || days > 366) {
+      text("customNote", "Choose dates in order, up to 366 days apart.");
+      return;
+    }
+    const request = new AbortController();
+    recordsRequest = request;
     const args = new URLSearchParams({
-      train,
-      station,
-      start: $("fromDate").value,
-      end: $("toDate").value,
+      train: current.train,
+      station: $("stationChoice").value,
+      start,
+      end,
       page,
     });
     const target = $("customRows");
-    target.replaceChildren();
     text("customNote", "Reading dated records…");
     try {
-      const data = await readJSON("/api/v7/records?" + args);
-      if (current?.train !== train || station !== $("stationChoice").value)
-        return;
+      const data = await readJSON("/api/v7/records?" + args, request.signal);
+      // Some browsers cannot combine signals. Guard late responses either way.
+      if (request !== recordsRequest) return;
       text(
         "customNote",
         data.total +
@@ -391,7 +415,9 @@
           target.append(b);
         }
     } catch (err) {
-      text("customNote", err.message);
+      if (request === recordsRequest) text("customNote", err.message);
+    } finally {
+      if (request === recordsRequest) recordsRequest = null;
     }
   }
   $("queryDates").onclick = () => records(1);

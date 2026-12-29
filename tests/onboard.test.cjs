@@ -90,3 +90,96 @@ test("conditional durations exclude completed shorter halts and sparse tails",()
  assert.equal(conditional({1:80,3:14},70),null);
  assert.deepEqual(conditional({1:80,3:20,8:5},90),{low:90,middle:90,high:390,within5:.8,n:25});
 });
+
+test("position-only fixes count the first measured interval and never count it twice", () => {
+  const r = newRide();
+  tick(r, 0, null);
+  tick(r, 1, null, 20);
+  tick(r, 5, null, 100);
+  assert.ok(Math.abs(r.distance - 100) < 0.1);
+  tick(r, 6, null, 120);
+  assert.equal(r.moving, 5); // Displayed speed is held while the next interval is pending.
+  tick(r, 7, null, 140);
+  assert.equal(r.moving, 7);
+  assert.ok(Math.abs(r.distance - 140) < 0.1);
+  tick(r, 14, null, 140);
+  assert.equal(r.stopped, 7);
+  assert.ok(Math.abs(r.distance - 140) < 0.1);
+});
+
+test("switching speed sources counts movement once and leaves GPS gaps out", () => {
+  const r = newRide();
+  tick(r, 0, 20);
+  tick(r, 1, null, 20);
+  tick(r, 2, null, 40);
+  tick(r, 4, 20, 80);
+  assert.equal(r.moving, 4);
+  assert.ok(Math.abs(r.distance - 80) < 0.1);
+  tick(r, 21, null, 420);
+  tick(r, 23, null, 460);
+  assert.equal(r.moving, 6);
+  assert.ok(Math.abs(r.distance - 120) < 0.1);
+});
+
+// Exercise the published event handlers with an intentionally out-of-order fetch.
+async function historyPage() {
+  const { runInNewContext } = require("node:vm");
+  const { readFileSync } = require("node:fs");
+  const controls = new Map(), pending = [];
+  const element = () => ({
+    value: "", append() {}, replaceChildren() {}, addEventListener() {},
+    createTHead: element, createTBody: element, insertRow: element,
+  });
+  const $ = id => {
+    if (!controls.has(id)) controls.set(id, element());
+    return controls.get(id);
+  };
+  const stop = { seq: 1, name: "Stop", last: "2026-12-01", windows: {}, records: [], platforms: {} };
+  const page = {
+    $, text(id, value) { $(id).textContent = value; }, elt: element,
+    window: element(), board: null, navigator: { onLine: true },
+    document: {
+      body: { classList: { toggle() {} } }, documentElement: {},
+      querySelectorAll: () => [], createElement: element,
+    },
+    Option: class {}, AbortSignal, AbortController, URLSearchParams,
+    fetch(path, { signal }) {
+      if (path.startsWith("/api/v7/history?"))
+        return Response.json({ train: "12002", stops: { LAR: stop } });
+      return new Promise((resolve, reject) => pending.push({ resolve, reject, signal }));
+    },
+  };
+  runInNewContext(readFileSync(require.resolve("../public/tracker/passenger.js"), "utf8"), page);
+  $("pastNo").value = "12002";
+  await $("showHistory").onclick();
+  return { $, pending };
+}
+
+test("an earlier date query cannot overwrite a newer result or show an obsolete error", async () => {
+  for (const failed of [false, true]) {
+    const { $, pending } = await historyPage();
+    const first = $("queryDates").onclick();
+    $("fromDate").value = "2026-11-20";
+    $("fromDate").oninput?.();
+    const second = $("queryDates").onclick();
+    pending[1].resolve(Response.json({ total: 0, items: [] }));
+    await second;
+    if (failed) pending[0].reject(Error("old request failed"));
+    else pending[0].resolve(Response.json({ total: 5, median: 10, items: [] }));
+    await first;
+    assert.equal($("customNote").textContent, "0 observed arrivals");
+  }
+});
+
+test("editing dates clears the previous lookup and rejects reversed ranges locally", async () => {
+  const { $, pending } = await historyPage();
+  const first = $("queryDates").onclick();
+  $("toDate").value = "2025-01-01";
+  $("toDate").oninput();
+  assert.equal(pending[0].signal.aborted, true);
+  pending[0].resolve(Response.json({ total: 9, items: [] }));
+  await first;
+  await $("queryDates").onclick();
+  assert.equal(pending.length, 1);
+  assert.match($("customNote").textContent, /dates in order/i);
+});
