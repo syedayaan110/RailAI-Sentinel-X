@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="in.sentinelx.railai" android:versionCode="70001" android:versionName="7.0-preview1">
+    package="in.sentinelx.railai.preview701" android:versionCode="70002" android:versionName="7.0.1-preview1">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <uses-feature android:name="android.hardware.location.network" android:required="false"/>
@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <application android:allowBackup="false" android:label="RailAI" android:icon="@drawable/rail"
+    <application android:allowBackup="false" android:label="RailAI 7.0.1" android:icon="@drawable/rail"
         android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
         <activity android:name=".Passenger" android:exported="true" android:launchMode="singleTop"

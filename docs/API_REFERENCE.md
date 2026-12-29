@@ -38,3 +38,9 @@ curl -s http://127.0.0.1:8000/api/v7/arrival -H 'Content-Type: application/json'
 The 7.0.0 bundle yields 13.4 minutes, with a range from 3.9 to 23.0. Scheduled minutes run from the previous departure to the next arrival. All calendar features use Indian Standard Time. The date is the departure day at origin.
 
 A missing train can produce 404. A lookup in progress can produce 409. Invalid formats or ranges use 422. Budget exhaustion uses 429. Upstream failures can produce 502, 503 or 504. Check the detail field and wait before retrying. No client needs to supply the RailRadar API credential.
+
+## 7.0.1 compatibility
+
+Existing v7 paths keep their request formats. `GET /api/live/storage` initializes a schema marker if absent, then reads it in another transaction. It returns the storage mode and a boolean verification result. HTTP 503 indicates an unavailable or inconsistent store. No train lookup or passenger record is necessary. The model file retains its own version.
+
+PostgreSQL takes precedence when RAILAI_DATABASE_URL is present. On Vercel a private BLOB_READ_WRITE_TOKEN enables the small snapshot backend. It keeps the quota counter, cached train feed and arrival statistics across cold starts. Overwrites require a matching ETag. Conflicting requests fail with 503 and callers may retry later. Do not attach a public store. Preview and production use distinct paths in the same store. Restrict deployments to trusted contributors. Snapshots are capped at 4 MB. Use PostgreSQL before scaling the service or enabling passenger research. No research reports are accepted on the snapshot backend.

@@ -75,3 +75,55 @@ jobs:
           "$tools/apksigner" verify -v public/RailAI-7-Android.apk
           APK_OUT="$RUNNER_TEMP/railai-test.apk" bash mobile/android/build.sh
           test -s "$RUNNER_TEMP/railai-test.apk"
+
+  production:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check availability, response shape and latency
+        run: |
+          python - <<'PY'
+          import json, time, urllib.request
+          samples = []
+          for _ in range(3):
+              start = time.monotonic()
+              with urllib.request.urlopen("https://railai-sentinel-x.vercel.app/api/live/storage", timeout=15) as response:
+                  data = json.load(response)
+                  assert data.get("verified") is True and data.get("storage") in ("shared", "private-blob")
+              samples.append(round(1000 * (time.monotonic() - start)))
+          print("Public endpoint response times (ms)", samples)
+          if sorted(samples)[1] > 5000:
+              raise SystemExit("Median probe time exceeded five seconds")
+          PY
+
+  publish-android:
+    needs: [test, android]
+    if: github.repository == 'syedayaan110/RailAI-Sentinel-X' && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release RailAI 7.0.1 preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and verify the release APK
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$tools/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          APK_OUT="$RUNNER_TEMP/RailAI-7.0.1-Android.apk" bash mobile/android/build.sh
+          cd "$RUNNER_TEMP"
+          "$tools/apksigner" verify -v RailAI-7.0.1-Android.apk
+          "$tools/aapt" dump badging RailAI-7.0.1-Android.apk | grep "name='in.sentinelx.railai.preview701'.*versionName='7.0.1-preview1'"
+          sha256sum RailAI-7.0.1-Android.apk > SHA256SUMS.txt
+      - name: Publish a separate preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release create v7.0.1-preview1 RailAI-7.0.1-Android.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "RailAI 7.0.1 · Android preview" --notes-file "$GITHUB_WORKSPACE/mobile/android/RELEASE.md"

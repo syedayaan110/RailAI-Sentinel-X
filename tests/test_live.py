@@ -207,3 +207,52 @@ def test_transaction_rolls_back_and_logs_only_error_class(caplog):
     assert "ValueError" in caplog.text and "private-example-value" not in caplog.text
     with transaction() as store:
         assert store.get("trial") is None
+
+
+def test_private_snapshot_round_trip_and_conflict(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_Store_test")
+    writes = []
+    request = httpx.Request("GET", "https://example.org")
+
+    def read(url, **kwargs):
+        assert url.endswith("/railai/preview/live-v1.json?cache=0")
+        assert kwargs["follow_redirects"] is False
+        if not writes:
+            return httpx.Response(404, request=request)
+        return httpx.Response(
+            200, content=writes[-1], headers={"etag": str(len(writes))}, request=request
+        )
+
+    def write(url, headers, params, content, **kwargs):
+        assert headers["x-vercel-blob-access"] == "private"
+        assert headers["x-allow-overwrite"] == ("1" if writes else "0")
+        assert params["pathname"] == "railai/preview/live-v1.json"
+        if writes and headers["x-if-match"] != str(len(writes)):
+            return httpx.Response(412, request=request)
+        writes.append(content)
+        return httpx.Response(200, json={**params, "etag": str(len(writes))}, request=request)
+
+    monkeypatch.setattr(httpx, "get", read)
+    monkeypatch.setattr(httpx, "put", write)
+    assert client.get("/api/live/storage").json() == {"storage": "private-blob", "verified": True}
+    assert len(writes) == 1
+    with pytest.raises(HTTPException) as conflict, transaction() as stale:
+        stale.put("n", 1)
+        with transaction() as other:
+            other.put("n", 2)
+    assert conflict.value.status_code == 503
+    with transaction() as latest:
+        assert latest.get("n") == 2
+    assert len(writes) == 2
+    with pytest.raises(HTTPException) as aborted, transaction() as stopped:
+        stopped.put("n", 5)
+        raise RuntimeError("rollback")
+    assert aborted.value.status_code == 503
+    assert len(writes) == 2
+    writes.append(b'{"version":2,"rows":[]}')
+    assert client.get("/api/live/storage").status_code == 503
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "invalid")
+    assert client.get("/api/live/storage").status_code == 503
+    assert len(writes) == 3

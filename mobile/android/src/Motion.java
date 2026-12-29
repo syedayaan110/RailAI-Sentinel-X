@@ -1,4 +1,4 @@
-package in.sentinelx.railai;
+package in.sentinelx.railai.preview701;
 
 /** Pure JVM estimator. Units are monotonic milliseconds, metres and km/h. */
 final class Motion {
@@ -28,6 +28,7 @@ final class Motion {
     lat = lon = anchorLat = anchorLon = slowLat = slowLon = 0;
     slowCount = fastCount = 0;
     speed = acceleration = Double.NaN;
+    size = 0;
     warning = "";
   }
 
@@ -68,6 +69,13 @@ final class Motion {
     warning = "";
     double kmh = reportedMps * 3.6;
     estimated = !(kmh >= 0 && kmh <= 396);
+    // A speed estimate cannot imply sustained fast travel between two precise,
+    // almost stationary fixes. Re-estimate from position before counting distance.
+    if (!estimated && linked && elapsed >= 5000 && reportedMps >= 10
+        && distance(anchorLat, anchorLon, x, y) <= error + anchorError
+        && reportedMps * elapsed / 1000 > 4 * (error + anchorError)) {
+      estimated = true;
+    }
     if (estimated && (anchor == 0 || time - anchor < 5000)) {
       if (anchor == 0) setAnchor();
       speed = Double.NaN;

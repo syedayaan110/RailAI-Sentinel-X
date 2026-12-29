@@ -116,6 +116,19 @@ def fetch_trip(query, token):
         raise HTTPException(502, "No usable report from RailRadar. Try again later.") from exc
 
 
+@router.get("/storage")
+def storage_health(response: Response):
+    """Verify storage across separate transactions without querying the provider."""
+    response.headers["Cache-Control"] = "private, no-store"
+    with transaction() as state:
+        if state.get("schema") is None:
+            state.put("schema", 1)
+    with transaction() as state:
+        if state.get("schema") != 1:
+            raise HTTPException(503, "Tracking state unavailable.")
+    return {"storage": storage_mode(), "verified": True}
+
+
 @router.get("/config")
 def configuration():
     return {

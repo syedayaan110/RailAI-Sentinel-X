@@ -11,10 +11,10 @@ mkdir "$tmp"/{classes,gen,dex,tests}
 compiler=(javac -encoding UTF-8 -source 8 -target 8)
 if [[ -n "${ECJ:-}" ]]; then compiler=(java -jar "$ECJ" -proc:none -encoding UTF-8 -1.8); fi
 "${compiler[@]}" -d "$tmp/tests" src/Motion.java test/MotionTest.java
-java -cp "$tmp/tests" in.sentinelx.railai.MotionTest
+java -cp "$tmp/tests" in.sentinelx.railai.preview701.MotionTest
 "$tools/aapt2" compile --dir res -o "$tmp/res.zip"
 "$tools/aapt2" link -I "$sdk" --manifest AndroidManifest.xml --java "$tmp/gen" -o "$tmp/base.apk" "$tmp/res.zip"
-"${compiler[@]}" -classpath "$sdk" -d "$tmp/classes" src/*.java "$tmp/gen/in/sentinelx/railai/R.java"
+"${compiler[@]}" -classpath "$sdk" -d "$tmp/classes" src/*.java "$tmp/gen/in/sentinelx/railai/preview701/R.java"
 (cd "$tmp/classes" && zip -qr "$tmp/app.jar" .)
 "$tools/d8" --release --lib "$sdk" --min-api 30 --output "$tmp/dex" "$tmp/app.jar"
 (cd "$tmp/dex" && zip -q "$tmp/base.apk" classes.dex)
