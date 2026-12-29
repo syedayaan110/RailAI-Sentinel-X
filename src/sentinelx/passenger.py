@@ -1,12 +1,17 @@
 """Small portable next-halt model and historical summaries for passenger searches."""
 
 import base64
+import csv
+import io
 import json
+import math
 import zlib
-from datetime import date, timedelta
+from collections.abc import Iterator
+from datetime import date, datetime, timedelta
 from difflib import SequenceMatcher
 from functools import lru_cache
 from pathlib import Path
+from statistics import median
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
@@ -17,6 +22,14 @@ router = APIRouter(prefix="/api/v7", tags=["Passenger information"])
 BUNDLE = Path(__file__).parent / "bundle"
 SOURCE = "https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs"
 REV = "d131017ee61b65681a1908025b93813169e8fb8f"
+FEATURE_ORDER = ["prev_dep", "travel", "segment", "hour", "weekday", "month"]
+MODEL_FIELDS = ("name", "features", "version", "test", "coverage", "radius")
+PAGE_SIZE = 20
+MAX_ARCHIVE_BYTES = 18_000_000
+VISIT_FIELDS = frozenset(
+    "date train_no station_code reported halts_here sch_arrival_date sch_arrival "
+    "act_arrival_date act_arrival delay_arrival_min seq platform".split()
+)
 Train = Annotated[str, Query(pattern=r"^[0-9]{5,6}$")]
 Code = Annotated[str, Query(pattern="^[A-Za-z0-9]{1,10}$")]
 
@@ -31,19 +44,41 @@ def archives():
 
 @lru_cache(maxsize=1)
 def names():
-    return json.loads((BUNDLE / "stations.json").read_text())
+    try:
+        return json.loads((BUNDLE / "stations.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise HTTPException(503, "Station directory unavailable") from e
 
 
 @lru_cache(maxsize=1)
 def trained():
     try:
-        return json.loads((BUNDLE / "model.json").read_text())
-    except (OSError, ValueError) as e:
+        model = json.loads((BUNDLE / "model.json").read_text(encoding="utf-8"))
+        # Verify the exported estimator once before serving or caching it.
+        if (
+            not isinstance(model, dict)
+            or not all(key in model for key in MODEL_FIELDS)
+            or model["features"] != FEATURE_ORDER
+            or not model["checks"]
+        ):
+            raise ValueError("Unexpected model schema")
+        if not math.isfinite(model["radius"]) or model["radius"] < 0:
+            raise ValueError("Invalid interval")
+        for values, expected in model["checks"]:
+            if len(values) != len(FEATURE_ORDER) or not math.isclose(
+                _score(model, values), expected, rel_tol=0, abs_tol=1e-5
+            ):
+                raise ValueError("Prediction check failed")
+        return model
+    except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError) as e:
         raise HTTPException(503, "Forecast model unavailable") from e
 
 
-def gain(x):
-    m = trained()
+def gain(x: list[float]) -> float:
+    return _score(trained(), x)
+
+
+def _score(m: dict, x: list[float]) -> float:
     total = m.get("bias", 0)
     for node in m.get("trees", []):
         while isinstance(node, list):
@@ -72,9 +107,10 @@ def forecast(leg: Leg):
         leg.origin_date.weekday(),
         leg.origin_date.month,
     ]
-    change = gain(values)
+    model = trained()
+    change = _score(model, values)
     pred = leg.departure_delay + change
-    r = trained()["radius"]
+    r = model["radius"]
     return dict(
         delay_min=round(pred, 1),
         low=round(pred - r, 1),
@@ -85,8 +121,8 @@ def forecast(leg: Leg):
         else "May lose time"
         if change >= 5
         else "Similar delay expected",
-        model=trained()["name"],
-        version=trained()["version"],
+        model=model["name"],
+        version=model["version"],
     )
 
 
@@ -95,7 +131,7 @@ def next_prediction(trip, fresh):
         return None
     halts = [h for h in trip.route if h.isHalt]
     i = next((j for j, h in enumerate(halts) if h.status == "upcoming"), None)
-    if not i:
+    if i is None or i == 0:
         return None
     a, b = halts[i - 1 : i + 1]
     if (
@@ -135,8 +171,9 @@ def next_prediction(trip, fresh):
 
 @router.get("/model")
 def model_card():
+    model = trained()
     return {
-        **{k: trained()[k] for k in ["name", "features", "version", "test", "coverage", "radius"]},
+        **{k: model[k] for k in MODEL_FIELDS},
         "size": 185240,
         "platform_accuracy": 0.88894,
         "halt_mae": 1.85124,
@@ -284,7 +321,7 @@ def search(q: str = Query("", max_length=80), destination: str = Query("", max_l
 
 # Small bounded on-demand reads of pinned public historical files.
 @lru_cache(maxsize=3)
-def source_csv(number):
+def source_csv(number: str) -> str:
     import httpx
 
     folder = "trains" if number[0] < "5" else "trains_1"
@@ -297,63 +334,83 @@ def source_csv(number):
             data = bytearray()
             for chunk in r.iter_bytes():
                 data.extend(chunk)
-                if len(data) > 18_000_000:
+                if len(data) > MAX_ARCHIVE_BYTES:
                     raise HTTPException(413, "This service exceeds the on-demand history limit")
-            if not data.startswith(b"date,train_no,"):
-                raise HTTPException(502, "Source format changed")
-            return data.decode("utf-8")
-    except (httpx.HTTPError, UnicodeError) as exc:
+            source = data.decode("utf-8-sig")
+            _visit_reader(source)  # Reject invalid headers before populating the download cache.
+            return source
+    except (UnicodeError, csv.Error) as exc:
+        raise HTTPException(502, "Source format changed") from exc
+    except httpx.HTTPError as exc:
         raise HTTPException(503, "History provider unavailable. Use the saved summaries.") from exc
+
+
+def _visit_reader(source: str) -> csv.DictReader:
+    reader = csv.DictReader(io.StringIO(source, newline=""), strict=True)
+    fields = reader.fieldnames or []
+    if len(set(fields)) != len(fields) or not VISIT_FIELDS.issubset(fields):
+        raise HTTPException(502, "Source format changed")
+    return reader
+
+
+def _visits(source: str, train: str, station: str, start: date, end: date) -> Iterator[dict]:
+    lower, upper = start.isoformat(), end.isoformat()
+    code = station.upper()
+    try:
+        for row in _visit_reader(source):
+            if None in row or None in row.values():
+                raise HTTPException(502, "Source format changed")
+            if (
+                row["train_no"] == train
+                and row["station_code"] == code
+                and row["reported"] == "1"
+                and row["halts_here"] == "1"
+                and row["seq"].strip()
+                and lower <= row["date"] <= upper
+            ):
+                yield row
+    except csv.Error as exc:
+        raise HTTPException(502, "Source format changed") from exc
+
+
+def _arrival_time(row: dict[str, str], field: str) -> datetime:
+    return datetime.strptime(f"{row[field + '_date']} {row[field]}", "%d %b %Y %H:%M")
+
+
+def _observation(row: dict[str, str]) -> dict | None:
+    try:
+        date.fromisoformat(row["date"])
+        scheduled = _arrival_time(row, "sch_arrival")
+        actual = _arrival_time(row, "act_arrival")
+        reported = float(row["delay_arrival_min"])
+    except ValueError:
+        return None
+    delay = round((actual - scheduled).total_seconds() / 60)
+    if not -60 <= delay <= 600 or not math.isclose(max(0, delay), reported, rel_tol=0, abs_tol=1):
+        return None
+    return {
+        "day": row["date"],
+        "scheduled": scheduled.strftime("%d %b %H:%M"),
+        "actual": actual.strftime("%d %b %H:%M"),
+        "delay": delay,
+        "platform": row["platform"] or None,
+    }
 
 
 @router.get("/records")
 def records(
     train: Train, station: Code, start: date, end: date, page: int = Query(1, ge=1, le=500)
 ):
-    import csv
-    import io
-    from statistics import median
-
     if start > end or (end - start).days > 366:
-        raise HTTPException(422, "Choose up to one year in order")
-    found = {}
-    for r in csv.DictReader(io.StringIO(source_csv(train))):
-        if (
-            r["train_no"] != train
-            or r["station_code"] != station.upper()
-            or r["reported"] != "1"
-            or r["halts_here"] != "1"
-            or not start.isoformat() <= r["date"] <= end.isoformat()
-        ):
-            continue
-        try:
-            from datetime import datetime
+        raise HTTPException(422, "Choose dates in order, up to 366 days apart")
+    found: dict[tuple[str, str], dict | None] = {}
+    for row in _visits(source_csv(train), train, station, start, end):
+        key = row["date"], row["seq"]
+        # Match training: never choose an arbitrary row for an ambiguous visit.
+        found[key] = None if key in found else _observation(row)
 
-            def dt(field):
-                return datetime.strptime(r[field + "_date"] + " " + r[field], "%d %b %Y %H:%M")
-
-            sa, aa = dt("sch_arrival"), dt("act_arrival")
-            delay = round((aa - sa).total_seconds() / 60)
-            if (
-                not -60 <= delay <= 600
-                or not abs(max(0, delay) - float(r["delay_arrival_min"])) <= 1
-            ):
-                continue
-        except (ValueError, TypeError):
-            continue
-        k = (r["date"], r["seq"])
-        found[k] = (
-            {
-                "day": r["date"],
-                "scheduled": sa.strftime("%d %b %H:%M"),
-                "actual": aa.strftime("%d %b %H:%M"),
-                "delay": delay,
-                "platform": r["platform"] or None,
-            }
-            if k not in found
-            else None
-        )
-    rows = sorted([x for x in found.values() if x], key=lambda x: x["day"], reverse=True)
+    rows = sorted((item for item in found.values() if item), key=lambda x: x["day"], reverse=True)
+    offset = (page - 1) * PAGE_SIZE
     return dict(
         train=train,
         station=station,
@@ -362,5 +419,5 @@ def records(
         page=page,
         total=len(rows),
         median=median(x["delay"] for x in rows) if rows else None,
-        items=rows[(page - 1) * 20 : page * 20],
+        items=rows[offset : offset + PAGE_SIZE],
     )
