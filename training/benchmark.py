@@ -3,12 +3,11 @@
 import json
 import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from catboost import CatBoostRegressor
-from lightgbm import LGBMRegressor
 from sklearn.ensemble import (
     GradientBoostingRegressor,
     HistGradientBoostingRegressor,
@@ -23,7 +22,6 @@ from sklearn.metrics import (
     r2_score,
     recall_score,
 )
-from xgboost import XGBRegressor
 
 features = ["prev_dep", "travel", "segment", "hour", "weekday", "month"]
 
@@ -74,19 +72,49 @@ def export(m):
     raise ValueError("not portable")
 
 
-def run(path):
-    db = sqlite3.connect(path)
-    d = pd.read_sql(
-        "select train_no,station_code,prev_station_code,date,arr,"
-        + ",".join(features)
-        + " from stops where usable=1 order by date,train_no,seq",
-        db,
-    )
+def cohorts(d):
+    """Split by origin date. Keep reserved services out of all fitting stages."""
+    columns = ["train_no", "date", "station_code", "arr", *features]
+    if d[columns].isna().any().any() or not np.isfinite(d[["arr", *features]]).all().all():
+        raise ValueError("Missing or non-finite benchmark data")
+    if not d.date.str.fullmatch(r"\d{4}-\d{2}-\d{2}").all():
+        raise ValueError("Use ISO origin dates")
+    pd.to_datetime(d.date, format="%Y-%m-%d", errors="raise")
+    if d.duplicated(["train_no", "date", "seq"]).any():
+        raise ValueError("Duplicate train visit")
     hold = d.train_no.isin(sorted(d.train_no.unique())[::10])
     fit = d[(d.date < "2025-01-01") & ~hold]
     valid = d[(d.date >= "2025-01-01") & (d.date < "2025-10-01") & ~hold]
     calibration = d[(d.date >= "2025-10-01") & (d.date < "2026-01-01") & ~hold]
     test = d[d.date >= "2026-01-01"]
+    if any(group.empty for group in (fit, valid, calibration, test)):
+        raise ValueError("All four chronological cohorts are required")
+    return fit, valid, calibration, test, hold
+
+
+def baseline_scores(arrival, departure):
+    """Compare rules on the same observations, without fitting on the test rows."""
+    return {
+        "persistence": score(arrival, departure),
+        "on_time": score(arrival, np.zeros(len(arrival))),
+        "half_delay": score(arrival, departure * 0.5),
+        "recover_five": score(arrival, np.maximum(departure - 5, 0)),
+    }
+
+
+def run(path):
+    from catboost import CatBoostRegressor
+    from lightgbm import LGBMRegressor
+    from xgboost import XGBRegressor
+
+    with closing(sqlite3.connect(path)) as db:
+        d = pd.read_sql(
+            "select train_no,station_code,prev_station_code,seq,date,arr,"
+            + ",".join(features)
+            + " from stops where usable=1 order by date,train_no,seq",
+            db,
+        )
+    fit, valid, calibration, test, hold = cohorts(d)
     report = {
         "sizes": {
             n: len(x)
@@ -149,7 +177,7 @@ def run(path):
     for n, m in models.items():
         report["models"][n]["test"] = score(test.arr, test.prev_dep + m.predict(test[features]))
     report["median"] = score(test.arr, fit.arr.median() + np.zeros(len(test)))
-    report["persistence"] = score(test.arr, test.prev_dep)
+    report.update(baseline_scores(test.arr, test.prev_dep))
     p = test.prev_dep + champion.predict(test[features])
     a = (test.arr - p).abs()
     report["interval"] = {"radius": q, "coverage": float((a <= q).mean())}
@@ -191,5 +219,34 @@ def run(path):
     print(winner, model["test"], report["interval"])
 
 
+def archive_baselines(services):
+    """Pair recent stop reports on the same service and origin day, for diagnostics only."""
+    pairs = []
+    for service in services.values():
+        stops = service["stops"]
+        for stop in stops.values():
+            previous = stops.get(stop["prev"])
+            if not previous or previous["seq"] >= stop["seq"]:
+                continue
+            departures = {
+                r[0]: r for r in previous["records"] if r[3] is not None and r[4] is not None
+            }
+            for row in stop["records"]:
+                prior = departures.get(row[0])
+                if prior is None or any(row[i] is None for i in (1, 2, 5)):
+                    continue
+                if prior[3] < row[1] and prior[4] <= row[2]:
+                    pairs.append((row[5], prior[4] - prior[3]))
+    if len(pairs) < 2:
+        raise ValueError("Too few matched archived visits")
+    arrival, departure = np.asarray(pairs, dtype=float).T
+    return {"pairs": len(pairs), "baselines": baseline_scores(arrival, departure)}
+
+
 if __name__ == "__main__":
-    run(sys.argv[1])
+    if sys.argv[1:] == ["--archive"]:
+        from sentinelx.passenger import archives
+
+        print(json.dumps(archive_baselines(archives()), indent=2, allow_nan=False))
+    else:
+        run(sys.argv[1])

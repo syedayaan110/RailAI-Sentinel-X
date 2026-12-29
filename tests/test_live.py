@@ -186,3 +186,24 @@ def test_candidate_must_improve_on_future_labels():
     assert f["method"] == "Current delay" and f["baseline"] < f["eta"] <= f["baseline"] + timedelta(
         minutes=15
     )
+
+
+def test_expiry_index_keeps_unlimited_records_and_discards_zero_ttl():
+    with transaction() as store:
+        store.put("permanent", {"value": 1})
+        store.put("zero", {"value": 2}, ttl=0)
+        store.put("future", {"value": 3}, ttl=3600)
+    with transaction() as store:
+        assert store.get("permanent") == {"value": 1}
+        assert store.get("zero") is None
+        assert store.get("future") == {"value": 3}
+
+
+def test_transaction_rolls_back_and_logs_only_error_class(caplog):
+    with pytest.raises(HTTPException) as failure, transaction() as store:
+        store.put("trial", [1])
+        raise ValueError("private-example-value")
+    assert failure.value.status_code == 503
+    assert "ValueError" in caplog.text and "private-example-value" not in caplog.text
+    with transaction() as store:
+        assert store.get("trial") is None

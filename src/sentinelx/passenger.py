@@ -4,12 +4,15 @@ import base64
 import csv
 import io
 import json
+import logging
 import math
 import zlib
+from bisect import bisect_right
 from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 from difflib import SequenceMatcher
 from functools import lru_cache
+from itertools import accumulate
 from pathlib import Path
 from statistics import median
 from typing import Annotated
@@ -18,6 +21,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v7", tags=["Passenger information"])
 BUNDLE = Path(__file__).parent / "bundle"
 SOURCE = "https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs"
@@ -50,20 +54,39 @@ def names():
         raise HTTPException(503, "Station directory unavailable") from e
 
 
+def _validate_estimator(model: dict) -> None:
+    """Check every branch, including paths the saved prediction probes never visit."""
+    if model["features"] != FEATURE_ORDER or not model["checks"]:
+        raise ValueError("Unexpected model schema")
+    if not math.isfinite(model["radius"]) or model["radius"] < 0:
+        raise ValueError("Invalid interval")
+    weights = model.get("weights", [])
+    pending = list(model.get("trees", []))
+    if not (weights or pending) or not math.isfinite(model.get("bias", 0)):
+        raise ValueError("Missing estimator")
+    if weights and (len(weights) != len(FEATURE_ORDER) or not all(map(math.isfinite, weights))):
+        raise ValueError("Invalid coefficients")
+    while pending:
+        node = pending.pop()
+        if isinstance(node, list):
+            feature, threshold, left, right = node
+            if type(feature) is not int or not 0 <= feature < len(FEATURE_ORDER):
+                raise ValueError("Unknown feature")
+            if not math.isfinite(threshold):
+                raise ValueError("Invalid threshold")
+            pending.extend([left, right])
+        elif not math.isfinite(node):
+            raise ValueError("Invalid leaf")
+
+
 @lru_cache(maxsize=1)
 def trained():
     try:
         model = json.loads((BUNDLE / "model.json").read_text(encoding="utf-8"))
         # Verify the exported estimator once before serving or caching it.
-        if (
-            not isinstance(model, dict)
-            or not all(key in model for key in MODEL_FIELDS)
-            or model["features"] != FEATURE_ORDER
-            or not model["checks"]
-        ):
-            raise ValueError("Unexpected model schema")
-        if not math.isfinite(model["radius"]) or model["radius"] < 0:
-            raise ValueError("Invalid interval")
+        if not isinstance(model, dict) or not all(key in model for key in MODEL_FIELDS):
+            raise ValueError("Incomplete model card")
+        _validate_estimator(model)
         for values, expected in model["checks"]:
             if len(values) != len(FEATURE_ORDER) or not math.isclose(
                 _score(model, values), expected, rel_tol=0, abs_tol=1e-5
@@ -71,6 +94,7 @@ def trained():
                 raise ValueError("Prediction check failed")
         return model
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError) as e:
+        logger.warning("Forecast export rejected (%s)", type(e).__name__)
         raise HTTPException(503, "Forecast model unavailable") from e
 
 
@@ -262,16 +286,21 @@ def platform(train: Train, station: Code):
 @router.get("/halt")
 def halt(train: Train, station: Code, elapsed: float = Query(ge=0, le=480)):
     s = history(train, station)["stops"][station.upper()]
-    samples = sorted(
-        int(k) - elapsed for k, v in s["dwell"].items() if int(k) > elapsed for _ in range(v)
+    # Select weighted order statistics directly from the histogram. A frequent
+    # duration must not allocate one Python float per archived journey.
+    bins = sorted(
+        (int(k) - elapsed, v) for k, v in s["dwell"].items() if int(k) > elapsed and v > 0
     )
-    n = len(samples)
+    totals = list(accumulate(v for _, v in bins))
+    n = totals[-1] if totals else 0
     if n < 15:
         return {"remaining": None, "count": n, "message": "Insufficient longer scheduled stops"}
     return {
         "count": n,
-        "remaining": [round(samples[int((n - 1) * p)], 2) for p in [0.1, 0.5, 0.9]],
-        "resume_2min": round(sum(x <= 2 for x in samples) / n, 3),
+        "remaining": [
+            round(bins[bisect_right(totals, int((n - 1) * p))][0], 2) for p in (0.1, 0.5, 0.9)
+        ],
+        "resume_2min": round(sum(v for x, v in bins if x <= 2) / n, 3),
         "scope": "Conditional on a longer scheduled halt, minutes",
     }
 
@@ -342,6 +371,7 @@ def source_csv(number: str) -> str:
     except (UnicodeError, csv.Error) as exc:
         raise HTTPException(502, "Source format changed") from exc
     except httpx.HTTPError as exc:
+        logger.warning("Archive fetch failed (%s)", type(exc).__name__)
         raise HTTPException(503, "History provider unavailable. Use the saved summaries.") from exc
 
 
@@ -397,19 +427,29 @@ def _observation(row: dict[str, str]) -> dict | None:
     }
 
 
+# Only the last public selection is retained. Include the source itself so a
+# changed download or a different train can never reuse an earlier median.
+@lru_cache(maxsize=1)
+def _selection(
+    source: str, train: str, station: str, start: date, end: date
+) -> tuple[list[dict], float | None]:
+    found: dict[tuple[str, str], dict | None] = {}
+    for row in _visits(source, train, station, start, end):
+        key = row["date"], row["seq"]
+        # Match training: never choose an arbitrary row for an ambiguous visit.
+        found[key] = None if key in found else _observation(row)
+
+    rows = sorted((item for item in found.values() if item), key=lambda x: x["day"], reverse=True)
+    return rows, median(x["delay"] for x in rows) if rows else None
+
+
 @router.get("/records")
 def records(
     train: Train, station: Code, start: date, end: date, page: int = Query(1, ge=1, le=500)
 ):
     if start > end or (end - start).days > 366:
         raise HTTPException(422, "Choose dates in order, up to 366 days apart")
-    found: dict[tuple[str, str], dict | None] = {}
-    for row in _visits(source_csv(train), train, station, start, end):
-        key = row["date"], row["seq"]
-        # Match training: never choose an arbitrary row for an ambiguous visit.
-        found[key] = None if key in found else _observation(row)
-
-    rows = sorted((item for item in found.values() if item), key=lambda x: x["day"], reverse=True)
+    rows, midpoint = _selection(source_csv(train), train, station.upper(), start, end)
     offset = (page - 1) * PAGE_SIZE
     return dict(
         train=train,
@@ -418,6 +458,6 @@ def records(
         revision=REV,
         page=page,
         total=len(rows),
-        median=median(x["delay"] for x in rows) if rows else None,
-        items=rows[offset : offset + PAGE_SIZE],
+        median=midpoint,
+        items=[row.copy() for row in rows[offset : offset + PAGE_SIZE]],
     )

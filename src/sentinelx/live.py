@@ -125,7 +125,7 @@ def configuration():
     }
 
 
-def reserve(cache):
+def reserve(cache: str) -> dict | None:
     with transaction() as state:
         result = state.get(cache)
         if result:
@@ -169,5 +169,7 @@ def track(query: Query, response: Response):
             "cached": False,
         }
         state.put(cache, result, CACHE_SECONDS)
-        state.put(f"trip:{query.number}:{trip.startDate}", result, CACHE_SECONDS)
+        dated_cache = f"trip:{query.number}:{trip.startDate}"
+        if dated_cache != cache:
+            state.put(dated_cache, result, CACHE_SECONDS)
         return result
