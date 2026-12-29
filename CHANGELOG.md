@@ -1,5 +1,12 @@
 # Release notes
 
+## 7.0.1 preview
+
+- Android and web reject high speed spikes when precise fixes indicate no movement.
+- Low-volume tracking supports private snapshots and an independent storage check.
+- The [128-service evaluation](docs/RELEASE_PROVENANCE.md#701-validation) leaves the existing prediction model in place.
+- The new Android package can be installed alongside the earlier preview.
+
 ## 7.0.0 · 21 December 2026
 
 [Web app](https://railai-sentinel-x.vercel.app/) · [Source release](https://github.com/syedayaan110/RailAI-Sentinel-X/commit/bba6758b85e17b3c2b9d42b78a8bbfc8ca848ca8) · [Android installation](mobile/android/README.md) · [Release downloads](https://github.com/syedayaan110/RailAI-Sentinel-X/releases)

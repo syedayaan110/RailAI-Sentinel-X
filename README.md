@@ -1,6 +1,6 @@
-# RailAI Sentinel X 7.0
+# RailAI Sentinel X 7.0.1
 
-[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) · [7.0 release and checksum](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.0) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
+[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.1-preview1/RailAI-7.0.1-Android.apk) · [7.0.1 release and checksum](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.1-preview1) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) · [![Python coverage gate](https://img.shields.io/badge/Python_coverage_gate-90%25-087f8c)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
@@ -73,7 +73,7 @@ node --test tests/onboard.test.cjs
 curl -s http://127.0.0.1:8000/api/v7/model
 ```
 
-[Verified release checks](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/50840594945) · [Tests](tests/) · [Training](training/) · [Backend](src/sentinelx/) · [Frontend](public/) · [Android](mobile/android/) · [Documentation](docs/INDEX.md) · [Five-minute review](docs/REVIEWER_GUIDE.md) · [Release notes](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
+[128-service evaluation](docs/RELEASE_PROVENANCE.md#701-validation) · [Verified release checks](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/runs/52634668173) · [Tests](tests/) · [Training](training/) · [Backend](src/sentinelx/) · [Frontend](public/) · [Android](mobile/android/) · [Documentation](docs/INDEX.md) · [Five-minute review](docs/REVIEWER_GUIDE.md) · [Release notes](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Attribution and limitations
 
