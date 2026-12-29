@@ -2,7 +2,7 @@
 
 [Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://railai-sentinel-x.vercel.app/RailAI-7-Android.apk) · [7.0 release and checksum](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.0) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
 
-[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
+[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) · [![Python coverage gate](https://img.shields.io/badge/Python_coverage_gate-90%25-087f8c)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
 If a train leaves a station 20 minutes late, will it still be 20 minutes late at the next stop? RailAI lets you compare the latest reported delay with a forecast for the next arrival. You can also follow the train on a map, check past journeys and measure speed from your phone. The website and Android preview share the same passenger dashboard.
 

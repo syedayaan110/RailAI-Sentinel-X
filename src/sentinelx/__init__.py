@@ -1,6 +1,6 @@
 """RailAI Sentinel X research/demo package."""
 
-__version__ = "7.0.0"
+__version__ = "7.0.1"
 SAFETY_NOTICE = (
     "Independent passenger estimates and research tools. "
     "Not certified or validated for railway operations. "

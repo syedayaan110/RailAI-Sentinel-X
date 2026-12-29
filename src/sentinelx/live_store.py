@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING
 
 from fastapi import HTTPException
 
+from . import live_blob
+
 if TYPE_CHECKING:
     from psycopg import Connection as PostgresConnection
 
@@ -20,6 +22,8 @@ logger = logging.getLogger(__name__)
 def storage_mode() -> str:
     if os.getenv("RAILAI_DATABASE_URL"):
         return "shared"
+    if os.getenv("VERCEL") and os.getenv("BLOB_READ_WRITE_TOKEN"):
+        return "private-blob"
     return "temporary" if os.getenv("VERCEL") else "local"
 
 
@@ -50,7 +54,8 @@ class Store:
 def transaction():
     # Serialize short state changes only. No network requests to RailRadar under lock.
     db: sqlite3.Connection | PostgresConnection
-    shared = storage_mode() == "shared"
+    mode = storage_mode()
+    shared = mode == "shared"
     try:
         if shared:
             import psycopg
@@ -58,6 +63,8 @@ def transaction():
             db = psycopg.connect(
                 os.environ["RAILAI_DATABASE_URL"], connect_timeout=5, prepare_threshold=None
             )
+        elif mode == "private-blob":
+            db = sqlite3.connect(":memory:")
         else:
             default = "/tmp/railai" if os.getenv("VERCEL") else ".railai"
             folder = Path(os.getenv("RAILAI_STATE_DIR", default))
@@ -78,8 +85,14 @@ def transaction():
                 "CREATE INDEX IF NOT EXISTS railai_expiry ON railai_live(expiry) "
                 "WHERE expiry IS NOT NULL"
             )
+            if mode == "private-blob" and isinstance(db, sqlite3.Connection):
+                etag = live_blob.restore(db)
+                before = db.total_changes
             state.execute("DELETE FROM railai_live WHERE expiry <= ?", state.now)
             yield state
+            if mode == "private-blob" and isinstance(db, sqlite3.Connection):
+                if db.total_changes != before:
+                    live_blob.save(db, etag)
     except HTTPException:
         raise
     except Exception as exc:

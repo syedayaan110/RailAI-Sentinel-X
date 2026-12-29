@@ -1,4 +1,4 @@
-package in.sentinelx.railai;
+package in.sentinelx.railai.preview701;
 
 public final class MotionTest {
   static void check(boolean value, String name) {
@@ -41,6 +41,12 @@ public final class MotionTest {
     check(send(m, 340_000, .1, 0), "stationary");
     for (long t = 345_000; t < 760_000; t += 5000) send(m, t, .1, 0);
     check(m.size == 60 && m.recent() == 0, "bounded recent history");
+    Motion stationary = new Motion();
+    send(stationary, 1000, 0, 0);
+    send(stationary, 6000, 0, 24);
+    check(stationary.metres == 0 && stationary.peak == 0, "reject stationary speed spike");
+    stationary.clearPosition();
+    check(Double.isNaN(stationary.recent()), "fresh rolling window after reset");
     System.out.println("Motion test passed");
   }
 }

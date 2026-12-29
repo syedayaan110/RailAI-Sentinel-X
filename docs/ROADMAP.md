@@ -6,3 +6,9 @@
 4. Review rights and privacy before enabling shared observations. Add stronger intake controls, auditing, independent passenger agreement checks and an encrypted offline native queue. Keep personal tracking separate from participation.
 5. Collect labelled unscheduled halts and verified incident records. Evaluate false stops, precision, duration calibration and delay recovery before enabling community hotspots, route warnings, station navigation or automated explanations. Improve platform validation against independent changes.
 6. Expand the service catalog and revisit native iOS, SAATHI and multilingual access. A railway safety system would require a separate engineering and assurance process.
+
+## 7.0.1 validation
+
+The monthly comparison fits a challenger on older origins and compares it with the current predictor and last recorded departure delay on the next 60 days. The final date is excluded. Platform scores use only stations with earlier recorded platforms. Input revision and individual SHA-256 digests accompany the run. Missing or oversized files reduce coverage. No workflow promotes a model automatically.
+
+Next steps include repeatable ride logs from consenting testers, validation on unseen corridors and replacing the temporary Android signing certificate before in-place updates.

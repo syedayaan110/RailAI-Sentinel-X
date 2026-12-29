@@ -56,7 +56,10 @@
       return "Approximate location";
     }
     const old=r.speed, start=r.anchor;
-    const direct=Number.isFinite(c.speed)&&c.speed>=0;
+    // A high speed from a stationary pair of precise fixes is not a travel interval.
+    const spike=prev && dt>=5 && c.speed>=10 && c.speed<=100 &&
+      c.speed*dt>4*(p.accuracy+prev.accuracy) && metres(prev,p)<=p.accuracy+prev.accuracy;
+    const direct=Number.isFinite(c.speed)&&c.speed>=0&&!spike;
     if(direct&&c.speed>100){
       interrupt(r);return "Speed out of range";
     }

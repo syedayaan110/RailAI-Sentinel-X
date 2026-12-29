@@ -38,7 +38,7 @@ def capability(auth: Auth) -> str:
 
 
 def enabled():
-    return os.getenv("RAILAI_RESEARCH_ENABLED") == "1" and storage_mode() != "temporary"
+    return os.getenv("RAILAI_RESEARCH_ENABLED") == "1" and storage_mode() in ("local", "shared")
 
 
 def available():
@@ -182,7 +182,7 @@ def report(batch: Batch, key: str = Depends(capability)):
 @router.delete("/withdraw")
 def withdraw(key: str = Depends(capability)):
     """Remove the session even if intake is off. Block late retries for seven days."""
-    if storage_mode() == "temporary":
+    if storage_mode() not in ("local", "shared"):
         raise HTTPException(503, "Cannot reach durable storage.")
     with transaction() as store:
         if store.get(key):

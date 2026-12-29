@@ -203,3 +203,14 @@ test("long position-only rides keep a bounded display trail and consistent dista
   assert.equal(r.moving, 3600);
   assert.ok(Math.abs(r.distance - 54000) < 1);
 });
+
+test("stationary fixes reject a conflicting high speed without adding distance",()=>{
+ const r=newRide();
+ tick(r,0,0,0);
+ tick(r,5,24,0);
+ assert.equal(r.distance,0);
+ assert.equal(r.peak,0);
+ assert.ok(!r.speed);
+ tick(r,10,24,120);
+ assert.equal(r.speed,86.4);
+});
