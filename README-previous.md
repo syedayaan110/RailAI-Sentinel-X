@@ -11,7 +11,7 @@
 | Review | [Architecture](docs/ARCHITECTURE.md) · [Model card](docs/MODEL_CARD.md) · [Tests](tests/) · [CI history](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) |
 | Validation | Synthetic demo only; no verified operational performance or deployed real-data model |
 
-**Project role** · Ayaan Hasan led the team during the Smart India Hackathon 2026 internal round, coordinating responsibilities and communication. The prototype was a team effort. Subsequent development, including the comparison and tests below, used AI coding assistance. [Release history](docs/RELEASE_PROVENANCE.md)
+**Project role** · Syed Ayaan led the team during the internal round of Smart India Hackathon 2026. The team worked together on the original prototype. The [release history](docs/RELEASE_PROVENANCE.md) covers later versions and their tests.
 
 <p align="center">
   <img src="assets/ultra-instinct-banner.svg" alt="Ultra Instinct inspired RailAI Sentinel X banner" width="100%">

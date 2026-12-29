@@ -1,8 +1,8 @@
 <!-- Optional example. The maintained profile is at https://github.com/syedayaan110/syedayaan110 -->
 <div align="center">
   <img src="https://raw.githubusercontent.com/syedayaan110/RailAI-Sentinel-X/main/assets/ultra-instinct-banner.svg" alt="Ultra Instinct inspired silver, blue and violet energy banner" width="100%">
-  <h1>Hey, I'm Ayaan 👋</h1>
-  <p><strong>CSE (AI & ML) student · AI builder · Curious about neurotechnology</strong></p>
+  <h1>Syed Ayaan</h1>
+  <p><strong>Computer science student at Integral University · Python and applied machine learning</strong></p>
   <p>
     <a href="https://railai-sentinel-x.vercel.app"><img src="https://img.shields.io/badge/Explore-RailAI%20Sentinel%20X-111827?style=for-the-badge&logo=vercel&logoColor=white" alt="Explore RailAI Sentinel X"></a>
     <a href="https://github.com/syedayaan110"><img src="https://img.shields.io/badge/GitHub-syedayaan110-1f2937?style=for-the-badge&logo=github&logoColor=white" alt="GitHub profile"></a>
@@ -11,9 +11,9 @@
 
 <img src="https://raw.githubusercontent.com/syedayaan110/RailAI-Sentinel-X/main/assets/power-divider.svg" width="100%" alt="">
 
-## ⚡ Current arc
+## RailAI
 
-**[RailAI Sentinel X](https://github.com/syedayaan110/RailAI-Sentinel-X)** began as our internal Smart India Hackathon team project. I coordinated team responsibilities and communication. Version 7.0 brings RailRadar train reports, an interactive map, station histories and LightGBM next-stop estimates to an installable web app and Android preview. Development used AI coding assistance.
+**[RailAI Sentinel X](https://github.com/syedayaan110/RailAI-Sentinel-X)** started as our internal Smart India Hackathon team project. I led the team and coordinated the work. In version 7.0 you can follow a train, look up station history and compare the current delay with a LightGBM forecast for the next stop.
 
 - [Track a train](https://railai-sentinel-x.vercel.app)
 - [Try the beginner guide](https://github.com/syedayaan110/RailAI-Sentinel-X/blob/main/docs/BEGINNER_GUIDE.md)

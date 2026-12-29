@@ -6,7 +6,7 @@
 
 The passenger tracker combines RailRadar reports, an archive of 92 selected services and a next-stop model. The native Android package is a preview. For the exact evidence behind the release, see the [review guide](REVIEWER_GUIDE.md).
 
-AI-assisted engineering, dataset profiling, training and testing on the existing RailAI project. The public archive is independently collected and the Android preview is a new build. [Source, test runs and deployment mapping](DEPLOYMENTS.md).
+Version 7.0 adds a passenger tracker and a new Android preview to the original research project. The model uses [archived journeys collected by yadavsaurabh](../training/NOTICE.md). The [deployment history](DEPLOYMENTS.md) links each build to its source and test runs.
 
 ### Public checks on 29 December 2026
 

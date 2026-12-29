@@ -61,7 +61,7 @@ Try **7 days** to see how the summary changes, or choose **Compare other service
 
 ## How it works
 
-RailAI began as an internal Smart India Hackathon 2026 team project. Project owner **Syed Mohammad Ayaan Hasan** coordinated team responsibilities and communication. The project grew from a railway research lab into a passenger tracker with a web app, an Android preview and a model trained on recorded journeys. [Project credits](../README.md#attribution-and-limitations) · [Release notes](../CHANGELOG.md)
+Our team started RailAI during the internal round of Smart India Hackathon 2026. The first prototype used simulated journeys. Today you can check a real train report, look at past stops and compare a forecast with the current delay. [Project credits](../README.md#attribution-and-limitations) · [Release notes](../CHANGELOG.md)
 
 ### Where the information comes from
 

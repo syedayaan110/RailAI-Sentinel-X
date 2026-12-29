@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
-RailAI helps passengers check the latest reported position of an Indian train, follow its next stops and see how delay has changed. On board, your phone can measure speed even if the live train feed is unavailable. The website and Android preview share the same passenger dashboard.
+If a train leaves a station 20 minutes late, will it still be 20 minutes late at the next stop? RailAI lets you compare the latest reported delay with a forecast for the next arrival. You can also follow the train on a map, check past journeys and measure speed from your phone. The website and Android preview share the same passenger dashboard.
 
 ![Production tracker with a Kerala Express report on 21 December 2026](assets/kerala.jpg)
 
@@ -77,6 +77,8 @@ curl -s http://127.0.0.1:8000/api/v7/model
 
 ## Attribution and limitations
 
-RailAI began as an internal Smart India Hackathon 2026 team project. Project owner Syed Mohammad Ayaan Hasan coordinated team responsibilities and communication. Subsequent development used AI coding assistance. See [release provenance](docs/RELEASE_PROVENANCE.md), [deployment history](docs/DEPLOYMENTS.md) and the [earlier README](README-previous.md).
+We started RailAI as a team during the internal round of Smart India Hackathon 2026. I’m [Syed Ayaan](https://github.com/syedayaan110). I led the team, divided up the work and coordinated communication during the event.
+
+[Release history](docs/RELEASE_PROVENANCE.md) · [Deployments](docs/DEPLOYMENTS.md) · [Earlier prototype](README-previous.md)
 
 The history is derived from yadavsaurabh's Indian Railways runs dataset. [GPL v3 notice and source](training/NOTICE.md). Maps © OpenStreetMap contributors. Other existing proprietary demo terms remain unchanged. No new rights to private uploads are granted. The Android download is a signed preview with a temporary certificate. Real-device validation and durable shared learning remain open.
