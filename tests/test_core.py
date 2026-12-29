@@ -111,3 +111,25 @@ def test_prediction_model_returns_ordered_quantiles():
     p = result["prediction"]
     assert p["delay_p10_min"] <= p["delay_p50_min"] <= p["delay_p90_min"]
     assert result["risk"]["score"] >= 0
+
+
+@pytest.mark.parametrize("command", ["doctor", "benchmark", "simulate", "drift"])
+def test_cli_reports_parseable_reproducible_results(command, capsys, monkeypatch):
+    import json
+
+    from sentinelx.cli import main
+
+    args = ["sentinelx", command]
+    if command in ("simulate", "drift"):
+        args.extend(["--seed", "17"])
+    monkeypatch.setattr("sys.argv", args)
+    main()
+    report = json.loads(capsys.readouterr().out)
+    if command == "doctor":
+        assert report["status"] == "ok" and report["training_rows"] > 0
+    elif command == "benchmark":
+        assert report["rows"]["fit"] > 0 and report["metrics"]
+    elif command == "simulate":
+        assert report == json.loads(json.dumps(simulate(random_scenario(17))))
+    else:
+        assert report["detected_at"] is not None

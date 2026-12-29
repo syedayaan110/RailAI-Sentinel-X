@@ -183,3 +183,23 @@ test("editing dates clears the previous lookup and rejects reversed ranges local
   assert.equal(pending.length, 1);
   assert.match($("customNote").textContent, /dates in order/i);
 });
+
+test("a speed sensor returning mid-interval preserves the pending GPS displacement", () => {
+  const r = newRide();
+  tick(r, 0, null);
+  tick(r, 1, null, 20);
+  tick(r, 3, 18, 60);
+  assert.ok(Math.abs(r.distance - 60) < 0.1);
+  assert.equal(r.speed, 64.8);
+  tick(r, 5, 18, 96);
+  assert.equal(r.moving, 5);
+  assert.ok(Math.abs(r.distance - 96) < 0.1);
+});
+
+test("long position-only rides keep a bounded display trail and consistent distance", () => {
+  const r = newRide();
+  for (let i = 0; i <= 3600; i++) tick(r, i, null, i * 15);
+  assert.equal(r.samples.length, 120);
+  assert.equal(r.moving, 3600);
+  assert.ok(Math.abs(r.distance - 54000) < 1);
+});

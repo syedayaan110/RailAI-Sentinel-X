@@ -58,7 +58,8 @@ def combine_nested_archives(
         raise ValueError(f"No downloaded ZIP archives found in {root}")
 
     destination.parent.mkdir(parents=True, exist_ok=True)
-    temp_dir = Path(tempfile.mkdtemp(prefix="railai-nested-", dir=root))
+    temp_dir = Path(tempfile.mkdtemp(prefix="railai-nested-", dir=destination.parent))
+    staged = temp_dir / "combined.zip"
     stats: dict[str, Any] = {
         "input_archives": [path.name for path in downloads],
         "archive_members_seen": 0,
@@ -73,9 +74,8 @@ def combine_nested_archives(
         if depth > max_nesting:
             raise ValueError(f"Nested ZIP depth exceeds configured limit ({max_nesting}).")
         with zipfile.ZipFile(source) as archive:
-            corrupt = archive.testzip()
-            if corrupt:
-                raise ValueError(f"CRC validation failed for {source.name}:{corrupt}")
+            # ZipFile checks the CRC as each member is read to EOF. Apply limits
+            # before decompression and avoid a second pass over large downloads.
             for info in archive.infolist():
                 if info.is_dir():
                     continue
@@ -117,15 +117,13 @@ def combine_nested_archives(
 
     try:
         with zipfile.ZipFile(
-            destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1
+            staged, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1
         ) as combined:
             for download in downloads:
                 add_archive(download, combined, download.stem + "/", 0)
         if stats["files_written"] == 0:
             raise ValueError("The downloaded ZIP archives contained no files.")
-    except Exception:
-        destination.unlink(missing_ok=True)
-        raise
+        staged.replace(destination)
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
 

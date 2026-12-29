@@ -63,3 +63,59 @@ def test_rejects_excessive_nested_archive_depth(tmp_path):
 
     with pytest.raises(ValueError, match="Nested ZIP depth exceeds"):
         combine_nested_archives(downloads, downloads / "combined.zip", max_nesting=1)
+
+
+@pytest.mark.parametrize("limits", [{"max_members": 1}, {"max_uncompressed_bytes": 3}])
+def test_failed_refresh_preserves_existing_bundle(tmp_path, limits):
+    output = tmp_path / "final.zip"
+    with zipfile.ZipFile(output, "w") as z:
+        z.writestr("previous.csv", "old")
+    with zipfile.ZipFile(tmp_path / "fresh.zip", "w") as z:
+        z.writestr("a.csv", "abc")
+        z.writestr("b.csv", "def")
+    with pytest.raises(ValueError, match="exceeds"):
+        combine_nested_archives(tmp_path, output, **limits)
+    with zipfile.ZipFile(output) as previous:
+        assert previous.read("previous.csv") == b"old"
+    assert not list(tmp_path.glob("railai-nested-*"))
+
+
+def test_bundle_cli_writes_github_output_after_success(tmp_path, monkeypatch, capsys):
+    import json
+
+    from sentinelx.archive_bundle import main
+
+    destination = tmp_path / "result.zip"
+    receipt = tmp_path / "receipt.txt"
+    with zipfile.ZipFile(tmp_path / "data.zip", "w") as z:
+        z.writestr("folder/", b"")
+        z.writestr("folder/sample.csv", b"value\n1")
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "sentinelx-archive-bundle",
+            str(tmp_path),
+            str(destination),
+            "--github-output",
+            str(receipt),
+        ],
+    )
+    main()
+    assert json.loads(capsys.readouterr().out)["files_written"] == 1
+    assert receipt.read_text().strip() == f"archive={destination.resolve()}"
+
+
+def test_invalid_bundle_inputs_leave_no_output(tmp_path):
+    output = tmp_path / "bundle.zip"
+    for folder, options in [
+        (tmp_path / "missing", {}),
+        (tmp_path, {"max_members": 0}),
+        (tmp_path, {}),
+    ]:
+        with pytest.raises(ValueError):
+            combine_nested_archives(folder, output, **options)
+    with zipfile.ZipFile(tmp_path / "empty.zip", "w") as archive:
+        archive.writestr("empty/", b"")
+    with pytest.raises(ValueError, match="no files"):
+        combine_nested_archives(tmp_path, output)
+    assert not output.exists()

@@ -81,3 +81,41 @@ The corridor module compares simplified policies on the same synthetic single-tr
 ## Interpretation
 
 Never compare synthetic benchmark values with real-world service accuracy. Any claim about railway operations would require licensed real observations, a valid prediction-time feature contract, chronological and route-held-out tests, subgroup analysis, drift monitoring and independent domain validation.
+
+## Reliability and performance checks · 29 December 2026
+
+The [first reliability pass](https://github.com/syedayaan110/RailAI-Sentinel-X/pull/5) added archive validation, stale-request handling and GPS interval tests. The comparisons below use [that merged build](https://github.com/syedayaan110/RailAI-Sentinel-X/commit/16cae5bde2c8e467e67c224482fb424dfbe2b394) as the baseline.
+
+### Local performance
+
+The same FastAPI application ran in process with a synthetic CSV containing 15,000 other-station visits and 31 matching visits. After one warm-up, the test alternated pages 1 and 2 for 120 requests in batches of eight. Every response had 31 total visits, a median delay of six minutes and the expected page size.
+
+| Local measure | Before | After |
+| --- | ---: | ---: |
+| Time for 120 warm requests | 13.679 s | 0.459 s |
+| Median per request | 767.97 ms | 12.91 ms |
+| 95th percentile per request | 1,263.64 ms | 28.30 ms |
+| First CSV selection in a separate single-thread run | 76.39 ms | 75.51 ms |
+| Median SQLite transaction with 10,000 unexpired rows | 0.93 ms | 0.21 ms |
+| Python tests | 76 | 103 |
+| Tracker tests | 12 | 14 |
+| Python coverage including branches, rounded | 87% | 93% |
+
+Only the last public selection is cached. A different train, station, date range or file causes a fresh selection. The first lookup still parses the CSV. The measurements exclude public network latency and do not predict live server response times. A separate concurrency test with eight workers preserved all 256 transaction increments. The expiry index targets cleanup, and matching dated trip keys now require one write.
+
+The tracker suite models a 54 km ride at 15 m/s for 3,600 seconds, a sensor returning mid-interval and late results arriving out of order. It verifies a bounded 120-sample display history. These scripted fixes still need field validation with real phone sensors.
+
+### Additional prediction comparisons
+
+Run `python -m training.benchmark --archive` from the installed project root. The small diagnostic matches previous departure and next arrival by train and origin day using the bundled recent records. It excludes missing timestamps, reversed station order and impossible event order.
+
+| Rule on 5,767 matched pairs | Mean absolute error |
+| --- | ---: |
+| Carry departure delay forward | 9.1448 min |
+| Subtract five minutes, with zero as the minimum | 9.2256 min |
+| Halve departure delay | 22.8350 min |
+| Assume an on-time arrival | 45.4134 min |
+
+Carrying the delay forward performed best among these four rules. This recent-record subset has no exact segment distance for replaying the six-feature estimator. It is separate from the full 185,240-row test above. The deployed weights and published model score are unchanged.
+
+Training now checks for missing values, duplicate visits, invalid dates and empty cohorts before fitting. Tests cover held-out trains and the boundaries between training, validation, calibration and test periods. The runtime checks all tree nodes and the saved reference predictions. A failed bundle refresh keeps the previous archive intact. The [existing workflow](../.github/workflows/ci.yml) verifies the release APK, builds a disposable test APK, runs the archive comparison and checks Python coverage against a 90% minimum.

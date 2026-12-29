@@ -227,3 +227,125 @@ def test_failed_download_is_not_cached(monkeypatch, status, payload, expected):
         assert client.get(DATES).json()["total"] == 1
     finally:
         p.source_csv.cache_clear()
+
+
+def test_selection_cache_is_bounded_and_scoped_to_source_and_dates(monkeypatch):
+    p._selection.cache_clear()
+    data = FIELDS + "\n" + VISIT
+    monkeypatch.setattr(p, "source_csv", lambda _: data)
+    assert client.get(DATES).json()["total"] == 1
+    assert client.get(DATES + "&page=2").json()["total"] == 1
+    assert p._selection.cache_info().hits == 1
+    assert client.get(DATES.replace("start=2026-03-01", "start=2026-03-02")).json()["total"] == 0
+    assert client.get(DATES).json()["total"] == 1
+    data = data.replace("LAR", "GWL")
+    assert client.get(DATES).json()["total"] == 0
+    assert p._selection.cache_info().currsize == 1
+
+
+@pytest.mark.parametrize("bad", [[-1, 2, 3, 4], [0, 1, 2], [0, 1, 2, float("nan")]])
+def test_unvisited_tree_branches_are_validated(bad):
+    model = dict(p.trained(), trees=[[0, 1000000, 0, bad]])
+    with pytest.raises(ValueError):
+        p._validate_estimator(model)
+
+
+def test_benchmark_uses_reservations_and_nonoverlapping_date_ranges():
+    import pandas as pd
+
+    from training.benchmark import cohorts, features
+
+    rows = [
+        dict.fromkeys(features, 1)
+        | dict(train_no=train, date=day, seq=1, station_code="LAR", arr=2.0)
+        for train in ("12002", "12003")
+        for day in ("2024-12-31", "2025-01-01", "2025-10-01", "2026-01-01")
+    ]
+    frame = pd.DataFrame(rows)
+    fit, valid, calibration, test, held = cohorts(frame)
+    assert all(list(group.train_no) == ["12003"] for group in (fit, valid, calibration))
+    assert fit.date.max() < valid.date.min() < calibration.date.min() < test.date.min()
+    assert len(test) == 2 and held.loc[test.index].sum() == 1
+    with pytest.raises(ValueError, match="Duplicate"):
+        cohorts(pd.concat([frame, frame.iloc[[0]]], ignore_index=True))
+    with pytest.raises(ValueError, match="non-finite"):
+        cohorts(frame.assign(arr=float("inf")))
+    with pytest.raises(ValueError, match="cohorts"):
+        cohorts(frame[frame.date < "2026-01-01"])
+
+
+def test_recent_baselines_only_join_the_same_origin_day():
+    from training.benchmark import archive_baselines
+
+    records = [
+        ["2026-01-01", 90, 95, 100, 110, 5],
+        ["2026-01-02", 90, 91, 100, 102, 1],
+    ]
+    arrivals = [
+        ["2026-01-01", 120, 125, None, None, 5],
+        ["2026-01-02", 120, 121, None, None, 1],
+        ["2026-01-03", 120, 175, None, None, 55],
+    ]
+    stops = {
+        "A": {"seq": 1, "prev": None, "records": records},
+        "B": {"seq": 2, "prev": "A", "records": arrivals},
+    }
+    report = archive_baselines({"12002": {"stops": stops}})
+    assert report["pairs"] == 2
+    assert report["baselines"]["half_delay"]["mae"] == 0
+    assert report["baselines"]["persistence"]["mae"] == 3
+
+
+@pytest.mark.parametrize("elapsed", [0, 1, 2.25, 5, 59, 60])
+def test_halt_histogram_matches_individual_observations(elapsed, monkeypatch):
+    dwell = {"1": 1, "2": 9, "4": 17, "6": 3, "60": 14}
+    stop = {"stops": {"LAR": {"dwell": dwell}}}
+    monkeypatch.setattr(p, "history", lambda *_: stop)
+    result = p.halt("12002", "lar", elapsed)
+    values = sorted(
+        int(m) - elapsed for m, count in dwell.items() if int(m) > elapsed for _ in range(count)
+    )
+    assert result["count"] == len(values)
+    if len(values) < 15:
+        assert result["remaining"] is None
+    else:
+        assert result["remaining"] == [values[int((len(values) - 1) * q)] for q in (0.1, 0.5, 0.9)]
+        assert result["resume_2min"] == round(sum(v <= 2 for v in values) / len(values), 3)
+
+
+@pytest.mark.parametrize("reader", [p.names, p.archives])
+def test_missing_stations_and_archives_return_service_errors(reader, tmp_path, monkeypatch):
+    monkeypatch.setattr(p, "BUNDLE", tmp_path)
+    reader.cache_clear()
+    with pytest.raises(p.HTTPException) as exc:
+        reader()
+    assert exc.value.status_code == 503
+    assert str(tmp_path) not in exc.value.detail
+
+
+def test_prediction_requires_a_complete_and_plausible_segment():
+    from types import SimpleNamespace
+
+    now = p.datetime.fromisoformat("2026-01-02T10:00:00+05:30")
+    origin = SimpleNamespace(
+        isHalt=True,
+        status="departed",
+        provenance="observed",
+        scheduledDeparture=now,
+        actualDeparture=now,
+        distance=100,
+    )
+    next_stop = SimpleNamespace(
+        isHalt=True, status="upcoming", scheduledArrival=now + p.timedelta(minutes=45), distance=130
+    )
+    trip = SimpleNamespace(
+        status="running", exceptions=[], lastUpdatedAt=now, route=[next_stop], startDate=now.date()
+    )
+    assert p.next_prediction(trip, True) is None
+    trip.route.insert(0, origin)
+    for distance in (None, 95, 400):
+        next_stop.distance = distance
+        assert p.next_prediction(trip, True) is None
+    next_stop.distance = 130
+    trip.lastUpdatedAt = now + p.timedelta(hours=6)
+    assert p.next_prediction(trip, True) is None

@@ -21,6 +21,25 @@
   function interrupt(r){
     r.anchor=r.previous=r.halt=r.speed=r.acceleration=r.heading=null;
   }
+  // Return a single measured interval. A temporarily displayed speed is
+  // never a second measurement of the same stretch of track.
+  function displacement(start, point){
+    const seconds=(point.time-start.time)/1000;
+    const distance=metres(start,point);
+    const jitter=Math.max(4,point.accuracy+start.accuracy);
+    if(seconds>=2 && distance>jitter){
+      if(distance/seconds>100)return {reset:true};
+      return {seconds,speed:distance*3.6/seconds};
+    }
+    if(seconds>=7 && distance<=jitter && point.accuracy<=15 && start.accuracy<=15)
+      return {seconds,speed:0};
+    return seconds>15 ? {reset:true} : null;
+  }
+
+  function addInterval(r, seconds, speed){
+    if(speed<limits.still)r.stopped+=seconds;
+    else {r.moving+=seconds;r.distance+=seconds*speed/3.6;}
+  }
   function update(r,pos,now){
     const c=pos.coords;
     const p={lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,time:pos.timestamp};
@@ -36,31 +55,19 @@
       interrupt(r);
       return "Approximate location";
     }
-    let speed=null, measuredSeconds=0;
     const old=r.speed, start=r.anchor;
     const direct=Number.isFinite(c.speed)&&c.speed>=0;
-    if(direct&&c.speed<=100)speed=c.speed*3.6;
-    if(!start||direct) r.anchor=p;
-    else {
-      const elapsed=(p.time-start.time)/1000, distance=metres(start,p);
-      const jitter=Math.max(4,p.accuracy+start.accuracy);
-      if(elapsed>=2&&distance>jitter){
-        if(distance/elapsed<=100){
-          speed=distance*3.6/elapsed;
-          measuredSeconds=elapsed;
-        }
-        r.anchor=p;
-      } else if(elapsed>=7&&distance<=jitter&&p.accuracy<=15&&start.accuracy<=15){
-        speed=0;
-        measuredSeconds=elapsed;
-        r.anchor=p;
-      } else if(elapsed>15)r.anchor=p;
-      // Preserve the last displacement measurement only while it is very recent.
-      else if(elapsed<=3&&r.source==="Estimated from movement")speed=old;
-    }
     if(direct&&c.speed>100){
       interrupt(r);return "Speed out of range";
     }
+    // If a sensor starts reporting speed mid-interval, finish the pending
+    // position measurement before switching back to the device speed.
+    const pending=start && (!direct || start!==prev || old===null);
+    const measured=pending ? displacement(start,p) : null;
+    let speed=direct ? c.speed*3.6 : measured?.speed ?? null;
+    if(!start || direct || measured)r.anchor=p;
+    else if(p.time-start.time<=3000 && r.source==="Estimated from movement")
+      speed=old;
     r.previous=p;
     r.speed=speed;
     r.acceleration=null;
@@ -69,16 +76,11 @@
       start&&metres(start,p)>p.accuracy+start.accuracy?bearing(start,p):null):null;
     if(speed!==null){
       r.peak=Math.max(r.peak??0,speed);
-      // Displacement already measures the full interval from its anchor.
-      // A speed held for display during jitter adds no distance or time.
-      if(prev&&old!==null&&(direct||measuredSeconds))
-        r.acceleration=(speed-old)/3.6/(measuredSeconds||dt);
-      const seconds=direct&&prev&&old!==null?dt:measuredSeconds;
-      if(seconds){
-        const mean=direct?(speed+old)/2:speed;
-        if(mean<limits.still)r.stopped+=seconds;
-        else {r.moving+=seconds;r.distance+=seconds*mean/3.6;}
-      }
+      if(prev&&old!==null&&(direct||measured?.seconds))
+        r.acceleration=(speed-old)/3.6/(measured?.seconds||dt);
+      if(measured?.seconds)addInterval(r,measured.seconds,measured.speed);
+      else if(direct&&prev&&old!==null&&!measured?.reset)
+        addInterval(r,dt,(speed+old)/2);
     }
     r.samples.push({...p,speed});
     if(r.samples.length>120)r.samples.shift();

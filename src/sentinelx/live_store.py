@@ -1,16 +1,23 @@
 """Small transactional state store for low-volume, on-demand tracking."""
 
 import json
+import logging
 import os
 import sqlite3
 import time
 from contextlib import closing, contextmanager
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from fastapi import HTTPException
 
+if TYPE_CHECKING:
+    from psycopg import Connection as PostgresConnection
 
-def storage_mode():
+logger = logging.getLogger(__name__)
+
+
+def storage_mode() -> str:
     if os.getenv("RAILAI_DATABASE_URL"):
         return "shared"
     return "temporary" if os.getenv("VERCEL") else "local"
@@ -25,23 +32,24 @@ class Store:
     def execute(self, sql, *args):
         return self.db.execute(sql.replace("?", "%s") if self.shared else sql, args)
 
-    def get(self, key, default=None):
+    def get(self, key: str, default=None):
         row = self.execute("SELECT value FROM railai_live WHERE id=?", key).fetchone()
         return json.loads(row[0]) if row else default
 
-    def put(self, key, value, ttl=None):
+    def put(self, key: str, value, ttl: float | None = None) -> None:
         self.execute(
             "INSERT INTO railai_live(id,value,expiry) VALUES(?,?,?) "
             "ON CONFLICT(id) DO UPDATE SET value=excluded.value,expiry=excluded.expiry",
             key,
             json.dumps(value, allow_nan=False),
-            self.now + ttl if ttl else None,
+            self.now + ttl if ttl is not None else None,
         )
 
 
 @contextmanager
 def transaction():
     # Serialize short state changes only. No network requests to RailRadar under lock.
+    db: sqlite3.Connection | PostgresConnection
     shared = storage_mode() == "shared"
     try:
         if shared:
@@ -66,9 +74,14 @@ def transaction():
                 "CREATE TABLE IF NOT EXISTS railai_live "
                 "(id TEXT PRIMARY KEY, value TEXT NOT NULL, expiry DOUBLE PRECISION)"
             )
+            state.execute(
+                "CREATE INDEX IF NOT EXISTS railai_expiry ON railai_live(expiry) "
+                "WHERE expiry IS NOT NULL"
+            )
             state.execute("DELETE FROM railai_live WHERE expiry <= ?", state.now)
             yield state
     except HTTPException:
         raise
     except Exception as exc:
+        logger.warning("Tracking transaction failed (%s)", type(exc).__name__)
         raise HTTPException(503, "Tracking state unavailable. Try again later.") from exc
