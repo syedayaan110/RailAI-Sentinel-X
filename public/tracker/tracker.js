@@ -42,6 +42,7 @@ const notice = (value) => {
 };
 
 function tick() {
+  if (document.hidden) return;
   text("clock", hhmm(Date.now()) + " IST");
   if (!board || board.sample) return;
   const t = board.trip;
@@ -141,6 +142,7 @@ $("close").onclick = () => $("savedDialog").close();
 async function lookup(request, repeat = false) {
   if (busy) return;
   busy = true;
+  $("lookup").setAttribute("aria-busy", "true");
   if (!repeat) $("auto").checked = false;
   notice("");
   $("track").disabled = $("refresh").disabled = true;
@@ -175,6 +177,7 @@ async function lookup(request, repeat = false) {
     );
   } finally {
     busy = false;
+    $("lookup").removeAttribute("aria-busy");
     $("track").disabled = $("refresh").disabled = false;
     $("trackLabel").textContent =
       document.documentElement.lang === "hi" ? "खोजें" : "Track train";
@@ -187,6 +190,7 @@ $("lookup").onsubmit = (e) => {
     window.findService?.(true);
     return;
   }
+  window.cancelSuggestions?.();
   $("suggest").hidden = true;
   lookup({ number: n, start: $("start").value || null });
 };
@@ -305,7 +309,8 @@ function render() {
   text("alerts", alerts.join(" "));
   text("count", stops.length + " halts");
   const list = $("stations");
-  list.replaceChildren();
+  const rows = document.createDocumentFragment();
+  const end = stops.at(-1)?.distance;
   stops.forEach((s) => {
     const past = ["at-station", "departed"].includes(s.status);
     const row = elt(
@@ -328,15 +333,15 @@ function render() {
         s === next ? "good" : "",
       ),
     );
+    const prediction = arrival(s);
     row.append(
       station,
       timeCell(s.scheduledArrival || s.scheduledDeparture),
-      timeCell(...arrival(s)),
+      timeCell(...prediction),
       elt("span", s.platform || "—"),
     );
     const scheduled = s.scheduledArrival || s.scheduledDeparture;
-    const when = arrival(s)[0];
-    const end = stops.at(-1)?.distance;
+    const when = prediction[0];
     const more = [];
     if (when && scheduled) {
       const minutes = Math.round(
@@ -359,8 +364,9 @@ function render() {
       more.push(Math.round(end - s.distance) + " km left");
     if (more.length) station.append(elt("small", more.join(" · ")));
     row.onclick = () => select(s, row);
-    list.append(row);
+    rows.append(row);
   });
+  list.replaceChildren(rows);
   if (!stops.length)
     list.append(elt("p", "No station timeline supplied.", "note"));
   const first = list.children[Math.max(0, stops.indexOf(next) - 1)];
@@ -551,6 +557,9 @@ function draw(stops, here) {
   fit();
 }
 async function init() {
+  const configRequest = fetch("/api/live/config", { cache: "no-store" })
+    .then((response) => (response.ok ? response.json() : null))
+    .catch(() => null);
   try {
     const data = await fetch("/tracker/sample.json").then((r) => r.json());
     if (!board) {
@@ -560,15 +569,11 @@ async function init() {
   } catch {
     if (!board) notice("Sample unavailable. Search by train number above.");
   }
-  try {
-    const config = await fetch("/api/live/config", { cache: "no-store" }).then(
-      (r) => r.json(),
-    );
+  const config = await configRequest;
+  if (config) {
     storage = config.storage;
     if (!config.configured && board?.sample)
       text("stamp", "Live service awaiting API key");
-  } catch {
-    /* A direct lookup reports connection errors. */
   }
 }
 init();

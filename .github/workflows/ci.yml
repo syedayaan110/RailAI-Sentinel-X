@@ -45,6 +45,12 @@ jobs:
           python -m mypy --ignore-missing-imports --check-untyped-defs --follow-imports=silent src/sentinelx/passenger.py src/sentinelx/live_store.py src/sentinelx/live.py
           npx --yes eslint@9.39.5 --no-config-lookup --rule 'no-unreachable:error' --rule 'no-dupe-keys:error' --rule 'no-fallthrough:error' --rule 'no-constant-condition:error' public/tracker/*.js public/sw.js tests/onboard.test.cjs
           npx --yes prettier@3.10.3 --check public/tracker/passenger.js public/sw.js
+      - name: Test tracker motion and query handling without live train requests
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m pip install 'playwright>=1.48,<2'
+          python -m playwright install --with-deps chromium --only-shell
+          python tests/tracker_browser.py
       - name: Check paired records and prediction baselines
         run: python -m training.benchmark --archive
       - name: Check Python code and formatting across the repository
