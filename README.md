@@ -23,7 +23,7 @@ The pilot shares a limited RailRadar free account. Automatic refresh is optional
 
 ## What the predictions mean
 
-The main arrival time uses the live report when available. A separate LightGBM estimate predicts the next scheduled stop after a confirmed departure. It learns how much delay tends to change on a leg. Its six inputs are departure delay, scheduled travel minutes, distance, hour, weekday and month. A separate online correction can learn from later reported arrivals on revisited journeys. The free deployment uses temporary storage and can lose this learning.
+The main arrival time uses the live report when available. A separate LightGBM estimate predicts the next scheduled stop after a confirmed departure. It learns how much delay tends to change on a leg. Its six inputs are departure delay, scheduled travel minutes, distance, hour, weekday and month. A separate online correction can learn from later reported arrivals on revisited journeys. The public tracker saves the cache, quota counters and arrival statistics in a private snapshot. Check [storage status](https://railai-sentinel-x.vercel.app/api/live/storage) or read the [limits](docs/TRACKER.md#storage-and-budget).
 
 | Historical comparison on 185,240 next stops in 2026 | Mean absolute error |
 | --- | ---: |
@@ -81,4 +81,4 @@ We started RailAI as a team during the internal round of Smart India Hackathon 2
 
 [Release history](docs/RELEASE_PROVENANCE.md) · [Deployments](docs/DEPLOYMENTS.md) · [Earlier prototype](README-previous.md)
 
-The history is derived from yadavsaurabh's Indian Railways runs dataset. [GPL v3 notice and source](training/NOTICE.md). Maps © OpenStreetMap contributors. Other existing proprietary demo terms remain unchanged. No new rights to private uploads are granted. The Android download is a signed preview with a temporary certificate. Real-device validation and durable shared learning remain open.
+The history is derived from yadavsaurabh's Indian Railways runs dataset. [GPL v3 notice and source](training/NOTICE.md). Maps © OpenStreetMap contributors. Other existing proprietary demo terms remain unchanged. No new rights to private uploads are granted. The Android download is a signed preview with a temporary certificate. Testing on real journeys and validation of the long-term corrections remain open.

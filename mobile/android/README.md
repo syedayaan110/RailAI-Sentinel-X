@@ -8,7 +8,7 @@ Check the APK against [SHA256SUMS.txt](https://github.com/syedayaan110/RailAI-Se
 8104e36fbf42545c99c6de19b80113f091283c17d639450dd3adbba00296a9b5
 ```
 
-Open the download using the system installer. Android may ask you to allow this source to install apps. Turn that permission back off afterwards. Do not bypass security warnings or a managed device policy. Use the [web version](https://railai-sentinel-x.vercel.app/) if sideloading is unavailable. This build uses a temporary preview certificate. A differently signed update requires uninstalling first, which removes local data. Export any journal you want to keep and withdraw shared data before uninstalling.
+Open the download using the system installer. Android may ask you to allow this source to install apps. Turn that permission back off afterwards. Do not bypass security warnings or a managed device policy. Use the [web version](https://railai-sentinel-x.vercel.app/) if sideloading is unavailable. This preview has its own app ID and a temporary signing certificate. You can keep 7.0 installed alongside 7.0.1. Permissions and local data are separate. Back up your journal and withdraw any shared data before removing an old copy. Uninstalling removes its local data.
 
 The tracker opens the production website in a restricted WebView. It needs a connection and an up-to-date Android System WebView. The native On board screen can measure movement without a train lookup. Choose the automatic end time, then start a private ride while the screen is open. Allow location and notifications. A train number here labels a ride and does not verify that you are on that train. Check the persistent notification, pause, resume and stop. Closing the task ends tracking. Android can also interrupt it.
 
