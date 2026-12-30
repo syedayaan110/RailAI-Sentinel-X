@@ -19,3 +19,10 @@
 * Optional research reporting and withdrawal endpoints have automated tests. Uploads remain disabled on temporary storage. See [limitations](docs/ROADMAP.md).
 
 The release passed local Python, Node and JVM calculation checks. GitHub Actions passed on Python 3.12 and 3.14. The preview and production both returned an actual Kerala Express report and a separate RailAI estimate. Device installation, battery drain, cell behavior and field accuracy remain unverified.
+
+## 30 December 2026 · Passenger web and API update
+
+- Added versioned live routes alongside existing client URLs and aggregate arrival error monitoring.
+- Recheck freshness on cached reads, reject out-of-range provider coordinates and suppress inconsistent historical platform favorites.
+- Load maps on demand on mobile and detect repeated zero-speed readings that disagree with precise movement. Verify phone behavior on actual journeys before relying on the estimates.
+- Test both API paths, archive failures, GPS regressions and offline map fallback. The passenger model and native APK are unchanged.

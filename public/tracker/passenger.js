@@ -42,23 +42,7 @@
   language(cache("hi") === true);
   $("language").onclick = () =>
     language(cache("hi", document.documentElement.lang !== "hi"));
-  async function readJSON(path, cancellation) {
-    const timeout = AbortSignal.timeout(23000);
-    const signal =
-      cancellation && AbortSignal.any
-        ? AbortSignal.any([timeout, cancellation])
-        : timeout;
-    const r = await fetch(path, { signal });
-    if (!r.ok) {
-      const err = await r.json().catch(() => ({}));
-      throw Error(
-        typeof err.detail === "string"
-          ? err.detail
-          : "Check your search and connection.",
-      );
-    }
-    return r.json();
-  }
+  const { readJSON } = window.railClient;
   window.cancelSuggestions = () => {
     clearTimeout(debounce);
     searchSeq++;
@@ -313,7 +297,8 @@
       next &&
       current?.train === board.trip.trainNumber &&
       current?.stops[next.stationCode];
-    const pf = s && Object.entries(s.platforms).sort((a, b) => b[1] - a[1])[0];
+    const favorite = s?.platform_signal?.favorite;
+    const pf = favorite ? [favorite, s.platforms[favorite]] : null;
     text(
       "platformHint",
       (pf && s.pf_count >= 20
@@ -326,7 +311,9 @@
           " reports through " +
           s.last +
           ". "
-        : "") + "Check station boards for confirmation.",
+        : s?.platform_signal?.status === "mixed"
+          ? "Historical platforms vary. "
+          : "") + "Check station boards for confirmation.",
     );
   }
   async function loadHistory(n, code) {
@@ -334,6 +321,7 @@
     clearRecords();
     $("custom").hidden = true;
     $("pastNo").value = n;
+    $("archiveInfo").setAttribute("role", "status");
     text("archiveInfo", "Checking the archive…");
     let data;
     try {

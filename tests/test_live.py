@@ -256,3 +256,107 @@ def test_private_snapshot_round_trip_and_conflict(monkeypatch):
     monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "invalid")
     assert client.get("/api/live/storage").status_code == 503
     assert len(writes) == 3
+
+
+def test_versioned_live_policy_and_validation():
+    for prefix in ["/api/live", "/api/v7/live"]:
+        config = client.get(prefix + "/config")
+        assert config.headers["cache-control"] == "private, no-store"
+        assert config.json()["refresh_seconds"] == 300
+        assert client.get(prefix + "/accuracy").json()["recent_count"] == 0
+        url = prefix + "/track"
+        assert (
+            client.post(url, json=query, headers={"Sec-Fetch-Site": "cross-site"}).status_code
+            == 403
+        )
+        assert client.post(url, content="test").status_code == 415
+        assert client.post(url, json={"number": "x" * 2100}).status_code == 413
+        invalid = client.post(url, json={"number": "private-value"})
+        assert invalid.status_code == 422 and "private-value" not in invalid.text
+        assert client.post(url, json={**query, "start": "2020-01-01"}).status_code == 422
+    assert "/api/v7/live/accuracy" in app.openapi()["paths"]
+
+
+def test_recent_performance_can_suspend_a_lifetime_winner():
+    with transaction() as store:
+        store.put(
+            "model",
+            {
+                "count": 200,
+                "model_error": 300,
+                "base_error": 1200,
+                "recent": [[1, 4]] * 50,
+                "private": "never-display",
+            },
+        )
+    result = client.get("/api/v7/live/accuracy")
+    assert "never-display" not in result.text
+    report = result.json()
+    assert report["candidate_mae"] < report["baseline_mae"]
+    assert report["recent_candidate_mae"] == 4 and not report["enabled"]
+
+
+def test_cached_report_cannot_extend_freshness():
+    now = datetime.now(live.IST)
+    data = trip(now)
+    data.lastUpdatedAt = now - timedelta(minutes=16)
+    data.route[0].forecast = {"eta": now.isoformat()}
+    with transaction() as state:
+        state.put(
+            "trip:12002:None",
+            {
+                "trip": data.model_dump(mode="json"),
+                "learning": {"fresh": True},
+                "arrival_model": {"eta": now.isoformat()},
+            },
+            90,
+        )
+    cached = client.post("/api/v7/live/track", json=query).json()
+    assert cached["cached"] and not cached["learning"]["fresh"]
+    assert not cached["arrival_model"] and not cached["trip"]["route"][0]["forecast"]
+
+
+def test_unusable_predictions_and_order():
+    now = datetime.now(live.IST)
+    t = trip(now)
+    s = t.route[0]
+    second = s.model_copy(update={"sequence": 7, "actualArrival": now + timedelta(minutes=12)})
+    t.route.append(second)
+    update(t, now)
+    assert s.forecast and second.forecast is None
+    s.provenance = "scheduled"
+    t.delayMinutes = None
+    s.forecast = None
+    update(t, now)
+    assert s.forecast is None
+    s.provenance = "observed"
+    update(t, now)
+    assert s.forecast is None
+
+
+@pytest.mark.parametrize("case", ["mismatch", "failed", "timeout", "coordinates"])
+def test_reject_bad_feed(monkeypatch, case):
+    today = datetime.now(live.IST).date()
+
+    def bad(url, params, **kwargs):
+        assert params["date"] == str(today)
+        if case == "timeout":
+            raise httpx.TimeoutException("private")
+        data = trip(datetime.now(live.IST)).model_dump(mode="json")
+        if case == "mismatch":
+            data["trainNumber"] = "99999"
+        if case == "coordinates":
+            data["geometry"] = {"coordinates": [[100, 80]]}
+        return httpx.Response(
+            200, json={"success": case != "failed", "data": data}, request=httpx.Request("GET", url)
+        )
+
+    monkeypatch.setattr(httpx, "get", bad)
+    response = client.post(track, json=dict(query, start=str(today)))
+    assert response.status_code == (504 if case == "timeout" else 502)
+
+
+def test_broken_storage_marker():
+    with transaction() as state:
+        state.put("schema", 42)
+    assert client.get("/api/live/storage").status_code == 503

@@ -349,3 +349,17 @@ def test_prediction_requires_a_complete_and_plausible_segment():
     next_stop.distance = 130
     trip.lastUpdatedAt = now + p.timedelta(hours=6)
     assert p.next_prediction(trip, True) is None
+
+
+def test_platform_signal_distinguishes_sparse_split_and_consistent_histories():
+    from sentinelx.passenger import platform_signal
+
+    for n, counts, status, leader in [
+        (19, {"1": 19}, "limited", None),
+        (100, {"1": 51, "2": 49}, "mixed", None),
+        (40, {"2": 36, "3": 4}, "consistent", "2"),
+    ]:
+        item = platform_signal({"pf_count": n, "platforms": counts})
+        assert (item["status"], item["favorite"]) == (status, leader)
+    result = client.get("/api/v7/platform?train=12002&station=LAR").json()
+    assert result["ranked"] == sorted(result["ranked"], key=lambda row: -row["count"])

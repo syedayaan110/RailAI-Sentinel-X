@@ -44,3 +44,20 @@ A missing train can produce 404. A lookup in progress can produce 409. Invalid f
 Existing v7 paths keep their request formats. `GET /api/live/storage` initializes a schema marker if absent, then reads it in another transaction. It returns the storage mode and a boolean verification result. HTTP 503 indicates an unavailable or inconsistent store. No train lookup or passenger record is necessary. The model file retains its own version.
 
 PostgreSQL takes precedence when RAILAI_DATABASE_URL is present. On Vercel a private BLOB_READ_WRITE_TOKEN enables the small snapshot backend. It keeps the quota counter, cached train feed and arrival statistics across cold starts. Overwrites require a matching ETag. Conflicting requests fail with 503 and callers may retry later. Do not attach a public store. Preview and production use distinct paths in the same store. Restrict deployments to trusted contributors. Snapshots are capped at 4 MB. Use PostgreSQL before scaling the service or enabling passenger research. No research reports are accepted on the snapshot backend.
+
+## Versioned live tracker
+
+The same handlers serve `/api/v7/live` and `/api/live`. They share the quota ledger, cache and forecasts. Interactive request and response schemas are generated at [/docs](https://railai-sentinel-x.vercel.app/docs). The public web client uses the versioned path. Existing clients can keep their current URLs.
+
+| Method | Path under either prefix | Behavior |
+| --- | --- | --- |
+| GET | /config | Credential presence, storage mode and refresh interval |
+| GET | /storage | Check the state marker across transactions |
+| GET | /accuracy | Aggregate baseline and candidate mean absolute error in minutes, overall and over the last 50 matched observations |
+| POST | /track | Send a JSON object with a five or six digit `number` string and optional ISO departure date `start`. The body limit is 2 KiB. |
+
+The accuracy report measures the adaptive arrival correction on revisited stops. It excludes simulated reports. Only a later observed arrival can label a stored forecast. A null error means there are no matched observations. Older deployments have lifetime statistics only. The correction stays off until at least 20 recent labels exist and improves on the baseline in both windows. This sample depends on which trains passengers revisit. It cannot establish systemwide accuracy or validate the separate LightGBM predictor.
+
+The historical platform endpoint sorts counts and returns `signal`. At least 20 recorded assignments and a 95% Wilson lower bound above 50% are required to highlight a historical majority. Split histories are labelled mixed. The score describes the archive. Always confirm the current platform locally.
+
+The weekly job reads storage health and checks the scorecard without requesting a live trip. For rollback, revert the web client with its service worker and backend together. Keep the private storage connection and quota ledger intact. If an older build lacks the versioned routes, use the original URLs until the browser reloads.

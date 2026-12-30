@@ -148,7 +148,7 @@ async function lookup(request, repeat = false) {
   $("track").disabled = $("refresh").disabled = true;
   $("trackLabel").textContent = "Checking…";
   try {
-    const response = await fetch("/api/live/track", {
+    const response = await fetch("/api/v7/live/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
@@ -200,11 +200,17 @@ function switchTab(showMap) {
   $("board").classList.toggle("mapping", showMap);
   $("mapTab").setAttribute("aria-pressed", showMap);
   $("stopsTab").setAttribute("aria-pressed", !showMap);
-  if (showMap) fit();
+  if (showMap) {
+    ensureMap();
+    fit();
+  }
 }
 $("mapTab").onclick = () => switchTab(true);
 $("stopsTab").onclick = () => switchTab(false);
-mobile.addEventListener("change", () => fit());
+mobile.addEventListener("change", () => {
+  ensureMap();
+  fit();
+});
 
 function arrival(stop) {
   const dep = !stop.scheduledArrival && stop.scheduledDeparture;
@@ -406,15 +412,40 @@ function render() {
   text(
     "learning",
     stats +
-      "RailAI compares the first forecast with reported arrivals on later lookups. It applies corrections only after at least 20 checks and lower average absolute error. " +
+      (m?.recent_count
+        ? "Last " +
+          m.recent_count +
+          " observed stops · baseline " +
+          m.recent_baseline_mae +
+          " min, candidate " +
+          m.recent_candidate_mae +
+          " min. "
+        : "") +
+      "A correction needs at least 20 recent checks and lower average error both overall and over the latest 50 checks. " +
       (storage === "temporary"
         ? "Learning on this instance can reset when the server restarts."
         : ""),
   );
-  draw(stops, t.status === "running" ? here : null);
+  ensureMap();
   window.onboardTrip?.(board);
   window.researchTrip?.(board);
   window.journeyChanged?.(board);
+}
+let mapDraw = 0;
+async function ensureMap() {
+  if (!board || (mobile.matches && !$("board").classList.contains("mapping")))
+    return;
+  const drawId = ++mapDraw;
+  if (!window.L) {
+    text("map", "Loading route map…");
+    await window.railClient.loadMaps();
+  }
+  if (drawId !== mapDraw || !board) return;
+  const t = board.trip;
+  draw(
+    t.route.filter((s) => s.isHalt),
+    t.status === "running" ? t.currentLocation : null,
+  );
 }
 function fit() {
   if (map && points.length && $("map").offsetWidth) {
@@ -557,7 +588,7 @@ function draw(stops, here) {
   fit();
 }
 async function init() {
-  const configRequest = fetch("/api/live/config", { cache: "no-store" })
+  const configRequest = fetch("/api/v7/live/config", { cache: "no-store" })
     .then((response) => (response.ok ? response.json() : null))
     .catch(() => null);
   try {

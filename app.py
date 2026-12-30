@@ -7,9 +7,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 # Load the local package when the server runs directly from a source checkout.
@@ -31,10 +32,48 @@ app = FastAPI(
 )
 
 
-app.include_router(live_router)
+app.include_router(live_router, prefix="/api")
+app.include_router(live_router, prefix="/api/v7")
 app.include_router(passenger_router)
 app.include_router(research_router)
 app.add_middleware(GZipMiddleware, minimum_size=1200)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_failure(request: Request, error: RequestValidationError):
+    """Expose field locations and error categories without echoing submitted data."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": [
+                {"loc": e["loc"], "type": e["type"], "msg": "Invalid value"} for e in error.errors()
+            ]
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.middleware("http")
+async def response_policy(request: Request, call_next):
+    if request.method == "POST" and request.url.path in ("/api/live/track", "/api/v7/live/track"):
+        if request.headers.get("sec-fetch-site") == "cross-site":
+            return JSONResponse({"detail": "Open the tracker to request a live report."}, 403)
+        if (
+            request.headers.get("content-type", "").split(";")[0].strip().lower()
+            != "application/json"
+        ):
+            return JSONResponse({"detail": "Send a JSON request."}, 415)
+        length = request.headers.get("content-length", "")
+        if not length:
+            length = str(len(await request.body()))
+        if not length.isascii() or not length.isdigit() or len(length) > 6 or int(length) > 2048:
+            return JSONResponse({"detail": "Request too large."}, 413)
+    result = await call_next(request)
+    result.headers["X-Content-Type-Options"] = "nosniff"
+    result.headers["Referrer-Policy"] = "no-referrer"
+    if request.url.path.startswith(("/api/live/", "/api/v7/live/", "/api/research/")):
+        result.headers["Cache-Control"] = "private, no-store"
+    return result
 
 
 class JourneyInput(BaseModel):
@@ -102,6 +141,7 @@ def lab_page() -> FileResponse:
 def tracker_asset(asset: str) -> FileResponse:
     if asset not in {
         "tracker.js",
+        "client.js",
         "tracker.css",
         "express.svg",
         "sample.json",

@@ -43,7 +43,7 @@
   function update(r,pos,now){
     const c=pos.coords;
     const p={lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,time:pos.timestamp};
-    if(!valid(p)||!(p.accuracy>0&&p.accuracy<=5000)||!Number.isFinite(p.time)||p.time>now+1000||now-p.time>freshFor) return "Invalid or stale location";
+    if(!valid(p)||!Number.isFinite(p.accuracy)||!(p.accuracy>0&&p.accuracy<=5000)||!Number.isFinite(p.time)||p.time>now+1000||now-p.time>freshFor) return "Invalid or stale location";
     if(r.last && p.time<=r.last.time) return "Old reading";
     let prev=r.previous;
     let dt=prev?(p.time-prev.time)/1000:0;
@@ -59,7 +59,10 @@
     // A high speed from a stationary pair of precise fixes is not a travel interval.
     const spike=prev && dt>=5 && c.speed>=10 && c.speed<=100 &&
       c.speed*dt>4*(p.accuracy+prev.accuracy) && metres(prev,p)<=p.accuracy+prev.accuracy;
-    const direct=Number.isFinite(c.speed)&&c.speed>=0&&!spike;
+    // Some devices return a frozen zero speed even after a precise, sustained displacement.
+    const frozen=prev && old===0 && dt>=5 && c.speed===0 && p.accuracy<=15 && prev.accuracy<=15 &&
+      metres(prev,p)>Math.max(15,3*(p.accuracy+prev.accuracy));
+    const direct=Number.isFinite(c.speed)&&c.speed>=0&&!spike&&!frozen;
     if(direct&&c.speed>100){
       interrupt(r);return "Speed out of range";
     }
@@ -425,6 +428,7 @@
   function begin(){
     warn("");
     if(!window.isSecureContext||!navigator.geolocation){warn("Location needs HTTPS and a supported device.");return;}
+    window.railClient.loadMaps();
     const id=++version;
     open=true;quality="Finding your position";
     try{

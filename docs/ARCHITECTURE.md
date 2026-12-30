@@ -49,3 +49,21 @@ The lab endpoint `/api/predict` can run a synthetic demonstration model. The pas
 ## Important omissions
 
 The tracker displays RailRadar reports for passenger information. RailAI has no access to signalling, interlocking or train controls. The corridor simulator is an abstract single-resource experiment and omits real operational constraints.
+
+## Passenger request path
+
+```mermaid
+flowchart TD
+    A[Web or Android] --> B[FastAPI routes]
+    B --> C[Live cache and quota]
+    B --> D[Historical summaries]
+    C -->|Miss| E[RailRadar adapter]
+    C -->|Hit| F[Freshness check]
+    E --> G[Arrival correction]
+    G --> H[Tracking state]
+    F --> A
+    H --> A
+    D --> A
+```
+
+The provider adapter validates responses in [railradar.py](../src/sentinelx/railradar.py). [live.py](../src/sentinelx/live.py) coordinates quota reservations and state. The [browser client](../public/tracker/client.js) retains at most six historical summaries in memory. Mobile users can view the timetable before loading map dependencies. Opening the map or starting a ride requests the map library. If the map cannot load, the timeline remains usable.

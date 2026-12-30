@@ -127,7 +127,7 @@ async function historyPage() {
   const { readFileSync } = require("node:fs");
   const controls = new Map(), pending = [];
   const element = () => ({
-    value: "", append() {}, replaceChildren() {}, addEventListener() {},
+    value: "", append() {}, replaceChildren() {}, addEventListener() {}, setAttribute() {},
     createTHead: element, createTBody: element, insertRow: element,
   });
   const $ = id => {
@@ -149,6 +149,7 @@ async function historyPage() {
       return new Promise((resolve, reject) => pending.push({ resolve, reject, signal }));
     },
   };
+  runInNewContext(readFileSync(require.resolve("../public/tracker/client.js"),"utf8"),page);
   runInNewContext(readFileSync(require.resolve("../public/tracker/passenger.js"), "utf8"), page);
   $("pastNo").value = "12002";
   await $("showHistory").onclick();
@@ -213,4 +214,15 @@ test("stationary fixes reject a conflicting high speed without adding distance",
  assert.ok(!r.speed);
  tick(r,10,24,120);
  assert.equal(r.speed,86.4);
+});
+
+test("two accurate positions can override a frozen zero without counting noise",()=>{
+  const r=newRide();
+  tick(r,0,0,0,4);
+  tick(r,5,0,80,4);
+  assert.equal(r.source,"Estimated from movement");
+  assert.ok(r.speed>56 && r.speed<60);
+  assert.ok(Math.abs(r.distance-80)<1);
+  tick(r,10,0,82,4);
+  assert.equal(r.speed,0);
 });
