@@ -12,6 +12,7 @@
   };
   let searchSeq = 0,
     historySeq = 0,
+    searchRequest,
     recordsRequest,
     current,
     previousTrip,
@@ -58,8 +59,15 @@
     }
     return r.json();
   }
+  window.cancelSuggestions = () => {
+    clearTimeout(debounce);
+    searchSeq++;
+    searchRequest?.abort();
+    searchRequest = null;
+  };
   window.findService = async (explicit) => {
-    const id = ++searchSeq;
+    window.cancelSuggestions();
+    const id = searchSeq;
     const [q, dest = ""] = $("number")
       .value.trim()
       .split(/\s+to\s+/i);
@@ -70,9 +78,11 @@
       list.replaceChildren();
       return;
     }
+    searchRequest = new AbortController();
     try {
       const r = await readJSON(
         "/api/v7/search?" + new URLSearchParams({ q, destination: dest }),
+        searchRequest.signal,
       );
       if (id !== searchSeq) return;
       list.replaceChildren();
@@ -109,12 +119,14 @@
         );
       hint.hidden = !explicit;
     } catch {
-      if (explicit) notice("Suggestions unavailable. Enter a train number.");
+      if (explicit && id === searchSeq)
+        notice("Suggestions unavailable. Enter a train number.");
+    } finally {
+      if (id === searchSeq) searchRequest = null;
     }
   };
   $("number").addEventListener("input", () => {
-    clearTimeout(debounce);
-    searchSeq++;
+    window.cancelSuggestions();
     $("suggest").hidden = true;
     debounce = setTimeout(() => window.findService(false), 300);
   });
