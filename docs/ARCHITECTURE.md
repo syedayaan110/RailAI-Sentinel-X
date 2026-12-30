@@ -6,7 +6,7 @@ Browser assets in public/tracker and the Android WebView call the same FastAPI a
 
 The first visit fetches a labelled sample. Only a submitted lookup or enabled refresh can use RailRadar. Live API responses are excluded from the service worker. Offline trip saving requires an explicit action. Browser-based ride detection runs locally. The native Android service has its own motion logic and can continue while its foreground notification is active. The optional journal stores local observations and syncs only when the server permits it and the passenger agrees.
 
-The deployment uses Vercel functions and instance-local storage. A persistent PostgreSQL store is supported but was not provisioned. See [API](API_REFERENCE.md), [database and training](DATASETS.md) and [journal controls](CONTRIBUTIONS.md).
+The Vercel deployment saves tracking state in a private Blob snapshot. The server restores the snapshot into SQLite for each transaction and saves changes conditionally. Concurrent writes with a stale version fail. A dedicated PostgreSQL database takes precedence when configured. The passenger journal has a separate storage policy. See [API](API_REFERENCE.md), [database and training](DATASETS.md) and [journal controls](CONTRIBUTIONS.md).
 
 ## Research lab
 

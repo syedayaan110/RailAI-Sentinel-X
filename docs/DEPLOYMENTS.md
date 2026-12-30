@@ -1,5 +1,11 @@
 # Vercel deployment register
 
+## Passenger update · 30 December 2026
+
+[Version 7.0.1](https://github.com/syedayaan110/RailAI-Sentinel-X/tree/99b5397e01756806b9a548c467867453233195c4) uses private Vercel Blob snapshots on the [public tracker](https://railai-sentinel-x.vercel.app/). Separate [storage checks](https://railai-sentinel-x.vercel.app/api/live/storage) returned `private-blob` and `verified: true`. The [live configuration](https://railai-sentinel-x.vercel.app/api/live/config) reported a configured provider and 300-second refresh interval. These checks consume no live train quota. Research uploads remain off. The [Android preview](../mobile/android/README.md) installs alongside 7.0.
+
+For a rollback, check the [store selection and quota rules](TRACKER.md#storage-and-budget) before resuming traffic. An older version that lacks snapshot support can start with empty counters.
+
 ## Passenger release · 21 December 2026
 
 Use [the permanent domain](https://railai-sentinel-x.vercel.app/) for the latest build. The first 7.0 production snapshot is pinned below for comparison. The previous functioning lab snapshot was left intact.
@@ -14,7 +20,7 @@ The provider-enabled preview and production returned a fresh RailRadar report fo
 
 The project uses the FastAPI preset. A static-only build can pass a homepage check while API routes fail. Check [/api/v7/model](https://railai-sentinel-x.vercel.app/api/v7/model), [/api/live/config](https://railai-sentinel-x.vercel.app/api/live/config), [a history query](https://railai-sentinel-x.vercel.app/api/v7/history?train=12002&station=LAR) and the live form. The environment field in /api/health describes the lab. The next_halt field describes the passenger model.
 
-Keep provider credentials in the Vercel environment. A deployment preview without its own key cannot look up live reports. Production uses temporary instance storage and research uploads are off. No 24-hour availability commitment or durable shared learning is implied. Revert to a previously verified deployment through Vercel if the live API or static assets regress. Recheck secrets, cache state and schema compatibility before switching.
+Keep provider credentials in the Vercel environment. A deployment preview without its own key cannot look up live reports. The initial 7.0 deployment used temporary instance storage with research uploads off. No 24-hour availability commitment or durable shared learning is implied. Revert to a previously verified deployment through Vercel if the live API or static assets regress. Recheck secrets, cache state and schema compatibility before switching.
 
 ## Previous lab releases
 
