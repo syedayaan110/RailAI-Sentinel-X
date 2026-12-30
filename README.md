@@ -2,7 +2,7 @@
 
 [Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.1-preview1/RailAI-7.0.1-Android.apk) · [7.0.1 release and checksum](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.1-preview1) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
 
-[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) · [![Python coverage gate](https://img.shields.io/badge/Python_coverage_gate-90%25-087f8c)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
+[![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) · [![Python coverage gate](https://img.shields.io/badge/Python_coverage_gate-95%25-087f8c)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
 If a train leaves a station 20 minutes late, will it still be 20 minutes late at the next stop? RailAI lets you compare the latest reported delay with a forecast for the next arrival. You can also follow the train on a map, check past journeys and measure speed from your phone. The website and Android preview share the same passenger dashboard.
 
@@ -23,7 +23,7 @@ The pilot shares a limited RailRadar free account. Automatic refresh is optional
 
 ## What the predictions mean
 
-The main arrival time uses the live report when available. A separate LightGBM estimate predicts the next scheduled stop after a confirmed departure. It learns how much delay tends to change on a leg. Its six inputs are departure delay, scheduled travel minutes, distance, hour, weekday and month. A separate online correction can learn from later reported arrivals on revisited journeys. The public tracker saves the cache, quota counters and arrival statistics in a private snapshot. Check [storage status](https://railai-sentinel-x.vercel.app/api/live/storage) or read the [limits](docs/TRACKER.md#storage-and-budget).
+The main arrival time uses the live report when available. A separate LightGBM estimate predicts the next scheduled stop after a confirmed departure. It learns how much delay tends to change on a leg. Its six inputs are departure delay, scheduled travel minutes, distance, hour, weekday and month. A separate correction learns from later reported arrivals on revisited journeys. The [accuracy report](https://railai-sentinel-x.vercel.app/api/v7/live/accuracy) compares the same stops before and after correction. It requires at least 20 recent checks and lower error over both the last 50 and the full history. The public tracker saves the cache, quota counters and arrival statistics in a private snapshot. Check [storage status](https://railai-sentinel-x.vercel.app/api/live/storage) or read the [limits](docs/TRACKER.md#storage-and-budget).
 
 | Historical comparison on 185,240 next stops in 2026 | Mean absolute error |
 | --- | ---: |

@@ -133,3 +133,18 @@ def test_cli_reports_parseable_reproducible_results(command, capsys, monkeypatch
         assert report == json.loads(json.dumps(simulate(random_scenario(17))))
     else:
         assert report["detected_at"] is not None
+
+
+def test_sensor_rejections_and_eta_timezone():
+    from datetime import datetime
+
+    from sentinelx.fusion import fuse_readings
+    from sentinelx.service import _eta_window
+
+    readings = [
+        dict(source="test", speed_kmh=v, age_min=a, confidence=c)
+        for v, a, c in [(12, -1, 1), (30, 0, 0), (0, 1, 1), (100, 1, 1)]
+    ]
+    result = fuse_readings(readings)
+    assert result["status"] == "all_readings_rejected" and len(result["rejected"]) == 4
+    assert _eta_window(datetime(2026, 7, 1), 1, 2, 3)["median"] == "2026-07-01T00:02:00+00:00"

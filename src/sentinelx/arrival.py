@@ -28,7 +28,34 @@ def _learn(model, saved, arrival):
     model["rhs"] = (np.asarray(model["rhs"]) + x * np.clip(error, -30, 30)).tolist()
     model["count"] += 1
     model["base_error"] += abs(error)
-    model["model_error"] += abs(error - saved["correction"])
+    candidate = abs(error - saved["correction"])
+    model["model_error"] += candidate
+    recent = model.setdefault("recent", [])
+    recent.append([abs(error), candidate])
+    del recent[:-50]
+
+
+def scorecard(model: dict | None) -> dict:
+    """Compare both estimates on the same first forecast for each observed stop."""
+    if model is None:
+        model = _empty()
+    n = model["count"]
+    recent = model.get("recent", [])
+    count = len(recent)
+    base = sum(row[0] for row in recent)
+    candidate = sum(row[1] for row in recent)
+    return {
+        "count": n,
+        "enabled": n >= 20
+        and count >= 20
+        and model["model_error"] < model["base_error"]
+        and candidate < base,
+        "baseline_mae": round(model["base_error"] / n, 2) if n else None,
+        "candidate_mae": round(model["model_error"] / n, 2) if n else None,
+        "recent_count": count,
+        "recent_baseline_mae": round(base / count, 2) if count else None,
+        "recent_candidate_mae": round(candidate / count, 2) if count else None,
+    }
 
 
 def annotate(store, trip, now):
@@ -61,9 +88,10 @@ def annotate(store, trip, now):
                 _learn(model, saved, observed)
                 history[stop_id(stop)] = {"scored": True}
 
-    n = model["count"]
+    report = scorecard(model)
     weights = np.linalg.solve(model["gram"], model["rhs"])
-    enabled = n >= 20 and model["model_error"] < model["base_error"]
+    enabled = report["enabled"]
+    last_eta = now
     delay = trip.delayMinutes
     if delay is None and trip.currentLocation:
         delay = trip.currentLocation.delayMinutes
@@ -81,10 +109,13 @@ def annotate(store, trip, now):
         else:
             continue
         horizon = (base - now).total_seconds() / 60
-        if horizon <= 0:
+        if horizon <= 0 or base <= last_eta:
             continue
         x = _features(horizon, delay or 0, provider)
         adjustment = round(max(-min(15, horizon / 2), min(15, float(weights @ x))), 2)
+        if base + timedelta(minutes=adjustment) <= last_eta:
+            adjustment = 0
+        last_eta = base + timedelta(minutes=adjustment if enabled else 0)
         history.setdefault(
             stop_id(stop),
             {
@@ -96,19 +127,13 @@ def annotate(store, trip, now):
             },
         )
         stop.forecast = {
-            "eta": base + timedelta(minutes=adjustment if enabled else 0),
+            "eta": last_eta,
             "baseline": base,
             "method": "RailRadar" if provider else "Current delay",
             "adjusted": enabled,
         }
     if history:
         store.put(run, history, ttl=10 * 86400)
-    if n:
+    if report["count"]:
         store.put("model", model)
-    return {
-        "fresh": fresh,
-        "count": n,
-        "enabled": enabled,
-        "baseline_mae": round(model["base_error"] / n, 2) if n else None,
-        "candidate_mae": round(model["model_error"] / n, 2) if n else None,
-    }
+    return {"fresh": fresh, **report}

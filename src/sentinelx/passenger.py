@@ -188,7 +188,7 @@ def next_prediction(trip, fresh):
         "previous": a.stationCode,
         "next": b.stationCode,
         "eta": times[0].isoformat(),
-        "earliest": times[1].isoformat(),
+        "earliest": max(a.actualDeparture, times[1]).isoformat(),
         "latest": times[2].isoformat(),
     }
 
@@ -215,8 +215,9 @@ def history(train: Train, station: Code | None = None):
         raise HTTPException(
             404, "No archived summary for this train. Live lookup remains available."
         )
+    directory = names()
     stops = {
-        code: {**v, "name": names().get(code, code)}
+        code: {**v, "name": directory.get(code, code), "platform_signal": platform_signal(v)}
         for code, v in item["stops"].items()
         if not station or station.upper() == code
     }
@@ -269,13 +270,37 @@ def station_history(station: Code, previous: Code | None = None):
     }
 
 
+def platform_signal(stop: dict) -> dict:
+    """Conservative historical summary. Withhold a favorite for sparse or divided records."""
+    n = stop["pf_count"]
+    ranked = sorted(stop["platforms"].items(), key=lambda item: (-item[1], item[0]))
+    if n < 20 or not ranked:
+        return {"status": "limited", "favorite": None}
+    key, count = ranked[0]
+    # Wilson lower bound on the recorded fraction, not a probability for a future trip.
+    share = count / n
+    z = 1.96
+    low = (share + z * z / (2 * n) - z * math.sqrt((share * (1 - share) + z * z / (4 * n)) / n)) / (
+        1 + z * z / n
+    )
+    return {
+        "status": "consistent" if low > 0.5 else "mixed",
+        "favorite": key if low > 0.5 else None,
+        "lower_bound": round(low, 4),
+    }
+
+
 @router.get("/platform")
 def platform(train: Train, station: Code):
     s = history(train, station)["stops"][station.upper()]
     n = s["pf_count"]
     return dict(
         observations=n,
-        ranked=[dict(platform=k, share=round(v / n, 4), count=v) for k, v in s["platforms"].items()]
+        signal=s["platform_signal"],
+        ranked=[
+            dict(platform=k, share=round(v / n, 4), count=v)
+            for k, v in sorted(s["platforms"].items(), key=lambda item: (-item[1], item[0]))
+        ]
         if n >= 20
         else [],
         last=s["last"],

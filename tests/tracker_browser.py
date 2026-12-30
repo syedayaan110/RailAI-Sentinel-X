@@ -19,14 +19,17 @@ def exercise(browser, width, motion):
     problems = []
     page.on("pageerror", lambda error: problems.append(str(error)))
     searches = []
+    maps = []
 
     def serve(route):
         url = urlsplit(route.request.url)
+        if url.hostname == "unpkg.com":
+            maps.append(url.path)
         if url.hostname != "tracker.test":
             return route.abort()
-        if url.path == "/api/live/config":
+        if url.path == "/api/v7/live/config":
             return route.fulfill(json={"configured": True, "storage": "private-blob"})
-        if url.path == "/api/live/track":
+        if url.path == "/api/v7/live/track":
             return route.fulfill(status=503, json={"detail": "Test outage."})
         if url.path == "/api/v7/search":
             searches.append(url.query)
@@ -68,6 +71,12 @@ def exercise(browser, width, motion):
     assert "Test outage" in page.inner_text("#message")
     assert not page.get_attribute("#lookup", "aria-busy")
     assert page.is_enabled("#track") and page.inner_text("#badge") == "12002"
+    if width < 760:
+        assert not maps
+        page.click("#mapTab")
+    page.wait_for_selector("#map p")
+    assert len(maps) == 2
+    assert "unavailable" in page.inner_text("#map")
     assert not problems, problems
     print("PASS tracker, motion, suggestions and failed lookup recovery", width, motion)
     page.close()

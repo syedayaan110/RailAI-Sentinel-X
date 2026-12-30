@@ -1,119 +1,20 @@
-"""RailRadar v1 adapter. One user-initiated lookup, including the map and halts."""
+"""HTTP routes and quota reservations for on-demand train lookups."""
 
 import os
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
-import httpx
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat, ValidationError
 
-from .arrival import annotate
+from .arrival import annotate, scorecard
 from .live_store import storage_mode, transaction
 from .passenger import next_prediction
+from .railradar import Query, fetch_trip
+from .railradar import Trip as Trip
 
-router = APIRouter(prefix="/api/live", tags=["Train tracker"])
+router = APIRouter(prefix="/live", tags=["Train tracker"])
 IST = timezone(timedelta(hours=5, minutes=30))
 CACHE_SECONDS = 300
 REQUEST_LIMIT = 480
-
-
-class Query(BaseModel, extra="forbid"):
-    number: str = Field(pattern=r"^[0-9]{5,6}$")
-    start: date | None = None
-
-
-class Coordinates(BaseModel):
-    lat: FiniteFloat = Field(ge=-90, le=90)
-    lng: FiniteFloat = Field(ge=-180, le=180)
-
-
-class Location(BaseModel):
-    stationCode: str
-    stationName: str | None = None
-    status: str
-    coordinates: Coordinates | None = None
-    speedKmh: FiniteFloat | None = None
-    delayMinutes: int | None = None
-    distanceFromOriginKm: FiniteFloat | None = None
-
-
-class Halt(BaseModel):
-    sequence: FiniteFloat
-    stationCode: str
-    stationName: str
-    isHalt: bool
-    status: str
-    scheduledArrival: AwareDatetime | None = None
-    scheduledDeparture: AwareDatetime | None = None
-    actualArrival: AwareDatetime | None = None
-    actualDeparture: AwareDatetime | None = None
-    provenance: str | None = None
-    platform: str | None = None
-    distance: FiniteFloat | None = None
-    lat: FiniteFloat | None = None
-    lng: FiniteFloat | None = None
-    forecast: dict | None = None
-
-
-class Geometry(BaseModel):
-    coordinates: list[tuple[FiniteFloat, FiniteFloat]] | None = None
-
-
-class Notice(BaseModel):
-    message: str
-
-
-class Trip(BaseModel):
-    trainNumber: str
-    trainName: str
-    startDate: date
-    lastUpdatedAt: AwareDatetime | None = None
-    status: str
-    isLive: bool
-    trackingMode: str
-    delayMinutes: int | None = None
-    currentLocation: Location | None = None
-    route: list[Halt]
-    geometry: Geometry | None = None
-    exceptions: list[Notice] | None = None
-
-
-def fetch_trip(query, token):
-    params = {"includeCoordinates": "true", "geometry": "true", "format": "coordinates"}
-    if query.start:
-        params["date"] = query.start.isoformat()
-    try:
-        response = httpx.get(
-            f"https://api.railradar.in/v1/trains/{query.number}/live",
-            params=params,
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=10,
-        )
-        errors = {
-            400: (422, "Check the train number and departure date."),
-            401: (503, "RailRadar credentials need attention."),
-            403: (403, "RailRadar did not allow this lookup. Check the date and plan."),
-            404: (404, "Train not found. Check the train number."),
-            422: (422, "This train does not run on that departure date."),
-            429: (429, "RailRadar request limit reached. Try again later."),
-        }
-        if response.status_code in errors:
-            raise HTTPException(*errors[response.status_code])
-        response.raise_for_status()
-        body = response.json()
-        if not isinstance(body, dict) or body.get("success") is not True:
-            raise ValueError
-        trip = Trip.model_validate(body.get("data"))
-        if trip.trainNumber != query.number or (query.start and trip.startDate != query.start):
-            raise ValueError
-        trip.route.sort(key=lambda stop: stop.sequence)
-        for stop in trip.route:
-            stop.forecast = None
-        return trip
-    except httpx.TimeoutException as exc:
-        raise HTTPException(504, "RailRadar timed out. Try again shortly.") from exc
-    except (httpx.HTTPError, ValueError, ValidationError) as exc:
-        raise HTTPException(502, "No usable report from RailRadar. Try again later.") from exc
 
 
 @router.get("/storage")
@@ -153,6 +54,14 @@ def reserve(cache: str) -> dict | None:
     return None
 
 
+@router.get("/accuracy")
+def accuracy(response: Response):
+    """Observed arrival errors only. No train queries, credentials or location history."""
+    response.headers["Cache-Control"] = "private, no-store"
+    with transaction() as state:
+        return scorecard(state.get("model"))
+
+
 @router.post("/track")
 def track(query: Query, response: Response):
     response.headers["Cache-Control"] = "private, no-store"
@@ -164,6 +73,14 @@ def track(query: Query, response: Response):
     cache = f"trip:{query.number}:{query.start}"
     cached = reserve(cache)
     if cached:
+        # A report near the freshness cutoff can expire during the five minute cache.
+        report = cached["trip"]
+        updated = report.get("lastUpdatedAt")
+        if updated and (datetime.now(IST) - datetime.fromisoformat(updated)).total_seconds() > 900:
+            cached["learning"]["fresh"] = False
+            cached["arrival_model"] = None
+            for stop in report["route"]:
+                stop["forecast"] = None
         return cached
     try:
         trip = fetch_trip(query, token)

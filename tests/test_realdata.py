@@ -116,3 +116,37 @@ def test_data_inspection_cli_counts_rows(tmp_path, monkeypatch, capsys):
     main()
     manifest = json.loads(capsys.readouterr().out)
     assert manifest["valid_numeric_target_rows"] == 164
+
+
+def test_readers_and_cli_inspect(tmp_path, monkeypatch, capsys):
+    import sys
+
+    from sentinelx import realdata
+
+    path = tmp_path / "data.zip"
+    with zipfile.ZipFile(path, "w") as bundle:
+        bundle.writestr("tables/", "")
+        bundle.writestr("tables/context.tsv", "id\tname\n7\tcafé\n".encode("latin1"))
+        bundle.writestr("tables/broken.csv", b"")
+    manifest, _ = inspect_archive(path)
+    assert manifest["members"][0]["columns"] == ["id", "name"]
+    assert manifest["members"][1]["status"] == "read_error"
+    with pytest.raises(ValueError, match="fully read"):
+        train_archive(path, tmp_path)
+    monkeypatch.setattr(sys, "argv", ["sentinelx-data", "inspect", str(path)])
+    realdata.main()
+    assert "archive_sha256" in capsys.readouterr().out
+    monkeypatch.setattr(realdata, "MAX_ARCHIVE_MEMBERS", 1)
+    with pytest.raises(ValueError, match="members"):
+        inspect_archive(path)
+    monkeypatch.setattr(realdata, "MAX_ARCHIVE_MEMBERS", 99)
+    monkeypatch.setattr(realdata, "MAX_UNCOMPRESSED_BYTES", 1)
+    with pytest.raises(ValueError, match="expands"):
+        inspect_archive(path)
+
+
+def test_training_input_failures(tmp_path):
+    with pytest.raises(ValueError, match="readable"):
+        inspect_archive(tmp_path / "missing.zip")
+    with pytest.raises(ValueError, match="calibration_fraction"):
+        train_archive(tmp_path / "missing.zip", tmp_path, 0.8)

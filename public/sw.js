@@ -1,10 +1,11 @@
-const VERSION = "railai-passenger-v7.0.1-r6";
+const VERSION = "railai-passenger-v7.0.1-r7";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
   ...[
     "tracker.css",
     "tracker.js",
+    "client.js",
     "onboard.css",
     "onboard.js",
     "passenger.css",
@@ -27,9 +28,6 @@ self.addEventListener("install", (event) =>
     (async () => {
       const cache = await caches.open(VERSION);
       await cache.addAll(SHELL);
-      await Promise.allSettled(
-        LEAFLET.map((url) => cache.add(new Request(url, { mode: "cors" }))),
-      );
       await self.skipWaiting();
     })(),
   ),
@@ -49,6 +47,8 @@ self.addEventListener("fetch", (event) => {
     u = new URL(r.url);
   if (
     r.method !== "GET" ||
+    r.headers.has("authorization") ||
+    u.search ||
     !(
       (u.origin === location.origin && SHELL.includes(u.pathname)) ||
       LEAFLET.includes(r.url)
