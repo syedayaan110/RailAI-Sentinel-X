@@ -54,6 +54,8 @@ def exercise(browser, width, motion):
     page.goto("https://tracker.test/")
     page.wait_for_selector("#stations .stop.next")
     assert page.inner_text("#badge") == "12002"
+    flag = page.get_by_role("img", name="Flag of India")
+    assert flag.is_visible() and flag.evaluate("(img) => img.naturalWidth > 0")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("#stations .stop.next").count() == 1
     cue = page.locator("#stations .stop.next").evaluate(

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <title>Flag of India</title>
+  <path fill="#ff9933" d="M0 0h900v200H0z"/>
+  <path fill="#fff" d="M0 200h900v200H0z"/>
+  <path fill="#138808" d="M0 400h900v200H0z"/>
+  <g id="ashoka-chakra" transform="translate(450 300)" fill="#000080">
+    <circle r="91" fill="none" stroke="#000080" stroke-width="12"/>
+    <circle r="16"/>
+    <defs>
+      <g id="spoke">
+        <path d="M0 -15 -3.3 -36 0 -87 3.3 -36Z"/>
+        <circle cy="-85" r="3.6" transform="rotate(7.5)"/>
+      </g>
+    </defs>
+    <use href="#spoke" transform="rotate(0)"/>
+    <use href="#spoke" transform="rotate(15)"/>
+    <use href="#spoke" transform="rotate(30)"/>
+    <use href="#spoke" transform="rotate(45)"/>
+    <use href="#spoke" transform="rotate(60)"/>
+    <use href="#spoke" transform="rotate(75)"/>
+    <use href="#spoke" transform="rotate(90)"/>
+    <use href="#spoke" transform="rotate(105)"/>
+    <use href="#spoke" transform="rotate(120)"/>
+    <use href="#spoke" transform="rotate(135)"/>
+    <use href="#spoke" transform="rotate(150)"/>
+    <use href="#spoke" transform="rotate(165)"/>
+    <use href="#spoke" transform="rotate(180)"/>
+    <use href="#spoke" transform="rotate(195)"/>
+    <use href="#spoke" transform="rotate(210)"/>
+    <use href="#spoke" transform="rotate(225)"/>
+    <use href="#spoke" transform="rotate(240)"/>
+    <use href="#spoke" transform="rotate(255)"/>
+    <use href="#spoke" transform="rotate(270)"/>
+    <use href="#spoke" transform="rotate(285)"/>
+    <use href="#spoke" transform="rotate(300)"/>
+    <use href="#spoke" transform="rotate(315)"/>
+    <use href="#spoke" transform="rotate(330)"/>
+    <use href="#spoke" transform="rotate(345)"/>
+  </g>
+</svg>

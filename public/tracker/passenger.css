@@ -224,6 +224,10 @@ body.dark {
   #clock {
     display: none;
   }
+  .local-time img {
+    width: 36px;
+    height: 24px;
+  }
   .prefs {
     gap: 4px;
   }
@@ -231,10 +235,15 @@ body.dark {
 @media (max-width: 760px) {
   .top {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr auto;
     grid-template-rows: 54px 38px;
     height: auto;
     gap: 0;
+  }
+  .local-time {
+    grid-column: 2;
+    grid-row: 1;
+    margin-left: 12px;
   }
   nav {
     grid-column: 1/-1;

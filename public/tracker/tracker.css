@@ -145,20 +145,16 @@ nav a:last-child span {
   color: var(--teal);
   border-color: var(--teal);
 }
-#clock {
+.local-time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 600;
 }
-#clock:before {
-  content: "";
-  display: inline-block;
-  width: 19px;
-  height: 13px;
-  background: linear-gradient(#f0973d 33%, #fff 33%, #fff 66%, #219757 66%);
-  box-shadow: 0 0 0 1px #dde2e7;
-  border-radius: 2px;
-  margin-right: 10px;
-  vertical-align: -1px;
+.local-time img {
+  box-shadow: 0 0 0 1px rgb(15 45 55 / 12%);
 }
 .hero {
   background: #063d42 url(express.svg) no-repeat right bottom/auto 100%;

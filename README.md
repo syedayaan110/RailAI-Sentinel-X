@@ -6,7 +6,7 @@
 
 If a train leaves a station 20 minutes late, will it still be 20 minutes late at the next stop? RailAI lets you compare the latest reported delay with a forecast for the next arrival. You can also follow the train on a map, check past journeys and measure speed from your phone. The website and Android preview share the same passenger dashboard.
 
-![Production tracker with a Kerala Express report on 21 December 2026](assets/kerala.jpg)
+![RailAI tracker with the Indian flag and the archived Kerala Express report from 21 December 2026](assets/kerala.jpg?v=2)
 
 ## Try it without a live lookup
 
