@@ -1,6 +1,3 @@
-html {
-  scroll-padding-top: 12px;
-}
 #lookup label:first-child {
   flex: 1.22;
 }
@@ -187,7 +184,7 @@ body.dark {
   --ink: #ecf7f6;
   --soft: #193b40;
   --muted: #b5c9cc;
-  background: #0c222b;
+  background: #081923;
 }
 .dark :is(header, .panel, .strip, dialog, .round, .columns) {
   background: #152e36;
@@ -201,7 +198,7 @@ body.dark {
 .dark .late {
   color: #ffba67;
 }
-.dark :is(#lookup, #suggest, .leaflet-container, .hero) {
+.dark :is(#lookup, #suggest, .leaflet-container) {
   --ink: #112e37;
   --teal: #05786f;
   --muted: #51676f;
@@ -302,5 +299,739 @@ body.dark {
   .tools button,
   .tools a {
     padding: 0 8px;
+  }
+}
+/* Keep the report, last known position and next arrival together. */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 1px 0 #16333e13;
+}
+html {
+  scroll-padding-top: 86px;
+}
+.brand .logo {
+  background: linear-gradient(140deg, #0c9990, #005454);
+}
+.prefs button {
+  border-radius: 10px;
+}
+.prefs button:hover,
+.round:hover {
+  background: var(--soft);
+}
+#language {
+  padding-inline: 6px;
+}
+#theme svg {
+  width: 21px;
+  height: 21px;
+}
+.local-time {
+  font-variant-numeric: tabular-nums;
+}
+.hero {
+  color-scheme: light;
+}
+.dark .hero {
+  color-scheme: dark;
+  background-color: #091c2a;
+}
+.hero h1 {
+  letter-spacing: -0.047em;
+}
+#lookup {
+  box-shadow: 0 7px 22px #021d2852;
+}
+#lookup input::placeholder {
+  font-size: 14px;
+}
+#lookup .primary {
+  background: linear-gradient(120deg, #ffd080, #ffad39);
+}
+#lookup .primary:hover {
+  box-shadow: 0 4px 10px #cb740435;
+}
+#suggest {
+  width: min(650px, 100%);
+  max-height: 285px;
+  overflow: auto;
+}
+#suggest button {
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 9px;
+}
+#suggest button:hover {
+  background: #e9f8f5;
+  color: #055854;
+}
+.ticket {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 26px #07242f08;
+  overflow: hidden;
+}
+.dark .ticket {
+  background: #122b36;
+}
+.ticket .summary {
+  margin: 0;
+  padding: 22px 26px 0;
+}
+.ticket .control {
+  gap: 10px;
+}
+.ticket .control > div {
+  margin-right: 6px;
+}
+#badge {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.025em;
+}
+#mode {
+  font-size: 12px;
+}
+#mode:not(.live) {
+  background: #edf0f7;
+  color: #42516a;
+}
+.dark #mode {
+  background: #284652;
+  color: #ecf5fd;
+}
+.dark #mode.live {
+  background: #15483e;
+  color: #9effda;
+}
+.round {
+  color: var(--teal);
+  flex: none;
+}
+#copyStatus:not(:empty) {
+  position: fixed;
+  z-index: 11;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 90vw;
+  padding: 12px 20px;
+  background: #11383b;
+  color: white;
+  box-shadow: 0 6px 30px #071b2660;
+  border: 1px solid #6fe1cd;
+  border-radius: 14px;
+}
+.route-strip {
+  padding: 17px 26px 0;
+}
+.route-codes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.055em;
+  color: var(--teal);
+}
+#routeDetails {
+  font-weight: 550;
+  letter-spacing: 0;
+  color: var(--muted);
+  text-align: center;
+}
+.rail {
+  position: relative;
+  height: 4px;
+  margin: 16px 6px 25px;
+  border-radius: 5px;
+  background: #d6e4e6;
+}
+.dark .rail {
+  background: #42616c;
+}
+.travelled {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0c9286, var(--teal));
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+  border-radius: inherit;
+}
+#railStops i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border: 2px solid #a0b9bd;
+  background: white;
+  border-radius: 50%;
+}
+#railStops i:first-child,
+#railStops i:last-child {
+  width: 13px;
+  height: 13px;
+  border-width: 3px;
+}
+#railStops .reached {
+  border-color: var(--teal);
+  background: var(--teal);
+}
+.train-token {
+  position: absolute;
+  left: clamp(10px, calc(var(--progress) * 100%), calc(100% - 10px));
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  color: #fff;
+  background: #08675f;
+  border: 2px solid white;
+  box-shadow: 0 2px 5px #00363144;
+  transform: translate(-50%, -50%);
+}
+.train-token svg {
+  width: 19px;
+  height: 19px;
+}
+.ticket .strip {
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(110deg, #f6fbfa, #fcfdfd);
+  box-shadow: none;
+}
+.dark .ticket .strip {
+  background: #0f2631;
+}
+.ticket .summary:has(+ [hidden]) {
+  padding-bottom: 18px;
+}
+.ticket .strip small {
+  font-size: 13px;
+}
+.ticket .strip b {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+#board .grid {
+  align-items: stretch;
+}
+.timeline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.timeline .note {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+}
+.timeline h3 {
+  gap: 8px;
+  min-height: 64px;
+  padding-block: 12px;
+}
+#count {
+  margin: 0;
+  font-size: 12px;
+}
+#findStop {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teal);
+  background: var(--soft);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 8px;
+  margin-left: auto;
+  width: min(45%, 190px);
+  min-width: 0;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#findStop option {
+  background: #fff;
+  color: #112e37;
+}
+#stopInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  gap: 8px;
+  font-size: 14px;
+  background: var(--soft);
+  border-top: 1px solid var(--line);
+}
+#resetStop {
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  font-size: 24px;
+}
+#stations {
+  scroll-padding-block: 12px;
+}
+.stop:focus-visible {
+  outline-offset: -3px;
+}
+.stop.selected {
+  background: var(--soft);
+}
+#map .map-note {
+  font-size: 13px;
+  margin: 0;
+  font-weight: 600;
+  padding: 12px 18px;
+}
+.fallback-route {
+  height: calc(100% - 44px);
+  overflow: auto;
+  position: relative;
+  background: #f6faf9;
+}
+.fallback-stop {
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  padding: 11px 22px;
+  gap: 10px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-size: 14px;
+}
+.fallback-stop strong {
+  color: var(--teal);
+}
+.fallback-stop.upcoming,
+.fallback-stop:hover,
+.fallback-stop[aria-pressed="true"] {
+  background: var(--soft);
+}
+.dark .fallback-route {
+  background: #112732;
+}
+.dark #map:not(.leaflet-container) {
+  background: #193943;
+}
+#map .leaflet-popup-content {
+  color: #112e37;
+}
+#map .leaflet-popup-content small {
+  color: #435961;
+}
+#map .leaflet-control-zoom {
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #132e3740;
+}
+#map .leaflet-tooltip {
+  border: 1px solid #ffffff;
+}
+#map .leaflet-control-zoom a {
+  color: #005d57;
+}
+#map .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+}
+#trend {
+  display: flex;
+  align-items: end;
+  margin: 14px 0;
+  gap: 10px;
+}
+#trend div {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#trend span {
+  display: block;
+  margin: 4px auto;
+  width: 75%;
+  max-width: 44px;
+  border-radius: 5px 5px 1px 1px;
+  background: var(--teal);
+  transform-origin: bottom;
+}
+#trend .behind {
+  background: #e68b35;
+}
+#trend small {
+  font-weight: 600;
+  font-size: 11px;
+  margin: 0;
+}
+#historyBody[aria-busy="true"] {
+  min-height: 70px;
+  border-radius: 10px;
+  background: linear-gradient(
+    105deg,
+    var(--soft) 30%,
+    var(--line) 48%,
+    var(--soft) 65%
+  );
+  background-size: 250% 100%;
+}
+#onboard {
+  box-shadow: 0 3px 12px #14344305;
+}
+#past h3,
+.insight h3 {
+  font-size: 18px;
+}
+footer .tools {
+  gap: 6px;
+}
+html[lang="hi"] nav {
+  font-size: 16px;
+}
+@media (min-width: 961px) and (max-width: 1260px) {
+  .hero {
+    background-position: calc(100% + 6vw) bottom;
+  }
+}
+@media (max-width: 1150px) {
+  #findStop {
+    width: 40%;
+  }
+}
+@media (max-width: 960px) {
+  #count {
+    display: none;
+  }
+  .ticket .summary {
+    padding: 18px 18px 0;
+  }
+  .route-strip {
+    padding-inline: 18px;
+  }
+  .ticket .title {
+    gap: 8px;
+  }
+  .ticket h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 760px) {
+  html {
+    scroll-padding-top: 101px;
+  }
+  .ticket {
+    margin-top: 14px;
+    border-radius: 16px;
+  }
+  .ticket .summary {
+    padding: 14px 14px 0;
+    gap: 12px;
+  }
+  .ticket h2 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .ticket .control {
+    gap: 6px;
+  }
+  .ticket .control > div {
+    margin-right: auto;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+  }
+  .ticket .round {
+    width: 36px;
+    height: 36px;
+  }
+  #mode,
+  #stamp {
+    font-size: 11px;
+  }
+  .route-strip {
+    padding: 12px 15px 0;
+  }
+  .rail {
+    margin: 14px 5px 21px;
+  }
+  .route-codes {
+    font-size: 11px;
+  }
+  .train-token {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+  .ticket .strip b {
+    font-size: 16px;
+  }
+  .ticket .strip small {
+    font-size: 12px;
+  }
+  .ticket .strip > div {
+    padding: 12px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: #deeaeb;
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .dark .tabs {
+    background: #09212b;
+  }
+  .tabs button {
+    justify-content: center;
+    border: 0;
+    border-radius: 9px;
+  }
+  .tabs [aria-pressed="true"] {
+    background: white;
+    box-shadow: 0 2px 5px #062b3420;
+  }
+  .dark .tabs [aria-pressed="true"] {
+    background: #224451;
+  }
+  #findStop {
+    width: 48%;
+    min-height: 38px;
+  }
+  .timeline h3 {
+    min-height: 58px;
+    padding-block: 9px;
+  }
+  #stopTimes {
+    font-size: 12px;
+  }
+  .fallback-stop {
+    font-size: 13px;
+    padding-inline: 12px;
+    grid-template-columns: 53px 1fr auto;
+  }
+  .dark .hero {
+    background-image:
+      linear-gradient(90deg, #091c2a 0%, transparent 55%), url(express.svg);
+  }
+  #lookup input::placeholder {
+    font-size: 12px;
+  }
+  #trend {
+    gap: 5px;
+  }
+  #trend small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 400px) {
+  .ticket .title {
+    gap: 5px;
+  }
+  .ticket h2 {
+    font-size: 16px;
+  }
+  #badge {
+    font-size: 12px;
+  }
+  #endpoints {
+    font-size: 12px;
+  }
+  #lookup input::placeholder {
+    font-size: 11px;
+  }
+  #trend small {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  @keyframes lift {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes sweep {
+    to {
+      background-position: -160% 0;
+    }
+  }
+  @keyframes route-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes mark-in {
+    from {
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 0;
+    }
+    to {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes gentle-turn {
+    from {
+      opacity: 0.1;
+      transform: rotate(-90deg);
+    }
+  }
+  .ticket .travelled {
+    animation: route-in 0.65s ease-out both;
+  }
+  .train-token {
+    animation: mark-in 0.38s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.35) both;
+  }
+  #trend span {
+    animation: grow 0.6s ease-out both;
+  }
+  .panel:not(.mapPanel),
+  #onboard,
+  #stopInfo:not([hidden]),
+  dialog[open],
+  #copyStatus:not(:empty),
+  #ride-panel:not([hidden]),
+  #mapTab[aria-pressed="true"],
+  .mapPanel .caption {
+    animation: lift 0.32s ease-out both;
+  }
+  #historyBody[aria-busy="true"] {
+    animation: sweep 1.25s ease-in-out infinite;
+  }
+  .ride-head .ride-icon,
+  .prefs button,
+  .action,
+  .tools button,
+  #findStop,
+  #ride-start,
+  #ride-progress,
+  .tabs button,
+  #theme svg {
+    transition:
+      transform 0.22s,
+      background-color 0.2s,
+      stroke-dasharray 0.42s;
+  }
+  #theme[aria-pressed="true"] svg {
+    animation: gentle-turn 0.35s ease-out;
+  }
+  #onboard:hover .ride-icon {
+    transform: rotate(-12deg);
+  }
+  .prefs button:active,
+  .action:active,
+  .tools button:active,
+  #ride-start:active {
+    transform: scale(0.96);
+  }
+  .ride-display {
+    animation: lift 0.35s ease-out both;
+  }
+  @media (hover: hover) {
+    .primary:hover,
+    .round:hover,
+    #ride-start:hover {
+      transform: translateY(-2px);
+    }
+    .prefs button:hover svg {
+      transform: scale(1.08);
+    }
+  }
+}
+#diagramToggle {
+  font-size: 13px;
+  font-weight: 600;
+  margin-left: auto;
+  color: var(--teal);
+  background: var(--soft);
+  border-radius: 9px;
+  padding: 7px 12px;
+}
+#diagramToggle:not([hidden]) + #fit {
+  margin-left: 6px;
+}
+.mapPanel h3 {
+  padding-block: 14px;
+  min-height: 64px;
+}
+.route-sketch {
+  height: 340px;
+  position: relative;
+  background-color: #dfeeed;
+  background-image:
+    radial-gradient(#3a717b3d 1px, transparent 1px),
+    linear-gradient(140deg, #e9f4f0, #d6e9ee);
+  background-size:
+    16px 16px,
+    100% 100%;
+}
+.dark .route-sketch {
+  background-image:
+    radial-gradient(#97dacc38 1px, transparent 1px),
+    linear-gradient(140deg, #143b44, #112937);
+}
+#map .route-sketch {
+  height: calc(100% - 44px);
+}
+.route-sketch > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.route-sketch [role="button"] {
+  cursor: pointer;
+}
+.route-sketch [role="button"]:is(:hover, :focus-visible) rect {
+  fill: #ffbd58;
+}
+.route-sketch [role="button"]:is(:hover, :focus-visible) circle {
+  stroke: #e98e17;
+}
+@media (max-width: 410px) {
+  .mapPanel h3 {
+    gap: 5px;
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+  #diagramToggle {
+    padding: 8px;
+    font-size: 12px;
+  }
+  #fit {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes trace-route {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .route-sketch polyline {
+    stroke-dasharray: 1;
+    animation: trace-route 0.9s ease-out both;
   }
 }

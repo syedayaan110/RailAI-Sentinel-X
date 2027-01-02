@@ -4,7 +4,13 @@
 
 Use the [tracker](https://railai-sentinel-x.vercel.app) for RailRadar status, opt-in refresh, route and station timeline, visible freshness, the next-stop model, bookmarks, saved trips, history filters, platform frequencies and optional research journals. The web speedometer and SHIELD run with location permission. The native Android preview provides a foreground ride service. Hindi labels are partial. See [privacy](PRIVACY.md) and [device support](GPS_TRACKING.md).
 
-![Mobile web sample](../assets/phone.jpg)
+### Following a journey on the web
+
+Choose **Find a stop** to see that station’s times. The progress marker uses the latest reported distance or the last confirmed halt. **Diagram** connects stops with straight lines and works without map tiles. Select a dot to inspect a station. The station list stays available even when coordinates are missing.
+
+**Delay** shows up to six recent observations. Refreshing the same train and departure date keeps your history filters. Use the copy button to share a summary of the displayed report. The train scene changes with the theme and respects your device’s reduced motion setting.
+
+![Bhopal Shatabdi sample in night mode on a phone](../assets/phone.jpg?v=3)
 
 ## Preserved lab features
 

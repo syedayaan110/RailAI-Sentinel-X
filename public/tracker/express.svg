@@ -1,39 +1,71 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" fill="none">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#277678"/><stop offset=".72" stop-color="#ffce87"/><stop offset="1" stop-color="#ff995c"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#216a75"/><stop offset=".72" stop-color="#ffc887"/><stop offset="1" stop-color="#f28862"/></linearGradient>
  <linearGradient id="fade"><stop stop-color="#063d42"/><stop offset=".44" stop-color="#063d42" stop-opacity="0"/></linearGradient>
  <linearGradient id="light"><stop stop-color="#fff5d9"/><stop offset=".35" stop-color="#fdf9eb"/><stop offset="1" stop-color="#b6d2cd"/></linearGradient>
  <linearGradient id="glass" x2="0.4" y2="1"><stop stop-color="#396069"/><stop offset="1" stop-color="#0a2333"/></linearGradient>
  <path id="bird" d="M0 0q4 -1 7 3q2 -5 8 -6" stroke="#154953" stroke-width="1.6" stroke-linecap="round"/>
  <g id="mast" stroke="#164651" stroke-width="3"><path d="M0 241V-10h7v251M0 21l-98 36H0M-98 57l16 11H0"/><path stroke-width="1.4" d="M0 0l7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10"/></g>
  <radialGradient id="lamp"><stop stop-color="#fffce3"/><stop offset=".4" stop-color="#ffd17a" stop-opacity=".5"/><stop offset="1" stop-color="#ffba57" stop-opacity="0"/></radialGradient>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#091728"/><stop offset=".57" stop-color="#244965"/><stop offset="1" stop-color="#8d7c88"/></linearGradient>
+ <linearGradient id="night-fade"><stop stop-color="#091c2a"/><stop offset=".48" stop-color="#091c2a" stop-opacity="0"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ffeedb" stop-opacity=".76"/><stop offset="1" stop-color="#ffe8a9" stop-opacity="0"/></radialGradient>
+ <linearGradient id="shine"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <clipPath id="windshield"><path d="M437 117Q453 107 500 111Q509 112 507 129L498 164Q495 170 483 172L395 165Z"/></clipPath>
 </defs>
 <style>
 .lamps { opacity: .38; }
+.stars, .streetlights { display: none; }
+@media (prefers-color-scheme: dark) {
+  .sky { fill: url(#night); }
+  .fade { fill: url(#night-fade); }
+  .sun { fill: #fff9db; }
+  .stars, .streetlights { display: initial; }
+  .clouds { opacity: .18; }
+  .flock { display: none; }
+  .mountains { filter: brightness(.58) saturate(.85); }
+  .express path[fill="#92aba3"] { fill: #ffd481; }
+  .express path[fill="#41646c"] { fill: #866e58; }
+}
+.sheen { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   /* Scale around the vanishing point to keep the wheels aligned with the rails. */
   .express { transform-origin: 1050px 151px; animation: arrive 2.7s cubic-bezier(.16,.5,.25,1) both; }
   .lamps { animation: light 2.7s ease-out both; }
   .clouds { animation: drift 4.8s ease-out both; }
   .flock { animation: fly 4.4s ease-out both; }
+  .sheen { animation: gleam 1.35s 1.55s ease-out both; }
+  .stars { animation: twinkle 2s ease-in-out 2 alternate; }
+  .halo { transform-origin: 447px 122px; animation: sunrise 2s ease-out; }
 }
 @keyframes arrive { from { transform: scale(.56); } to { transform: scale(1); } }
 @keyframes light { 0% { opacity: .15; } 60% { opacity: .96; } 100% { opacity: .38; } }
 @keyframes drift { from { transform: translateX(-38px); } to { transform: translateX(0); } }
 @keyframes fly { from { transform: translate(-58px,20px); } to { transform: translate(0,0); } }
+@keyframes gleam { 0% { opacity: 0; transform: translateX(-85px) } 25% { opacity: .78 } 100% { opacity: 0; transform: translateX(110px) } }
+@keyframes sunrise { from { opacity: .2; transform: scale(.64); } }
+@keyframes twinkle { from { opacity: .3; } to { opacity: .95; } }
 </style>
-<path fill="url(#sky)" d="M0 0h920v300H0z"/>
-<circle cx="447" cy="122" r="76" fill="#ffd888" opacity=".23"/><circle cx="447" cy="122" r="64" fill="#ffe6a2"/>
+<path class="sky" fill="url(#sky)" d="M0 0h920v300H0z"/>
+<g class="stars" fill="#f1f9ff">
+ <circle cx="304" cy="47" r="1.8"/><circle cx="333" cy="19" r="1"/><circle cx="410" cy="29" r="1.6"/><circle cx="574" cy="76" r="1.8"/><circle cx="650" cy="59" r="1.5"/><circle cx="535" cy="31" r="1.2"/><circle cx="830" cy="34" r="1.6"/><circle cx="727" cy="23" r="1.2"/><circle cx="773" cy="52" r="1.6"/><circle cx="897" cy="15" r="1"/><circle cx="491" cy="16" r="1"/><circle cx="609" cy="14" r="1"/><circle cx="373" cy="42" r="1.1"/><circle cx="519" cy="56" r="1"/><circle cx="645" cy="31" r="1"/><circle cx="808" cy="13" r="1"/><circle cx="852" cy="44" r="1"/><circle cx="437" cy="50" r="1.5"/><circle cx="674" cy="8" r="1.3"/>
+ <path d="M694 35l1.3 4.7L700 41l-4.7 1.3L694 47l-1.3-4.7L688 41l4.7-1.3Z"/>
+</g>
+<circle class="halo" cx="447" cy="122" r="136" fill="url(#halo)"/>
+<circle cx="447" cy="122" r="76" fill="#ffd888" opacity=".23"/><circle cx="447" cy="122" r="64" class="sun" fill="#ffe6a2"/>
 <g class="clouds">
 <g fill="#ffebbf" opacity=".5"><path d="M171 125h270l-104-6-17-6-42 2-16 5zM431 99l87-6 21-9 25 4 37 6 61 5zM542 46l61-5 13-7 24 4 21 5 60 3z"/></g>
 </g>
 <g class="flock">
 <use href="#bird" x="340" y="66"/><use href="#bird" x="366" y="57"/><use href="#bird" x="375" y="78"/>
 </g>
+<g class="mountains">
 <path d="M0 160L222 123 328 144 382 137 447 156 514 134 578 143 680 105 716 113 847 59 920 101V300H0Z" fill="#82a18e"/>
 <path d="M0 165L199 146 249 150 303 137 418 174 577 159 653 145 720 157 857 117 920 127V300H0Z" fill="#497e75"/>
 <path d="M0 154L215 131 309 170 397 191 468 188 527 194 690 163 764 170 920 144V300H0Z" fill="#245c59"/>
 <path d="M0 217Q273 187 466 231L920 184V300H0Z" fill="#124649"/>
+</g>
+<g class="streetlights" fill="#ffd894"><path d="M281 192h4v2h-4zM291 191h3v2h-3zM307 196h7v2h-7zM317 192h4v2h-4zM329 197h3v2h-3zM338 191h4v2h-4zM347 196h8v2h-8zM357 193h4v2h-4z"/></g>
 <g stroke="#194851" stroke-width="1.2"><path d="M250 -5Q660 50 920 120M309 -9Q614 13 920 115M720 61V77M819 85v12M890 105v7"/></g>
 <use href="#mast" transform="translate(792 25) scale(.74)"/><use href="#mast" transform="translate(888 76) scale(.43)"/>
 <path d="M213 300L920 182V300" fill="#092e38"/>
@@ -50,6 +82,7 @@
 <path fill="#133443" d="M435 109Q452 92 503 99Q519 102 519 122L510 165Q506 178 481 191L391 184Q374 181 388 159Z"/>
 <path fill="url(#glass)" d="M437 117Q453 107 500 111Q509 112 507 129L498 164Q495 170 483 172L395 165Z"/>
 <path fill="#88a9a4" opacity=".35" d="M438 118Q454 108 478 111L425 166L395 164Z"/>
+<g clip-path="url(#windshield)"><path class="sheen" d="M447 102h40l-45 76h-40Z" fill="url(#shine)"/></g>
 <path stroke="#102633" stroke-width="3" d="M452 168l23-57M408 165l44-11M467 168l28-9"/>
 <path stroke="#ffb54a" stroke-width="5" stroke-linecap="round" d="M461 104h24"/>
 <path fill="#183843" d="M358 201L382 212 456 218 492 201 478 225 455 234 376 227Z"/>
@@ -64,5 +97,5 @@
 <circle cx="417" cy="202" r="6" stroke="#226577" stroke-width="2"/>
 <path stroke="#226577" stroke-width="1.5" d="M411 202h12M417 196v12"/>
 </g>
-<path d="M0 0h920v300H0z" fill="url(#fade)"/>
+<path class="fade" d="M0 0h920v300H0z" fill="url(#fade)"/>
 </svg>

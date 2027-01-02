@@ -330,45 +330,59 @@ def halt(train: Train, station: Code, elapsed: float = Query(ge=0, le=480)):
     }
 
 
+@lru_cache(maxsize=1)
+def _search_index():
+    """Build route order and searchable labels once per immutable archive."""
+    directory = names()
+    index = []
+    for number, train in archives().items():
+        stations = train["stops"]
+        stops = tuple(sorted(stations, key=lambda code: stations[code]["seq"]))
+        if not stops:
+            continue
+        labels = tuple((code + " " + directory.get(code, "")).lower() for code in stops)
+        index.append((number, train["name"], train["name"].lower(), stops, labels))
+    return tuple(index)
+
+
 @router.get("/search")
 def search(q: str = Query("", max_length=80), destination: str = Query("", max_length=36)):
     q = q.strip().lower()
     destination = destination.strip().lower()
+    numeric = q.isdigit()
     rows = []
-    for no, t in archives().items():
-        stops = sorted(t["stops"], key=lambda k: t["stops"][k]["seq"])
-        labels = [(code + " " + names().get(code, "")).lower() for code in stops]
-        start = next((i for i, s in enumerate(labels) if q in s), None)
-        if destination and not any(
-            destination in s for s in labels[0 if start is None else start + 1 :]
-        ):
+    for no, title, key, stops, labels in _search_index():
+        if numeric and not no.startswith(q):
             continue
-        score = (
-            3
-            if no.startswith(q)
-            else 2
-            if q in t["name"].lower()
-            else 1
-            if start is not None
-            else SequenceMatcher(None, q, t["name"].lower()).ratio()
-        )
-        if score < 0.55 or (q.isdigit() and score < 3):
-            continue
-        if stops:
-            rows.append(
-                (
-                    score,
-                    dict(
-                        number=no,
-                        name=t["name"],
-                        via=stops,
-                        from_name=names().get(stops[0], stops[0]),
-                        to_name=names().get(stops[-1], stops[-1]),
-                    ),
-                )
-            )
+        start = None
+        if destination:
+            # Preserve name and number searches while checking stop order for station pairs.
+            start = next((i for i, label in enumerate(labels) if q in label), None)
+            offset = start + 1 if start is not None else 0
+            if not any(destination in label for label in labels[offset:]):
+                continue
+        if no.startswith(q):
+            score = 3.0
+        elif q in key:
+            score = 2.0
+        elif start is not None or (not destination and any(q in label for label in labels)):
+            score = 1.0
+        else:
+            score = SequenceMatcher(None, q, key).ratio()
+        if score >= 0.55:
+            rows.append((score, no, title, stops))
+    directory = names()
     return {
-        "matches": [r for _, r in sorted(rows, key=lambda x: -x[0])[:12]],
+        "matches": [
+            {
+                "number": no,
+                "name": title,
+                "via": list(stops),
+                "from_name": directory.get(stops[0], stops[0]),
+                "to_name": directory.get(stops[-1], stops[-1]),
+            }
+            for _, no, title, stops in sorted(rows, key=lambda row: -row[0])[:12]
+        ],
         "source": "Historical stops only. Confirm current timetable in live search.",
     }
 

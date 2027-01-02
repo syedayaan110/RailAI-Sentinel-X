@@ -16,6 +16,7 @@
     recordsRequest,
     current,
     previousTrip,
+    previousSample,
     install,
     debounce;
   const connection = () => {
@@ -28,16 +29,64 @@
     tick();
     if (current) loadHistory(current.train, $("stationChoice").value);
   });
-  $("theme").onclick = () =>
-    cache("dark", document.body.classList.toggle("dark"));
-  document.body.classList.toggle("dark", !!cache("dark"));
+  function applyTheme(dark) {
+    document.body.classList.toggle("dark", dark);
+    $("theme")
+      .querySelector("use")
+      .setAttribute("href", dark ? "#sun" : "#moon");
+    $("theme").setAttribute("aria-pressed", String(dark));
+    $("theme").title = dark ? "Use light mode" : "Use dark mode";
+    document.querySelector('meta[name="theme-color"]').content = dark
+      ? "#091c2a"
+      : "#063d42";
+  }
+  $("theme").onclick = () => {
+    const dark = !document.body.classList.contains("dark");
+    applyTheme(dark);
+    cache("dark", dark);
+  };
+  applyTheme(!!cache("dark"));
+  const links = [...document.querySelectorAll("nav a")];
+  let activeLink,
+    pendingFrame = false;
+  function highlight() {
+    pendingFrame = false;
+    const edge = document.querySelector("header").offsetHeight + 90;
+    const link =
+      links.findLast((a) => {
+        const target = document.getElementById(a.hash.slice(1));
+        return (
+          target?.offsetHeight && target.getBoundingClientRect().top <= edge
+        );
+      }) || links[0];
+    if (link === activeLink) return;
+    for (const a of links) {
+      if (a === link) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    }
+    activeLink = link;
+  }
+  function queueHighlight() {
+    if (!pendingFrame) {
+      pendingFrame = true;
+      requestAnimationFrame(highlight);
+    }
+  }
+  window.addEventListener("scroll", queueHighlight, { passive: true });
+  window.addEventListener("resize", queueHighlight);
+  queueHighlight();
   const language = (hi) => {
     document.documentElement.lang = hi ? "hi" : "en";
     document.querySelectorAll("[data-hi]").forEach((el) => {
       el.dataset.en ??= el.textContent;
-      el.textContent = hi ? el.dataset.hi : el.dataset.en;
+      const label = hi ? el.dataset.hi : el.dataset.en;
+      if (el.tagName === "H1") {
+        el.replaceChildren(label.replace(/\.$/, ""), elt("span", "."));
+      } else el.textContent = label;
     });
     text("language", hi ? "EN" : "हिन्दी");
+    if ($("findStop").options.length)
+      $("findStop").options[0].text = hi ? "स्टेशन चुनें" : "Find a stop";
   };
   language(cache("hi") === true);
   $("language").onclick = () =>
@@ -112,6 +161,9 @@
   $("number").addEventListener("input", () => {
     window.cancelSuggestions();
     $("suggest").hidden = true;
+    $("matches").replaceChildren();
+    const value = $("number").value.trim();
+    if (value.length < 2 || /^\d{5,6}$/.test(value)) return;
     debounce = setTimeout(() => window.findService(false), 300);
   });
   $("number").addEventListener("focus", () => {
@@ -318,6 +370,9 @@
   }
   async function loadHistory(n, code) {
     const id = ++historySeq;
+    $("historyBody").replaceChildren();
+    $("stationChoice").replaceChildren();
+    $("historyBody").setAttribute("aria-busy", "true");
     clearRecords();
     $("custom").hidden = true;
     $("pastNo").value = n;
@@ -331,6 +386,7 @@
       if (local?.train === n) data = local;
       else if (id === historySeq) {
         current = null;
+        $("historyBody").removeAttribute("aria-busy");
         platformSummary();
         text(
           "archiveInfo",
@@ -346,6 +402,7 @@
       } else return;
     }
     if (id !== historySeq) return;
+    $("historyBody").removeAttribute("aria-busy");
     current = data;
     const keys = Object.keys(data.stops).sort(
       (a, b) => data.stops[a].seq - data.stops[b].seq,
@@ -434,6 +491,7 @@
     text("updates", ok ? "Trip saved on this device." : "Storage unavailable.");
   };
   $("recall").onclick = () => {
+    if (busy) return;
     const saved = cache("trip");
     if (!saved) return;
     saved.offline = true;
@@ -454,6 +512,7 @@
     const t = data.trip;
     const upcoming = t.route.find((s) => s.isHalt && s.status === "upcoming");
     const old =
+      previousSample === !!data.sample &&
       previousTrip?.trainNumber === t.trainNumber &&
       previousTrip.startDate === t.startDate
         ? previousTrip
@@ -479,6 +538,7 @@
         : "",
     );
     previousTrip = t;
+    previousSample = !!data.sample;
     if (!data.sample && !data.offline)
       cache(
         "recent",
@@ -518,11 +578,13 @@
       )
       .map((s) => ({
         name: s.stationName,
+        code: s.stationCode,
         delay: Math.round(
           (Date.parse(s.actualArrival) - Date.parse(s.scheduledArrival)) /
             60000,
         ),
       }));
+    window.railJourney.trend(observations);
     const first = observations.find((o) => o.delay > 0),
       last = observations.at(-1);
     let line = first
@@ -537,7 +599,7 @@
     text(
       "delta",
       data.sample
-        ? "Sample journey. Search for a train to see how its delay changed."
+        ? "Sample arrival delays in minutes. Positive numbers mean late."
         : observations.length
           ? line
           : "Too few reported times to locate the change.",
@@ -562,7 +624,10 @@
         : "No upcoming halt.",
     );
     platformSummary();
-    loadHistory(t.trainNumber, upcoming?.stationCode);
+    if (!old || (!current && !$("historyBody").hasAttribute("aria-busy"))) {
+      loadHistory(t.trainNumber, upcoming?.stationCode);
+    }
+    queueHighlight();
   };
   if (board) window.journeyChanged(board);
   if (!navigator.onLine && cache("trip")) $("recall").click();

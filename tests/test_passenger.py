@@ -363,3 +363,19 @@ def test_platform_signal_distinguishes_sparse_split_and_consistent_histories():
         assert (item["status"], item["favorite"]) == (status, leader)
     result = client.get("/api/v7/platform?train=12002&station=LAR").json()
     assert result["ranked"] == sorted(result["ranked"], key=lambda row: -row["count"])
+
+
+def test_indexed_search_obeys_direction_and_preserves_cached_routes():
+    forward = p.search("ndls", "BPL")["matches"]
+    assert forward
+    for match in forward:
+        assert match["via"].index("NDLS") < match["via"].index("BPL")
+    first = p.search("12002", "")["matches"][0]
+    first["via"].clear()
+    again = p.search("12002", "")["matches"][0]
+    assert again["via"][0] == "NDLS"
+    assert not p.search("12002", "nonsense-stop")["matches"]
+    assert p.search("shatabdi", "BPL")["matches"]
+    assert p.search("delhi", "")["matches"]
+    assert p.search("shatbdi", "")["matches"]
+    assert p._search_index.cache_info().hits > 0

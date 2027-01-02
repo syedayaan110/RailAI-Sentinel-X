@@ -129,6 +129,7 @@ async function historyPage() {
   const element = () => ({
     value: "", append() {}, replaceChildren() {}, addEventListener() {}, setAttribute() {},
     createTHead: element, createTBody: element, insertRow: element,
+    querySelector: element, removeAttribute() {}, options: [],
   });
   const $ = id => {
     if (!controls.has(id)) controls.set(id, element());
@@ -140,9 +141,9 @@ async function historyPage() {
     window: element(), board: null, navigator: { onLine: true },
     document: {
       body: { classList: { toggle() {} } }, documentElement: {},
-      querySelectorAll: () => [], createElement: element,
+      querySelectorAll: () => [], querySelector: element, createElement: element,
     },
-    Option: class {}, AbortSignal, AbortController, URLSearchParams,
+    requestAnimationFrame: callback => callback(), Option: class {}, AbortSignal, AbortController, URLSearchParams,
     fetch(path, { signal }) {
       if (path.startsWith("/api/v7/history?"))
         return Response.json({ train: "12002", stops: { LAR: stop } });
@@ -225,4 +226,42 @@ test("two accurate positions can override a frozen zero without counting noise",
   assert.ok(Math.abs(r.distance-80)<1);
   tick(r,10,0,82,4);
   assert.equal(r.speed,0);
+});
+
+const { journeyProgress } = require("../public/tracker/journey.js");
+test("route progress uses known distances and handles missing or uncertain positions", () => {
+  const trip = { status: "running", currentLocation: { distanceFromOriginKm: 75 } };
+  const stops = [10, 40, 110].map((distance,i) => ({
+    distance, stationCode: "S"+i, status: i===2 ? "upcoming" : "departed"
+  }));
+  assert.equal(journeyProgress(trip,stops).fraction, .65);
+  trip.currentLocation.distanceFromOriginKm=900;
+  assert.equal(journeyProgress(trip,stops).fraction,.3);
+  stops[1].distance=null;
+  assert.equal(journeyProgress(trip,stops).fraction,.5);
+  assert.equal(journeyProgress({status:"cancelled"},stops),null);
+  assert.equal(journeyProgress({status:"completed"},stops).fraction,1);
+  assert.equal(journeyProgress(trip,[]),null);
+  stops.forEach(stop=>stop.status="upcoming");
+  assert.equal(journeyProgress(trip,stops),null);
+});
+
+test("only simultaneous public archive reads are shared and failures can be retried", async () => {
+  const { runInNewContext } = require("node:vm");
+  const { readFileSync } = require("node:fs");
+  let requests=0;
+  const context={window:{},AbortSignal,async fetch(){
+    requests++;
+    if(requests===1) throw Error("unavailable");
+    return Response.json({train:"12002"});
+  }};
+  runInNewContext(readFileSync(require.resolve("../public/tracker/client.js"),"utf8"),context);
+  const { readJSON }=context.window.railClient;
+  const url="/api/v7/history?train=12002";
+  await assert.rejects(readJSON(url), /unavailable/);
+  await Promise.all([readJSON(url),readJSON(url)]);
+  assert.equal((await readJSON(url)).train,"12002");
+  assert.equal(requests,2);
+  await Promise.all([readJSON("/api/v7/live/config"),readJSON("/api/v7/live/config")]);
+  assert.equal(requests,4);
 });

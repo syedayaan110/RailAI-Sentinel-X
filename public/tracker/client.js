@@ -2,9 +2,26 @@
 // Only public, immutable archive summaries are cached. Never retain a location or live report.
 window.railClient = (() => {
   const cache = new Map();
-  async function readJSON(path, cancellation) {
-    const archive = /^\/api\/v7\/(history|station)\?/.test(path);
-    if (archive && cache.has(path)) return cache.get(path);
+  const pending = new Map();
+  function readJSON(path, cancellation) {
+    // Onboard dwell estimates and history request the same archive on a lookup.
+    const shared =
+      !cancellation && /^\/api\/v7\/(history|station)\?/.test(path);
+    if (!shared) return request(path, cancellation);
+    if (cache.has(path)) return Promise.resolve(cache.get(path));
+    if (!pending.has(path)) {
+      const job = request(path)
+        .then((data) => {
+          if (cache.size >= 6) cache.delete(cache.keys().next().value);
+          cache.set(path, data);
+          return data;
+        })
+        .finally(() => pending.delete(path));
+      pending.set(path, job);
+    }
+    return pending.get(path);
+  }
+  async function request(path, cancellation) {
     const timeout = AbortSignal.timeout(23000);
     const signal =
       cancellation && AbortSignal.any
@@ -19,12 +36,7 @@ window.railClient = (() => {
           : "Check your search and connection.",
       );
     }
-    const data = await r.json();
-    if (archive && !cancellation?.aborted) {
-      if (cache.size >= 6) cache.delete(cache.keys().next().value);
-      cache.set(path, data);
-    }
-    return data;
+    return r.json();
   }
   let loading;
   function loadMaps() {

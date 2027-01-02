@@ -6,9 +6,14 @@
     <meta name="theme-color" content="#063d42" />
     <link rel="icon" href="/tracker/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>Train tracker | RailAI Sentinel X</title>
+    <title>RailAI Sentinel X · Train tracker</title>
+    <meta
+      name="description"
+      content="Follow Indian trains, check arrival estimates and platform reports, and explore past journeys by station with RailAI Sentinel X."
+    />
     <link rel="stylesheet" href="/tracker/tracker.css" />
     <script defer src="/tracker/client.js"></script>
+    <script defer src="/tracker/journey.js"></script>
     <script defer src="/tracker/tracker.js"></script>
     <link rel="stylesheet" href="/tracker/passenger.css" />
     <link rel="stylesheet" href="/tracker/onboard.css" />
@@ -33,6 +38,21 @@
       <symbol id="cal" viewBox="0 0 24 24">
         <rect x="3" y="5" width="18" height="16" rx="3" />
         <path d="M7 3v4m10-4v4M3 10h18" />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M20.9 13.1A9 9 0 1 1 10.9 3a7 7 0 0 0 10 10.1Z" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+        />
+      </symbol>
+      <symbol id="duplicate" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2.5" />
+        <path
+          d="M15 5V4a1.5 1.5 0 0 0-1.5-1.5H5A2 2 0 0 0 3 4.5V14a2 2 0 0 0 2 2"
+        />
       </symbol>
       <symbol id="lab" viewBox="0 0 24 24">
         <path d="M8 3h8m-6 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8" />
@@ -65,29 +85,36 @@
           ><span>Rail<span>AI</span><small>SENTINEL X</small></span></a
         >
         <nav aria-label="Journey tools">
-          <a href="#lookup" aria-current="page" data-hi="ट्रेन">Tracker</a>
+          <a href="#tracker" aria-current="location" data-hi="ट्रेन">Tracker</a>
+          <a href="#why" data-hi="देरी">Delay</a>
           <a href="#onboard" data-hi="गति">Speed</a>
           <a href="#past" data-hi="इतिहास">History</a>
-          <a href="#why" data-hi="देरी">Delay</a>
         </nav>
         <div class="prefs">
-          <button id="saved" aria-label="Saved trains">
+          <button id="saved" aria-label="Saved trains" title="Saved trains">
             <svg><use href="#bookmark" /></svg>
           </button>
           <button id="language">हिन्दी</button
-          ><button id="theme" aria-label="Switch theme">◐</button>
+          ><button id="theme" aria-label="Switch theme" title="Switch theme">
+            <svg aria-hidden="true"><use href="#moon" /></svg>
+          </button>
         </div>
         <div class="local-time">
-          <img src="/tracker/india.svg" width="45" height="30" alt="Flag of India" />
+          <img
+            src="/tracker/india.svg"
+            width="45"
+            height="30"
+            alt="Flag of India"
+          />
           <time id="clock"></time>
         </div>
       </div>
     </header>
-    <section class="hero">
+    <section class="hero" id="tracker">
       <div class="wrap">
         <h1 data-hi="अपनी ट्रेन खोजें">Track your train<span>.</span></h1>
         <p data-hi="अपने सफ़र का रास्ता और आगमन का समय देखें।">
-          Follow the route and check upcoming arrivals across India.
+          Check delays, platforms and arrival times across India.
         </p>
         <form id="lookup">
           <label
@@ -96,7 +123,7 @@
               ><span data-hi="नंबर या नाम">Number, name or station</span
               ><input
                 type="text"
-                placeholder="e.g. 12002"
+                placeholder="12002 or NDLS to BPL"
                 required
                 list="matches"
                 maxlength="64"
@@ -107,7 +134,8 @@
           <label
             ><svg><use href="#cal" /></svg
             ><span
-              >Start date (IST)<input
+              ><span data-hi="यात्रा की तारीख़">Start date (IST)</span
+              ><input
                 type="date"
                 id="start"
                 aria-describedby="dateHint" /></span
@@ -119,9 +147,11 @@
         </form>
         <datalist id="matches"></datalist>
         <div id="suggest" hidden></div>
-        <small id="dateHint"
-          >Date is optional. Use the train’s departure date at its
-          origin.</small
+        <small
+          id="dateHint"
+          data-hi="ट्रेन के प्रस्थान की तारीख़ चुनें या मौजूदा यात्रा के लिए खाली छोड़ें।"
+          >Use the departure date at origin, or leave it blank for the current
+          run.</small
         >
       </div>
     </section>
@@ -129,46 +159,76 @@
       <p id="offline" hidden>
         Offline · Saved reports may be out of date. GPS can still work.
       </p>
-      <section id="onboard"></section>
       <p id="message" role="alert" hidden></p>
       <noscript>Enable JavaScript to view trains and maps.</noscript>
-      <article id="board" hidden>
-        <div class="summary">
-          <div>
-            <div class="title">
-              <span id="badge"></span>
-              <h2 id="name"></h2>
-              <button id="save" aria-label="Save train">
-                <svg><use href="#bookmark" /></svg>
+      <article id="board" hidden aria-labelledby="name">
+        <section class="ticket">
+          <div class="summary">
+            <div>
+              <div class="title">
+                <span id="badge"></span>
+                <h2 id="name"></h2>
+                <button
+                  id="save"
+                  aria-label="Save train"
+                  title="Bookmark train"
+                >
+                  <svg><use href="#bookmark" /></svg>
+                </button>
+              </div>
+              <div id="endpoints"></div>
+            </div>
+            <div class="control">
+              <div><span id="mode"></span><small id="stamp"></small></div>
+              <button
+                id="copyTrip"
+                class="round"
+                aria-label="Copy journey summary"
+                title="Copy journey summary"
+              >
+                <svg aria-hidden="true"><use href="#duplicate" /></svg>
+              </button>
+              <button
+                class="round"
+                aria-label="Refresh journey"
+                title="Refresh journey"
+                id="refresh"
+              >
+                <svg><use href="#refreshIcon" /></svg>
               </button>
             </div>
-            <div id="endpoints"></div>
           </div>
-          <div class="control">
-            <div><span id="mode"></span><small id="stamp"></small></div>
-            <button
-              class="round"
-              aria-label="Refresh journey"
-              title="Refresh journey"
-              id="refresh"
-            >
-              <svg><use href="#refreshIcon" /></svg>
-            </button>
+          <div class="route-strip" id="routeStrip" hidden>
+            <div class="route-codes">
+              <span id="fromCode"></span><span id="routeDetails"></span
+              ><span id="toCode"></span>
+            </div>
+            <div class="rail" aria-hidden="true">
+              <div class="travelled"></div>
+              <div id="railStops"></div>
+              <span class="train-token"
+                ><svg><use href="#train" /></svg
+              ></span>
+            </div>
           </div>
-        </div>
-        <div class="strip">
-          <div>
-            <small data-hi="पिछला स्थान">Last location</small><b id="where"></b>
+          <div class="strip" aria-live="polite" aria-atomic="true">
+            <div>
+              <small data-hi="पिछला स्थान">Last location</small
+              ><b id="where"></b>
+            </div>
+            <div>
+              <small data-hi="देरी">Current delay</small><b id="late"></b>
+            </div>
+            <div>
+              <small data-hi="अगला स्टेशन">Next halt</small><b id="next"></b>
+            </div>
+            <div>
+              <small data-hi="अनुमानित आगमन">Expected arrival</small
+              ><b id="eta"></b>
+            </div>
           </div>
-          <div><small data-hi="देरी">Current delay</small><b id="late"></b></div>
-          <div>
-            <small data-hi="अगला स्टेशन">Next halt</small><b id="next"></b>
-          </div>
-          <div>
-            <small data-hi="अनुमानित आगमन">Expected arrival</small
-            ><b id="eta"></b>
-          </div>
-        </div>
+        </section>
+        <div id="copyStatus" role="status"></div>
         <div id="updates" role="status"></div>
         <div id="alerts"></div>
         <label id="autoBox" hidden
@@ -176,15 +236,31 @@
           · up to 12 requests/hour</label
         >
         <div class="tabs">
-          <button id="stopsTab" aria-pressed="true">Journey</button
-          ><button id="mapTab" aria-pressed="false">Route map</button>
+          <button id="stopsTab" data-hi="स्टेशन" aria-pressed="true">
+            Journey</button
+          ><button id="mapTab" data-hi="नक्शा" aria-pressed="false">
+            Route map
+          </button>
         </div>
         <div class="grid">
           <section class="panel timeline">
             <h3>
-              <svg><use href="#train" /></svg>Station timeline
-              <small id="count"></small>
+              <svg><use href="#train" /></svg
+              ><span data-hi="स्टेशन">Stations</span><small id="count"></small>
+              <select id="findStop" aria-label="Jump to station"></select>
             </h3>
+            <div id="stopInfo" role="status" hidden>
+              <div>
+                <strong id="stopName"></strong><small id="stopTimes"></small>
+              </div>
+              <button
+                id="resetStop"
+                aria-label="Return to the next halt"
+                title="Return to the next halt"
+              >
+                ×
+              </button>
+            </div>
             <div class="columns">
               <span>Station</span><span>Sched.</span><span>Arrival</span
               ><span>PF</span>
@@ -198,11 +274,17 @@
           <div class="side">
             <section class="panel mapPanel">
               <h3>
-                <svg><use href="#mapIcon" /></svg>Route map<button id="fit">
-                  Full route
-                </button>
+                <svg><use href="#mapIcon" /></svg>Route map<button
+                  id="diagramToggle"
+                  aria-pressed="false"
+                  aria-controls="diagram"
+                  hidden
+                >
+                  Diagram</button
+                ><button id="fit">Full route</button>
               </h3>
               <div id="map" aria-label="Interactive train route"></div>
+              <div id="diagram" hidden></div>
               <div class="caption">
                 <svg><use href="#pin" /></svg><span id="position"></span>
               </div>
@@ -224,6 +306,7 @@
           <section class="panel insight" id="why">
             <h3 data-hi="मेरी ट्रेन लेट क्यों है?">Why is my train late?</h3>
             <p id="delta"></p>
+            <div id="trend" hidden aria-label="Arrival delays in minutes"></div>
             <small id="cause"></small>
           </section>
           <section class="panel insight">
@@ -238,6 +321,7 @@
           ><button id="forget" hidden>Clear offline data</button>
         </div>
       </article>
+      <section id="onboard"></section>
       <section id="past" class="panel insight">
         <h3 data-hi="पिछली यात्राएँ">Journey history</h3>
         <p id="archiveInfo">
@@ -253,7 +337,7 @@
               maxlength="6"
               value="12002"
           /></label>
-          <button id="showHistory">Load history</button>
+          <button id="showHistory" data-hi="इतिहास देखें">Load history</button>
           <label>Station<select id="stationChoice"></select></label>
           <label
             >Window<select id="windowChoice">
@@ -266,7 +350,7 @@
           >
         </div>
         <div id="historyBody" aria-live="polite"></div>
-        <details id="custom">
+        <details id="custom" hidden>
           <summary>Find journeys by date</summary>
           <div class="filters">
             <label>From<input type="date" id="fromDate" /></label
@@ -284,18 +368,23 @@
         <h3 data-hi="ऐप डाउनलोड करें">Take RailAI with you</h3>
         <p>
           Save this page to your home screen for offline speed readings. Android
-          users can also try the Android 11+ preview. It has not been field-tested. Future builds may require reinstalling.
+          users can also try the Android 11+ preview. It has not been
+          field-tested. Future builds may require reinstalling.
         </p>
         <div class="tools">
           <button id="pwa">Install web app</button
-          ><a href="https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.1-preview1/RailAI-7.0.1-Android.apk">Android preview APK ↓</a>
+          ><a
+            href="https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.1-preview1/RailAI-7.0.1-Android.apk"
+            >Android preview APK ↓</a
+          >
         </div>
         <p id="installHelp" role="status"></p>
       </section>
       <footer>
         <div class="tools">
           <a href="/lab.html">Research Lab</a><a href="/docs">API docs</a
-          ><a href="https://github.com/syedayaan110/RailAI-Sentinel-X/blob/main/docs/PRIVACY.md"
+          ><a
+            href="https://github.com/syedayaan110/RailAI-Sentinel-X/blob/main/docs/PRIVACY.md"
             >Source &amp; privacy</a
           >
         </div>
@@ -310,9 +399,9 @@
         </p>
       </footer>
     </main>
-    <dialog id="savedDialog">
+    <dialog id="savedDialog" aria-labelledby="savedTitle">
       <div>
-        <h2>Saved trains</h2>
+        <h2 id="savedTitle">Saved trains</h2>
         <button id="close" aria-label="Close">×</button>
       </div>
       <p>Saved on this device. Choose a train to fill in its number.</p>

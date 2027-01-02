@@ -189,7 +189,7 @@
   root.innerHTML=`
   <div class="ride-head">
     <svg class="ride-icon" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.3"><path d="M5 24a13 13 0 1 1 22 0M7 16h2m1-6 2 2m4-5v3m9 6h-2m-7 3 6-8"/><circle cx="16" cy="19" r="2"/></svg>
-    <div><strong data-hi="यात्रा की गति">Onboard speedometer</strong><small id="ride-note">Use this phone’s GPS or network location while the page is open.</small></div>
+    <div><strong data-hi="यात्रा की गति">Onboard speedometer</strong><small id="ride-note">Measure speed and distance with this device’s location.</small></div>
     <div class="ride-actions"><button id="ride-start" type="button" aria-controls="ride-panel" aria-expanded="false">Start ride</button>
     <button type="button" id="ride-stop" hidden>Stop</button></div>
   </div>
@@ -459,7 +459,7 @@
       ride.halt=null;
       dwells={};
       if(t){
-        fetch("/api/v7/history?train="+encodeURIComponent(t.trainNumber)).then(r=>r.ok?r.json():null).then(result=>{
+        window.railClient.readJSON("/api/v7/history?train="+encodeURIComponent(t.trainNumber)).then(result=>{
           if(trip?.trainNumber===t.trainNumber)dwells=result?.stops||{};
         }).catch(()=>{});
       }

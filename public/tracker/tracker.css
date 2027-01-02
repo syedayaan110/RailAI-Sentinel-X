@@ -18,7 +18,7 @@ body {
     Arial,
     sans-serif;
   color: var(--ink);
-  background: #f4f7f7;
+  background: #f1f5f6;
   font-variant-numeric: tabular-nums;
 }
 [hidden] {
@@ -181,7 +181,7 @@ form {
   padding: 7px;
   border-radius: 13px;
   color: var(--ink);
-  width: min(610px, 56%);
+  width: min(650px, 57%);
   gap: 0;
   box-shadow: 0 4px 14px #00192120;
 }
@@ -588,7 +588,7 @@ dialog > div {
     padding: 26px 0;
   }
   form {
-    width: 59%;
+    width: 60%;
   }
   .primary {
     padding: 0 15px;

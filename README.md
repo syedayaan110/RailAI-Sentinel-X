@@ -6,9 +6,15 @@
 
 If a train leaves a station 20 minutes late, will it still be 20 minutes late at the next stop? RailAI lets you compare the latest reported delay with a forecast for the next arrival. You can also follow the train on a map, check past journeys and measure speed from your phone. The website and Android preview share the same passenger dashboard.
 
-![RailAI tracker with the Indian flag and the archived Kerala Express report from 21 December 2026](assets/kerala.jpg?v=2)
+![RailAI showing the sample Bhopal Shatabdi journey, reported progress and interactive stop diagram](assets/passenger.jpg?v=3)
+
+[Mobile night view](assets/phone.jpg?v=3) · [Archived Kerala Express report, 21 December 2026](assets/kerala.jpg?v=2)
 
 ## Try it without a live lookup
+
+On the sample journey, choose **Find a stop** → **Lalitpur Jn** to compare its scheduled and estimated arrival. Open **Route map** on a phone and select **Diagram** to explore the stops without a map background. The progress line uses a reported distance when available and otherwise marks the last confirmed halt.
+
+Open **Delay** to see how the train gained or lost time across recent stops. The copy button beside the journey details puts a short trip summary on your clipboard.
 
 Open **History**, load train **12002**, select **LAR · Lalitpur** and choose **30 days**. In the archive ending 1 September 2026, the train arrived a median of **17 minutes late** across 29 reports. The average delay was 18.21 minutes. You can [follow the illustrated example](docs/BEGINNER_GUIDE.md#explore-past-journeys) or [inspect the data](https://railai-sentinel-x.vercel.app/api/v7/history?train=12002&station=LAR). This uses no live tracking quota.
 

@@ -54,6 +54,11 @@ def exercise(browser, width, motion):
     page.goto("https://tracker.test/")
     page.wait_for_selector("#stations .stop.next")
     assert page.inner_text("#badge") == "12002"
+    assert page.inner_text("#routeDetails") == "MRA · 275 / 709 km"
+    page.select_option("#findStop", "7")
+    assert "Lalitpur" in page.inner_text("#stopName")
+    page.click("#resetStop")
+    assert not page.is_visible("#stopInfo")
     flag = page.get_by_role("img", name="Flag of India")
     assert flag.is_visible() and flag.evaluate("(img) => img.naturalWidth > 0")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -79,6 +84,9 @@ def exercise(browser, width, motion):
     page.wait_for_selector("#map p")
     assert len(maps) == 2
     assert "unavailable" in page.inner_text("#map")
+    assert page.locator("#map .route-sketch [role=button]").count() == 10
+    page.locator("#map .route-sketch [role=button]").first.press("Enter")
+    assert "New Delhi" in page.inner_text("#position")
     assert not problems, problems
     print("PASS tracker, motion, suggestions and failed lookup recovery", width, motion)
     page.close()

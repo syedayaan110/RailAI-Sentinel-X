@@ -1,6 +1,9 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const text = (id, value) => ($(id).textContent = value);
+const text = (id, value) => {
+  const node = $(id);
+  if (node.textContent !== String(value)) node.textContent = value;
+};
 const elt = (tag, value, cls = "") => {
   const e = document.createElement(tag);
   e.textContent = value;
@@ -28,7 +31,9 @@ let board,
 let map,
   points,
   markers = new Map(),
-  selected;
+  selected,
+  mapReady,
+  displayRun;
 const mobile = matchMedia("(max-width:760px)");
 const active = () => board && !board.sample && board.trip.status === "running";
 const valid = () =>
@@ -144,6 +149,7 @@ async function lookup(request, repeat = false) {
   busy = true;
   $("lookup").setAttribute("aria-busy", "true");
   if (!repeat) $("auto").checked = false;
+  $("recall").disabled = true;
   notice("");
   $("track").disabled = $("refresh").disabled = true;
   $("trackLabel").textContent = "Checking…";
@@ -177,6 +183,7 @@ async function lookup(request, repeat = false) {
     );
   } finally {
     busy = false;
+    $("recall").disabled = false;
     $("lookup").removeAttribute("aria-busy");
     $("track").disabled = $("refresh").disabled = false;
     $("trackLabel").textContent =
@@ -201,15 +208,13 @@ function switchTab(showMap) {
   $("mapTab").setAttribute("aria-pressed", showMap);
   $("stopsTab").setAttribute("aria-pressed", !showMap);
   if (showMap) {
-    ensureMap();
-    fit();
-  }
+    mapReady = ensureMap();
+  } else if (selected) scrollToStop(selected);
 }
 $("mapTab").onclick = () => switchTab(true);
 $("stopsTab").onclick = () => switchTab(false);
 mobile.addEventListener("change", () => {
-  ensureMap();
-  fit();
+  mapReady = ensureMap();
 });
 
 function arrival(stop) {
@@ -260,6 +265,10 @@ function render() {
   const next =
     t.status === "running" ? stops.find((s) => s.status === "upcoming") : null;
   const here = t.currentLocation;
+  const run = [t.trainNumber, t.startDate, !!sample].join("/");
+  const sameRun = run === displayRun;
+  displayRun = run;
+  const scrollTop = sameRun ? $("stations").scrollTop : 0;
   const loc = here?.stationName || here?.stationCode;
   const delay = t.delayMinutes ?? here?.delayMinutes;
   $("board").hidden = false;
@@ -284,6 +293,7 @@ function render() {
     text("stamp", "Search above for a live trip");
   } else tick();
   updateSaved();
+  window.railJourney.update(t, stops);
   text(
     "where",
     t.status === "running" && loc
@@ -369,6 +379,7 @@ function render() {
     if (end != null && s.distance != null)
       more.push(Math.round(end - s.distance) + " km left");
     if (more.length) station.append(elt("small", more.join(" · ")));
+    row.dataset.sequence = String(s.sequence);
     row.onclick = () => select(s, row);
     rows.append(row);
   });
@@ -376,9 +387,12 @@ function render() {
   if (!stops.length)
     list.append(elt("p", "No station timeline supplied.", "note"));
   const first = list.children[Math.max(0, stops.indexOf(next) - 1)];
-  list.scrollTop = first
-    ? first.offsetTop - list.firstElementChild.offsetTop
-    : 0;
+  list.scrollTop = sameRun
+    ? scrollTop
+    : first
+      ? first.offsetTop - list.firstElementChild.offsetTop
+      : 0;
+  configureStops(stops, sameRun);
   const f = next?.forecast;
   text(
     "forecast",
@@ -426,60 +440,220 @@ function render() {
         ? "Learning on this instance can reset when the server restarts."
         : ""),
   );
-  ensureMap();
+  mapReady = ensureMap();
   window.onboardTrip?.(board);
   window.researchTrip?.(board);
   window.journeyChanged?.(board);
 }
-let mapDraw = 0;
+$("copyTrip").onclick = () => {
+  if (!board) return;
+  tick();
+  const trip = board.trip;
+  const next =
+    trip.status === "running"
+      ? trip.route.find((s) => s.isHalt && s.status === "upcoming")
+      : null;
+  const eta = $("eta").textContent;
+  window.railJourney.copy([
+    trip.trainNumber + " · " + trip.trainName,
+    $("endpoints").textContent,
+    $("mode").textContent +
+      (board.sample ? " · Example only" : " · " + $("stamp").textContent),
+    trip.status === "running"
+      ? $("where").textContent + " · " + $("late").textContent
+      : "",
+    next
+      ? "Next halt: " + next.stationName + (eta !== "—" ? " · ETA " + eta : "")
+      : "",
+    "RailAI · " + location.origin + "/",
+  ]);
+};
+let mapDraw = 0,
+  drawnBoard,
+  drawnFresh,
+  diagramOpen = false,
+  mapLayers;
+const animateOK = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 async function ensureMap() {
-  if (!board || (mobile.matches && !$("board").classList.contains("mapping")))
-    return;
   const drawId = ++mapDraw;
+  const hidden = () =>
+    mobile.matches && !$("board").classList.contains("mapping");
+  if (!board || hidden()) return;
+  const fresh = valid();
+  // A tab change or rotation should keep the current zoom, tiles and route.
+  if (
+    drawnBoard === board &&
+    drawnFresh === fresh &&
+    (map || $("map").querySelector(".fallback-route, .route-sketch"))
+  ) {
+    map?.invalidateSize({ pan: false });
+    return;
+  }
   if (!window.L) {
     text("map", "Loading route map…");
     await window.railClient.loadMaps();
   }
-  if (drawId !== mapDraw || !board) return;
+  if (drawId !== mapDraw || hidden() || !board) return;
   const t = board.trip;
-  draw(
-    t.route.filter((s) => s.isHalt),
-    t.status === "running" ? t.currentLocation : null,
-  );
+  const sameRun =
+    drawnBoard?.trip.trainNumber === t.trainNumber &&
+    drawnBoard.trip.startDate === t.startDate &&
+    drawnBoard.sample === board.sample;
+  drawnBoard = board;
+  drawnFresh = fresh;
+  const drawnStops = t.route.filter((s) => s.isHalt);
+  draw(drawnStops, t.status === "running" ? t.currentLocation : null, sameRun);
 }
 function fit() {
-  if (map && points.length && $("map").offsetWidth) {
+  if (map && points?.length && $("map").offsetWidth) {
     map.invalidateSize();
     map.fitBounds(points, { padding: [38, 36], maxZoom: 12, animate: false });
   }
 }
 $("fit").onclick = fit;
-function select(stop, row) {
+function describe(stop) {
+  return (
+    stop.stationName +
+    (coordinates(stop)
+      ? " · " + coordinates(stop).join(", ")
+      : " · No coordinates reported")
+  );
+}
+function showSelection(stop, row) {
   selected?.classList.remove("selected");
   selected = row;
-  row.classList.add("selected");
-  if (mobile.matches) switchTab(true);
+  row?.classList.add("selected");
+  $("findStop").value = String(stop.sequence);
+  $("stopInfo").hidden = false;
+  const [time, kind] = arrival(stop),
+    due = stop.scheduledArrival || stop.scheduledDeparture;
+  text("stopName", stop.stationName + " · " + stop.stationCode);
+  const at = (t) =>
+    hhmm(t) +
+    (day(t) !== day(board.trip.startDate) ? " " + day(t) : "") +
+    " IST";
+  text(
+    "stopTimes",
+    [
+      due ? "Scheduled " + at(due) : "",
+      time ? kind + " " + at(time) : kind,
+      stop.platform ? "PF " + stop.platform : "No platform reported",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
+}
+function scrollToStop(row) {
+  if (!row) return;
+  const list = $("stations");
+  list.scrollTo({
+    top: row.offsetTop - list.firstElementChild.offsetTop,
+    behavior: animateOK() ? "smooth" : "instant",
+  });
+}
+function zoomTo(stop) {
   const marker = markers.get(stop.sequence);
-  if (marker) {
+  if (map && marker && drawnBoard === board && !diagramOpen) {
     map.setView(marker.getLatLng(), Math.max(9, map.getZoom()), {
       animate: false,
     });
     marker.openPopup();
-  } else
-    text(
-      "position",
-      stop.stationName +
-        (coordinates(stop)
-          ? " · " + coordinates(stop).join(", ")
-          : " · No coordinates reported"),
+  } else text("position", describe(stop));
+}
+async function select(stop, row) {
+  showSelection(stop, row);
+  if (mobile.matches) {
+    switchTab(true);
+    await mapReady;
+  }
+  if (selected === row) zoomTo(stop);
+}
+function configureStops(stops, sameRun) {
+  const picker = $("findStop");
+  const value = sameRun ? picker.value : "";
+  selected = null;
+  $("stopInfo").hidden = true;
+  picker.replaceChildren(
+    new Option(
+      document.documentElement.lang === "hi" ? "स्टेशन चुनें" : "Find a stop",
+      "",
+    ),
+    ...stops.map(
+      (s) =>
+        new Option(s.stationName + " · " + s.stationCode, String(s.sequence)),
+    ),
+  );
+  picker.disabled = !stops.length;
+  const rows = $("stations").children;
+  const choose = () => {
+    const idx = stops.findIndex((s) => String(s.sequence) === picker.value);
+    if (idx < 0) {
+      selected?.classList.remove("selected");
+      selected = null;
+      $("stopInfo").hidden = true;
+      scrollToStop($("stations").querySelector(".next") || rows[0]);
+      map?.closePopup();
+      fit();
+      return;
+    }
+    showSelection(stops[idx], rows[idx]);
+    scrollToStop(rows[idx]);
+    if (!mobile.matches && drawnBoard === board) zoomTo(stops[idx]);
+  };
+  picker.onchange = choose;
+  $("resetStop").onclick = () => {
+    picker.value = "";
+    choose();
+    picker.focus();
+  };
+  if (value && stops.some((s) => String(s.sequence) === value)) {
+    picker.value = value;
+    choose();
+  }
+}
+
+// A compact, ordered route remains usable if the map library cannot load.
+function routeFallback(stops) {
+  const note = elt("p", "Map unavailable · Stops in route order", "map-note");
+  const list = elt("div", "", "fallback-route");
+  const fragment = document.createDocumentFragment();
+  let current;
+  for (const [index, s] of stops.entries()) {
+    const b = elt("button", "", "fallback-stop");
+    b.append(
+      elt("strong", s.stationCode),
+      elt("span", s.stationName),
+      elt(
+        "small",
+        hhmm(arrival(s)[0] || s.scheduledArrival || s.scheduledDeparture),
+      ),
+    );
+    if (!current && s.status === "upcoming") {
+      current = b;
+      b.classList.add("upcoming");
+    }
+    b.onclick = () => {
+      text("position", describe(s));
+      showSelection(s, $("stations").children[index]);
+      list
+        .querySelector("[aria-pressed=true]")
+        ?.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-pressed", "true");
+    };
+    fragment.append(b);
+  }
+  list.append(fragment);
+  $("map").replaceChildren(note, list);
+  if (current)
+    list.scrollTop = Math.max(
+      0,
+      current.offsetTop - list.firstElementChild.offsetTop - 50,
     );
 }
-function draw(stops, here) {
-  if (map) map.remove();
-  map = null;
-  markers.clear();
+function draw(stops, here, sameRun) {
   const box = $("map");
-  box.replaceChildren();
+  markers.clear();
   const visible = stops.filter(coordinates);
   const pos = coordinates(here?.coordinates);
   points = visible.map(coordinates);
@@ -505,35 +679,105 @@ function draw(stops, here) {
   text("position", caption);
   if (!points.length && track.length) points = track;
   $("fit").disabled = !points.length || !window.L;
-  if (!points.length) {
-    box.append(elt("p", "No map coordinates in this report."));
-    return;
-  }
-  if (!window.L) {
-    box.append(
-      elt(
-        "p",
-        "Map library unavailable. Select a station in the timeline to see its coordinates.",
-      ),
+  const canDraw = visible.length > 1;
+  const toggle = $("diagramToggle");
+  const sketch = $("diagram");
+  const stationChoice = (s) => {
+    const row = $("stations").querySelector(
+      '[data-sequence="' + s.sequence + '"]',
     );
+    if (row) {
+      showSelection(s, row);
+      if (!mobile.matches) scrollToStop(row);
+    }
+    const [time, kind] = arrival(s);
+    text(
+      "position",
+      [
+        s.stationName,
+        time ? kind + " " + hhmm(time) + " IST" : kind,
+        s.platform ? "PF " + s.platform : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+  };
+  const paint = (el) => {
+    el.className = "route-sketch";
+    window.railJourney.diagram(el, visible, pos, stationChoice);
+  };
+  const syncView = () => {
+    box.hidden = diagramOpen;
+    sketch.hidden = !diagramOpen;
+    $("fit").hidden = diagramOpen;
+    toggle.setAttribute("aria-pressed", String(diagramOpen));
+    toggle.textContent = diagramOpen ? "Show map" : "Diagram";
+    if (diagramOpen) {
+      paint(sketch);
+      text(
+        "position",
+        "Diagram · Straight lines connect stops. Select a station for times.",
+      );
+    } else {
+      sketch.replaceChildren();
+      text("position", caption);
+      map?.invalidateSize({ pan: false });
+    }
+  };
+  toggle.hidden = !canDraw || !window.L;
+  toggle.onclick = () => {
+    diagramOpen = !diagramOpen;
+    syncView();
+  };
+  diagramOpen = diagramOpen && sameRun && !toggle.hidden;
+  box.hidden = false;
+  sketch.hidden = true;
+  $("fit").hidden = false;
+  if (!points.length || !window.L) {
+    $("fit").hidden = true;
+    sketch.replaceChildren();
+    map?.remove();
+    map = null;
+    mapLayers = null;
+    if (canDraw) {
+      const fallback = elt("div", "");
+      paint(fallback);
+      box.replaceChildren(
+        elt("p", "Map unavailable · Stop diagram", "map-note"),
+        fallback,
+      );
+    } else if (stops.length) routeFallback(stops);
+    else box.replaceChildren(elt("p", "No map coordinates in this report."));
     return;
   }
-  map = L.map(box, {
-    scrollWheelZoom: false,
-    zoomControl: false,
-    attributionControl: false,
-    zoomSnap: 0.25,
-  });
-  L.control.attribution({ prefix: false }).addTo(map);
-  L.control.zoom({ position: "bottomright" }).addTo(map);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution:
-      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  const shouldFit = !sameRun || !map;
+  if (!map) {
+    box.replaceChildren();
+    map = L.map(box, {
+      zoomAnimation: animateOK(),
+      fadeAnimation: animateOK(),
+      markerZoomAnimation: animateOK(),
+      scrollWheelZoom: false,
+      zoomControl: false,
+      attributionControl: false,
+      zoomSnap: 0.25,
+    });
+    L.control.attribution({ prefix: false }).addTo(map);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution:
+        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    mapLayers = L.layerGroup().addTo(map);
+  } else {
+    map.closePopup();
+    mapLayers.clearLayers();
+    map.invalidateSize({ pan: false });
+  }
   if (track.length > 1) {
-    L.polyline(track, { color: "white", weight: 8 }).addTo(map);
-    L.polyline(track, { color: "#047b73", weight: 5 }).addTo(map);
+    L.polyline(track, { color: "white", weight: 8 }).addTo(mapLayers);
+    L.polyline(track, { color: "#047b73", weight: 5 }).addTo(mapLayers);
   }
   visible.forEach((s, i) => {
     const marker = L.circleMarker(coordinates(s), {
@@ -542,7 +786,7 @@ function draw(stops, here) {
       weight: 3,
       fillColor: "#fff",
       fillOpacity: 1,
-    }).addTo(map);
+    }).addTo(mapLayers);
     const popup = elt("div", s.stationName + " (" + s.stationCode + ")");
     const [time, kind] = arrival(s);
     popup.append(
@@ -560,6 +804,13 @@ function draw(stops, here) {
         offset: [i === 0 ? -6 : 6, 0],
       });
     marker.on("click", () => {
+      const row = $("stations").querySelector(
+        '[data-sequence="' + s.sequence + '"]',
+      );
+      if (row) {
+        showSelection(s, row);
+        if (!mobile.matches) scrollToStop(row);
+      }
       text(
         "position",
         s.stationName +
@@ -578,14 +829,21 @@ function draw(stops, here) {
       iconSize: [36, 36],
     });
     L.marker(pos, { icon, title: "Train position" })
-      .addTo(map)
+      .addTo(mapLayers)
       .bindPopup(elt("div", caption));
   }
   $("fit").onclick = () => {
     text("position", caption);
     fit();
   };
-  fit();
+  if (shouldFit) fit();
+  syncView();
+  if (selected && !mobile.matches && !diagramOpen) {
+    const stop = stops.find(
+      (s) => String(s.sequence) === selected.dataset.sequence,
+    );
+    if (stop) zoomTo(stop);
+  }
 }
 async function init() {
   const configRequest = fetch("/api/v7/live/config", { cache: "no-store" })

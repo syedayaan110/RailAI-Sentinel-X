@@ -142,6 +142,7 @@ def tracker_asset(asset: str) -> FileResponse:
     if asset not in {
         "tracker.js",
         "client.js",
+        "journey.js",
         "tracker.css",
         "express.svg",
         "india.svg",
