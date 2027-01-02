@@ -14,18 +14,22 @@
 #lookup label {
   gap: 8px;
 }
+.hero .wrap {
+  position: relative;
+}
 #suggest {
-  margin: 10px 0;
+  position: absolute;
+  z-index: 9;
+  box-shadow: 0 10px 22px #021d283d;
+  overscroll-behavior: contain;
+  margin: 6px 0;
   background: #fff;
   color: #114647;
   border-radius: 10px;
-  width: min(100%, 600px);
+  width: min(100%, 650px);
+  max-height: min(38dvh, 310px);
+  overflow: auto;
   padding: 12px;
-}
-#suggest p {
-  color: #21404a;
-  font-size: 14px;
-  margin: 0 0 4px;
 }
 #suggest button {
   border-top: 1px solid var(--line);
@@ -352,11 +356,6 @@ html {
 }
 #lookup .primary:hover {
   box-shadow: 0 4px 10px #cb740435;
-}
-#suggest {
-  width: min(650px, 100%);
-  max-height: 285px;
-  overflow: auto;
 }
 #suggest button {
   font-size: 14px;
@@ -1033,5 +1032,287 @@ html[lang="hi"] nav {
   .route-sketch polyline {
     stroke-dasharray: 1;
     animation: trace-route 0.9s ease-out both;
+  }
+}
+#message .action {
+  margin: 8px 0 0;
+  background: #fff;
+  color: #075a54;
+}
+/* Journey controls share the same ticket in both themes. */
+.trip-actions,
+#demo,
+#goalLabel,
+#destination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trip-actions {
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+#demo {
+  gap: 5px;
+}
+#demo button,
+#goalHistory,
+#clearGoal {
+  min-height: 38px;
+  min-width: 38px;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--teal);
+  font-weight: 650;
+  gap: 6px;
+}
+#demo button:not(#playDemo) {
+  border: 1px solid var(--line);
+}
+#demo button:not(#playDemo):hover {
+  background: var(--soft);
+}
+#demo button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+#demo #playDemo {
+  background: #066d65;
+  color: white;
+  min-width: 120px;
+  padding: 0 14px;
+}
+.dark #demo #playDemo {
+  background: #82ead6;
+  color: #08292c;
+}
+#playDemo svg {
+  width: 16px;
+  height: 16px;
+}
+#demoCount,
+#goalHint {
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: 8px;
+}
+#goalLabel {
+  flex: 0 1 auto;
+  margin-left: auto;
+  gap: 7px;
+  border-radius: 10px;
+  background: var(--soft);
+  padding: 0 10px;
+  min-width: 128px;
+  max-width: 40%;
+}
+#goalLabel svg {
+  width: 17px;
+}
+#myStop {
+  font: inherit;
+  font-weight: 650;
+  color: var(--teal);
+  border: 0;
+  background: transparent;
+  min-height: 38px;
+  min-width: 0;
+  max-width: 100%;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+#myStop option {
+  color: #14343c;
+  background: #fff;
+}
+#destination {
+  background: linear-gradient(100deg, #0b4c50, #0b353f);
+  color: white;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto auto;
+  gap: 12px;
+  padding: 15px 24px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.dark #destination {
+  background: linear-gradient(120deg, #18464b, #0a373e);
+}
+#destination.approaching {
+  box-shadow: inset 4px 0 #ffb548;
+}
+#goalCode {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: #ffd68c;
+}
+#goalState {
+  color: #c0f4ed;
+  font-size: 13px;
+}
+#goalHistory {
+  background: #fff1;
+  border: 1px solid #fff4;
+  padding: 0 13px;
+  color: #fff;
+  font-size: 13px;
+}
+#clearGoal {
+  font-size: 22px;
+  color: white;
+}
+#goalHistory:hover,
+#clearGoal:hover {
+  background: #ffffff26;
+}
+#goalMark {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  top: 50%;
+  background: #ffba54;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px white;
+  border: 2px solid #9f5100;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.stop.goal {
+  box-shadow: inset 4px 0 #ee951b;
+}
+.stop.goal::after {
+  border-color: #b85a00;
+  background: #ffcd80;
+}
+#suggestHint {
+  font-size: 13px;
+  color: #51676f;
+  padding: 3px 9px 9px;
+}
+#matches b {
+  background: #e0f4ef;
+  color: #026860;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 13px;
+}
+#matches button {
+  gap: 12px;
+  font-weight: 600;
+}
+#matches button[aria-selected="true"] {
+  background: #dff5ef;
+}
+#matches small {
+  display: block;
+  color: #51676f;
+  font-weight: 400;
+}
+#matches .segment {
+  flex: none;
+  margin-left: auto;
+  font-size: 12px;
+  color: #056d67;
+}
+@media (max-width: 760px) {
+  .trip-actions {
+    padding: 10px 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  #goalLabel {
+    min-width: 0;
+    max-width: 48%;
+    padding: 0 8px;
+    gap: 3px;
+  }
+  #myStop {
+    font-size: 13px;
+  }
+  #demo {
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  #demoCount {
+    display: none;
+  }
+  #demo button {
+    min-width: 34px;
+  }
+  #demo #playDemo {
+    min-width: 100px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  #goalHint {
+    max-width: 50%;
+    margin: 0;
+    font-size: 12px;
+  }
+  #destination {
+    grid-template-columns: 1fr auto auto;
+    gap: 5px 6px;
+    padding: 12px 14px;
+    font-size: 15px;
+  }
+  #goalHistory {
+    font-size: 12px;
+    padding: 0 8px;
+    grid-area: 1/2;
+  }
+  #clearGoal {
+    grid-area: 1/3;
+  }
+  #goalDetails {
+    grid-area: 2/1/3/4;
+  }
+  #goalState {
+    font-size: 12px;
+  }
+  #matches .segment {
+    margin: 0;
+    grid-column: 2;
+  }
+  #matches button {
+    display: grid;
+    gap: 4px 9px;
+    grid-template-columns: auto 1fr;
+  }
+}
+@media (max-width: 370px) {
+  #goalLabel svg {
+    display: none;
+  }
+  #goalLabel {
+    padding: 0 4px;
+  }
+  #demo #playDemo {
+    min-width: 92px;
+    padding: 0 5px;
+  }
+  .trip-actions {
+    padding: 9px 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .same-run .train-token {
+    transition: left 0.86s cubic-bezier(0.21, 0.7, 0.3, 1);
+  }
+  .same-run .travelled {
+    transition: transform 0.86s cubic-bezier(0.21, 0.7, 0.3, 1);
+  }
+  #destination:not([hidden]),
+  #suggest:not([hidden]) {
+    animation: lift 0.25s ease-out;
+  }
+  #demo button {
+    transition:
+      background-color 0.17s,
+      transform 0.17s;
+  }
+  #demo button:active {
+    transform: scale(0.95);
   }
 }

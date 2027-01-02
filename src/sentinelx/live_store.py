@@ -9,6 +9,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import httpx
 from fastapi import HTTPException
 
 from . import live_blob
@@ -96,5 +97,38 @@ def transaction():
     except HTTPException:
         raise
     except Exception as exc:
-        logger.warning("Tracking transaction failed (%s)", type(exc).__name__)
-        raise HTTPException(503, "Tracking state unavailable. Try again later.") from exc
+        if isinstance(exc, httpx.HTTPStatusError):
+            # Never log a storage URL, response body, token or passenger data.
+            operation = "read" if exc.request.method == "GET" else "write"
+            message = exc.response.text[:2048].lower()
+            reason = next(
+                (
+                    term
+                    for term in (
+                        "suspended",
+                        "blocked",
+                        "quota",
+                        "limit",
+                        "bandwidth",
+                        "not authorized",
+                        "token",
+                        "access denied",
+                        "disabled",
+                        "forbidden",
+                        "conflict",
+                    )
+                    if term in message
+                ),
+                "unspecified",
+            )
+            logger.warning(
+                "Tracking storage %s failed (HTTP %d, %s)",
+                operation,
+                exc.response.status_code,
+                reason,
+            )
+        else:
+            logger.warning("Tracking transaction failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            503, "Live tracking storage is temporarily unavailable. Please try again later."
+        ) from exc

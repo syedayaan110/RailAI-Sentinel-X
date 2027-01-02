@@ -6,11 +6,11 @@ Use the [tracker](https://railai-sentinel-x.vercel.app) for RailRadar status, op
 
 ### Following a journey on the web
 
-Choose **Find a stop** to see that station’s times. The progress marker uses the latest reported distance or the last confirmed halt. **Diagram** connects stops with straight lines and works without map tiles. Select a dot to inspect a station. The station list stays available even when coordinates are missing.
+Use **Play demo** to move through the ten sample stops. Switch to another tab to pause automatically. **My stop** follows a destination while **Find a stop** lets you inspect any station. When the archive covers your selection, **Stop history** opens that station’s reports. The progress marker uses the latest reported distance or the last confirmed halt. **Diagram** connects stops with straight lines and works without map tiles. Select a dot to inspect a station. The station list stays available even when coordinates are missing.
 
 **Delay** shows up to six recent observations. Refreshing the same train and departure date keeps your history filters. Use the copy button to share a summary of the displayed report. The train scene changes with the theme and respects your device’s reduced motion setting.
 
-![Bhopal Shatabdi sample in night mode on a phone](../assets/phone.jpg?v=3)
+![Bhopal Shatabdi sample in night mode on a phone](../assets/phone.jpg?v=4)
 
 ## Preserved lab features
 

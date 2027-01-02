@@ -6,22 +6,22 @@
 
 If a train leaves a station 20 minutes late, will it still be 20 minutes late at the next stop? RailAI lets you compare the latest reported delay with a forecast for the next arrival. You can also follow the train on a map, check past journeys and measure speed from your phone. The website and Android preview share the same passenger dashboard.
 
-![RailAI showing the sample Bhopal Shatabdi journey, reported progress and interactive stop diagram](assets/passenger.jpg?v=3)
+[![RailAI demo for 12002 with Lalitpur selected, two intervening stops and the interactive route diagram](assets/passenger.jpg?v=4)](https://railai-sentinel-x.vercel.app/#board)
 
-[Mobile night view](assets/phone.jpg?v=3) · [Archived Kerala Express report, 21 December 2026](assets/kerala.jpg?v=2)
+[Mobile night view](assets/phone.jpg?v=4) · [Archived Kerala Express report, 21 December 2026](assets/kerala.jpg?v=2)
 
 ## Try it without a live lookup
 
-On the sample journey, choose **Find a stop** → **Lalitpur Jn** to compare its scheduled and estimated arrival. Open **Route map** on a phone and select **Diagram** to explore the stops without a map background. The progress line uses a reported distance when available and otherwise marks the last confirmed halt.
+1. [Open the sample](https://railai-sentinel-x.vercel.app/#board). Select **Lalitpur Jn** under **My stop**. The amber diamond marks Lalitpur on the progress line. The sample shows an expected arrival of **11:30 IST**, nine minutes behind schedule.
+2. Press **Play demo**. Watch Gwalior and Jhansi pass before the train reaches Lalitpur. Pause or step through the route with the arrows. Only this illustrative trip moves on a timer.
+3. Choose **Stop history** to compare Lalitpur with earlier runs. In the archive ending 1 September 2026, the 30-day window contains [29 reports](https://railai-sentinel-x.vercel.app/api/v7/history?train=12002&station=LAR). The median arrival delay was **17 minutes**. [See the walkthrough](docs/BEGINNER_GUIDE.md#explore-past-journeys).
 
-Open **Delay** to see how the train gained or lost time across recent stops. The copy button beside the journey details puts a short trip summary on your clipboard.
-
-Open **History**, load train **12002**, select **LAR · Lalitpur** and choose **30 days**. In the archive ending 1 September 2026, the train arrived a median of **17 minutes late** across 29 reports. The average delay was 18.21 minutes. You can [follow the illustrated example](docs/BEGINNER_GUIDE.md#explore-past-journeys) or [inspect the data](https://railai-sentinel-x.vercel.app/api/v7/history?train=12002&station=LAR). This uses no live tracking quota.
+**Find a stop** lets you inspect other stations while keeping your destination on screen. On a phone, choose **Route map** → **Diagram** for a map without tiles. **Delay** charts recent observations. Copying a trip summary leaves your personal stop selection out.
 
 ## Try it on a journey
 
-1. Search by train number, including leading zeros. For an overnight journey choose the date the train left its first station. A blank date lets RailRadar select the current run.
-2. Check the report time and label. The opening journey is a sample. On a phone, switch between the station list and map. Tap a station to locate it. Times are IST.
+1. Enter the train number, keeping leading zeros. You can also type **NDLS to BPL**, choose an archive match and press **Track train**. For an overnight journey choose the date the train left its first station. A blank date lets RailRadar select the current run.
+2. Check the report time and label. Select **My stop** to keep its arrival and platform in view across refreshes of the same run. On a phone, switch between the station list and map. Tap a station to locate it. Times are IST.
 3. Tap **Start ride** for your own [speedometer](docs/GPS_TRACKING.md). Allow location, keep the page visible and use **Stop** when finished. For Android background operation, see the [preview installation instructions](mobile/android/README.md).
 4. Open **History** and try 12002 and LAR. Explore recent records, historical platform shares and typical delay. **Save trip offline** saves the displayed report and any loaded summary. The browser menu can install the website on Android or iPhone.
 

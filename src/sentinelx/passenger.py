@@ -345,32 +345,64 @@ def _search_index():
     return tuple(index)
 
 
+@lru_cache(maxsize=1)
+def _station_labels() -> dict[str, str]:
+    return {
+        code: label
+        for _, _, _, stops, labels in _search_index()
+        for code, label in zip(stops, labels, strict=True)
+    }
+
+
+def _station_matches(query: str) -> set[str]:
+    labels = _station_labels()
+    if query.upper() in labels:
+        return {query.upper()}
+    return {code for code, label in labels.items() if query in label}
+
+
 @router.get("/search")
-def search(q: str = Query("", max_length=80), destination: str = Query("", max_length=36)):
-    q = q.strip().lower()
-    destination = destination.strip().lower()
+def search(
+    q: str = Query("", max_length=80),
+    destination: str = Query("", max_length=36),
+    route_only: bool = False,
+):
+    q = " ".join(q.lower().split())
+    destination = " ".join(destination.lower().split())
     numeric = q.isdigit()
+    origins = _station_matches(q) if destination and q and not numeric else set()
+    targets = _station_matches(destination) if destination else set()
     rows = []
-    for no, title, key, stops, labels in _search_index():
+    services = _search_index() if not route_only or (origins and targets) else ()
+    for no, title, key, stops, labels in services:
         if numeric and not no.startswith(q):
             continue
-        start = None
+        segment = None
         if destination:
-            # Preserve name and number searches while checking stop order for station pairs.
-            start = next((i for i, label in enumerate(labels) if q in label), None)
-            offset = start + 1 if start is not None else 0
-            if not any(destination in label for label in labels[offset:]):
+            # A station in the train's title may be a terminus missing from the archive.
+            # Require two sequenced stops when the input identifies an origin.
+            start = (
+                next((i for i, code in enumerate(stops) if code in origins), -1) if origins else -1
+            )
+            if origins and start < 0:
                 continue
+            end = next((i for i in range(start + 1, len(stops)) if stops[i] in targets), -1)
+            if end < 0:
+                continue
+            if start >= 0:
+                segment = (stops[start], stops[end])
         if no.startswith(q):
             score = 3.0
+        elif segment:
+            score = 1.0
         elif q in key:
             score = 2.0
-        elif start is not None or (not destination and any(q in label for label in labels)):
+        elif not destination and any(q in label for label in labels):
             score = 1.0
         else:
             score = SequenceMatcher(None, q, key).ratio()
         if score >= 0.55:
-            rows.append((score, no, title, stops))
+            rows.append((score, no, title, stops, segment))
     directory = names()
     return {
         "matches": [
@@ -380,8 +412,9 @@ def search(q: str = Query("", max_length=80), destination: str = Query("", max_l
                 "via": list(stops),
                 "from_name": directory.get(stops[0], stops[0]),
                 "to_name": directory.get(stops[-1], stops[-1]),
+                **({"segment": list(segment)} if segment else {}),
             }
-            for _, no, title, stops in sorted(rows, key=lambda row: -row[0])[:12]
+            for _, no, title, stops, segment in sorted(rows, key=lambda row: -row[0])[:12]
         ],
         "source": "Historical stops only. Confirm current timetable in live search.",
     }

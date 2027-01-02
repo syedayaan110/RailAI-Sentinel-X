@@ -1,4 +1,4 @@
-const VERSION = "railai-passenger-v7.0.1-r9";
+const VERSION = "railai-passenger-v7.0.1-r10";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -7,6 +7,7 @@ const SHELL = [
     "tracker.js",
     "client.js",
     "journey.js",
+    "trip.js",
     "onboard.css",
     "onboard.js",
     "passenger.css",

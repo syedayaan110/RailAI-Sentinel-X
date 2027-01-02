@@ -360,3 +360,22 @@ def test_broken_storage_marker():
     with transaction() as state:
         state.put("schema", 42)
     assert client.get("/api/live/storage").status_code == 503
+
+
+def test_storage_http_failure_redacts_response_and_url(monkeypatch, caplog):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_Store_test")
+
+    def blocked(*args, **kwargs):
+        return httpx.Response(
+            403,
+            text="token private-body",
+            request=httpx.Request("GET", "https://example.org/private-url"),
+        )
+
+    monkeypatch.setattr(httpx, "get", blocked)
+    result = client.get("/api/live/storage")
+    assert result.status_code == 503
+    assert "Tracking storage read failed (HTTP 403, token)" in caplog.text
+    assert "private-body" not in result.text + caplog.text
+    assert "private-url" not in result.text + caplog.text

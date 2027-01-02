@@ -10,16 +10,27 @@ Imagine you're meeting someone at **Gwalior Junction**. When should you expect t
 
 1. [Open the tracker](https://railai-sentinel-x.vercel.app/) and scroll past the search box. Look for **12002 Bhopal Shatabdi Express** and the **Sample data** label. Leave the search box empty for this example.
 2. Find **Next halt** and **Expected arrival**. The train has passed Morena and is expected at Gwalior Jn at **09:20**.
-3. In **Station timeline**, find **Gwalior Jn**. The scheduled time is **09:08**. The difference is **12 minutes**, which explains the delay shown above the timeline.
+3. In **Stations**, find **Gwalior Jn**. The scheduled time is **09:08**. The difference is **12 minutes**, which explains the delay shown above the timeline.
 4. Tap the station to find it on the map. On a phone, use **Journey** and **Route map** to switch views.
 
-![Sample report for train 12002 showing the train past Morena, 12 minutes late and expected at Gwalior Jn at 09:20 IST](../assets/guide-sample.jpg)
+![Sample report for train 12002 showing the train past Morena, 12 minutes late and expected at Gwalior Jn at 09:20 IST](../assets/guide-sample.jpg?v=4)
 
-The sample stays the same so you can practise. For a real pickup, look up the journey and check the report time first. All times use Indian Standard Time (IST).
+For a real pickup, look up the journey and check the report time first. All times use Indian Standard Time (IST).
+
+## Follow your own stop
+
+1. Select **My stop** → **Lalitpur Jn**. Look for the amber diamond and the expected arrival at **11:30 IST**. Two stops come first, Gwalior and Jhansi.
+2. Press **Play demo** to see the remaining stops change. Use the arrows to go back or forward one station. After the final arrival, **Replay** starts at New Delhi.
+3. Pick **Stop history** to see earlier arrivals when the station has archived reports. **Find a stop** is a separate control for checking other stations.
+4. Clear your selection with **×**. Your choice only lasts for this train and departure date on the open page. The copy button excludes your choice.
+
+The sample runs locally. Playing it uses no live tracking quota. Live trains advance when a new report arrives. **My stop** provides an on-screen update, so keep checking the report and station announcements.
+
+[See the mobile night view](../assets/phone.jpg?v=4)
 
 ## Track your train
 
-1. Enter the train number from your ticket in **Number, name or station**. Keep any leading zeros.
+1. Enter the train number from your ticket in **Number, name or station**. Keep any leading zeros. Alternatively, type **NDLS to BPL** or **New Delhi → Bhopal**. Select an archive match by tapping it or using the arrow keys and Enter. A missing match may mean the archive has incomplete coverage.
 2. Leave **Start date (IST)** blank for the current run, or choose the day the train left its **first station**. If it left Delhi on Friday and you board on Saturday, choose Friday.
 3. Tap **Track train**. Check the train name, route, journey date and report time before reading the arrival estimate.
 

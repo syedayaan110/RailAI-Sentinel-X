@@ -901,7 +901,7 @@ dialog > div {
   }
 }
 
-/* The arrival cue belongs to the illustration. Station data never moves on a timer. */
+/* Live reports move on verified updates. Only the labelled demo has playback. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rail-enter {
     from {

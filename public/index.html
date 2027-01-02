@@ -15,6 +15,7 @@
     <script defer src="/tracker/client.js"></script>
     <script defer src="/tracker/journey.js"></script>
     <script defer src="/tracker/tracker.js"></script>
+    <script defer src="/tracker/trip.js"></script>
     <link rel="stylesheet" href="/tracker/passenger.css" />
     <link rel="stylesheet" href="/tracker/onboard.css" />
     <link rel="stylesheet" href="/tracker/research.css" />
@@ -34,6 +35,18 @@
       </symbol>
       <symbol id="bookmark" viewBox="0 0 24 24">
         <path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z" />
+      </symbol>
+      <symbol id="backOne" viewBox="0 0 24 24">
+        <path d="M15 5l-7 7 7 7" />
+      </symbol>
+      <symbol id="nextOne" viewBox="0 0 24 24">
+        <path d="M9 5l7 7-7 7" />
+      </symbol>
+      <symbol id="playIcon" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M6 4l13 8-13 8z" />
+      </symbol>
+      <symbol id="pauseIcon" viewBox="0 0 24 24">
+        <path stroke-width="4" d="M8 5v14m8-14v14" />
       </symbol>
       <symbol id="cal" viewBox="0 0 24 24">
         <rect x="3" y="5" width="18" height="16" rx="3" />
@@ -125,7 +138,10 @@
                 type="text"
                 placeholder="12002 or NDLS to BPL"
                 required
-                list="matches"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="matches"
                 maxlength="64"
                 id="number"
                 aria-label="Train number, name or station"
@@ -145,8 +161,10 @@
             ><span data-hi="खोजें" id="trackLabel">Track train</span>
           </button>
         </form>
-        <datalist id="matches"></datalist>
-        <div id="suggest" hidden></div>
+        <div id="suggest" hidden>
+          <div id="suggestHint" role="status"></div>
+          <div id="matches" role="listbox" aria-label="Train matches"></div>
+        </div>
         <small
           id="dateHint"
           data-hi="ट्रेन के प्रस्थान की तारीख़ चुनें या मौजूदा यात्रा के लिए खाली छोड़ें।"
@@ -206,6 +224,7 @@
             <div class="rail" aria-hidden="true">
               <div class="travelled"></div>
               <div id="railStops"></div>
+              <i id="goalMark" hidden></i>
               <span class="train-token"
                 ><svg><use href="#train" /></svg
               ></span>
@@ -226,6 +245,61 @@
               <small data-hi="अनुमानित आगमन">Expected arrival</small
               ><b id="eta"></b>
             </div>
+          </div>
+          <div class="trip-actions" id="tripActions" hidden>
+            <div
+              id="demo"
+              role="group"
+              aria-label="Sample journey controls"
+              hidden
+            >
+              <button
+                id="stepBack"
+                title="Previous sample stop"
+                aria-label="Previous sample stop"
+              >
+                <svg aria-hidden="true"><use href="#backOne" /></svg>
+              </button>
+              <button id="playDemo">
+                <svg aria-hidden="true"><use href="#playIcon" /></svg
+                ><span id="playLabel">Play demo</span>
+              </button>
+              <button
+                id="stepForward"
+                title="Next sample stop"
+                aria-label="Next sample stop"
+              >
+                <svg aria-hidden="true"><use href="#nextOne" /></svg>
+              </button>
+              <span id="demoCount"></span>
+            </div>
+            <span id="goalHint" data-hi="अपना स्टेशन चुनकर समय देखें।" hidden
+              >Follow the arrival at your stop.</span
+            >
+            <label id="goalLabel"
+              ><svg aria-hidden="true"><use href="#pin" /></svg>
+              <select id="myStop" aria-label="My stop">
+                <option value="">My stop</option>
+              </select>
+            </label>
+          </div>
+          <div id="destination" hidden>
+            <div class="goal-title">
+              <small id="goalCode"></small><b id="goalName"></b>
+            </div>
+            <div id="goalDetails" role="status">
+              <b id="goalTime"></b><small id="goalState"></small>
+            </div>
+            <button id="goalHistory" data-hi="इतिहास" hidden>
+              Stop history
+            </button>
+            <button
+              id="clearGoal"
+              title="Clear my stop"
+              aria-label="Clear my stop"
+            >
+              ×
+            </button>
           </div>
         </section>
         <div id="copyStatus" role="status"></div>
@@ -382,7 +456,8 @@
       </section>
       <footer>
         <div class="tools">
-          <a href="/lab.html">Research Lab</a><a href="/docs">API docs</a
+          <a href="https://github.com/syedayaan110/RailAI-Sentinel-X">GitHub</a
+          ><a href="/lab.html">Research Lab</a><a href="/docs">API docs</a
           ><a
             href="https://github.com/syedayaan110/RailAI-Sentinel-X/blob/main/docs/PRIVACY.md"
             >Source &amp; privacy</a

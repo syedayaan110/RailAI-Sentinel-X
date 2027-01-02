@@ -140,7 +140,7 @@ async function historyPage() {
     $, text(id, value) { $(id).textContent = value; }, elt: element,
     window: element(), board: null, navigator: { onLine: true },
     document: {
-      body: { classList: { toggle() {} } }, documentElement: {},
+      body: { classList: { toggle() {} } }, documentElement: {}, addEventListener() {},
       querySelectorAll: () => [], querySelector: element, createElement: element,
     },
     requestAnimationFrame: callback => callback(), Option: class {}, AbortSignal, AbortController, URLSearchParams,
@@ -264,4 +264,40 @@ test("only simultaneous public archive reads are shared and failures can be retr
   assert.equal(requests,2);
   await Promise.all([readJSON("/api/v7/live/config"),readJSON("/api/v7/live/config")]);
   assert.equal(requests,4);
+});
+
+const {sampleAt, stopState}=require("../public/tracker/trip.js");
+const journeySample=require("../public/tracker/sample.json");
+test("sample playback reaches the terminal and rewinds without altering the original report",()=>{
+  const original=JSON.stringify(journeySample);
+  const end=sampleAt(journeySample,9);
+  assert.equal(end.trip.status,"completed");
+  assert.equal(end.trip.currentLocation.stationCode,"RKMP");
+  assert.equal(end.trip.delayMinutes,6);
+  const back=sampleAt(journeySample,3);
+  assert.equal(back.trip.route[4].provenance,"predicted");
+  assert.equal(back.trip.currentLocation.stationCode,"MRA");
+  assert.equal(back.trip.delayMinutes,12);
+  assert.equal(JSON.stringify(journeySample),original);
+  assert.throws(()=>sampleAt({...journeySample,sample:false},0),RangeError);
+  assert.throws(()=>sampleAt(journeySample,10),RangeError);
+});
+
+test("My stop excludes skipped stations and handles changed and cancelled services",()=>{
+  const t=sampleAt(journeySample,3).trip;
+  const state=()=>stopState(t,t.route,6);
+  assert.deepEqual(state(),{kind:"ahead",before:2});
+  t.route[4].status="cancelled";
+  t.route[5].status="diverted";
+  assert.deepEqual(state(),{kind:"ahead",before:0});
+  for(const [status,expected] of [["at-station","here"],["departed","passed"],["diverted","skipped"]]){
+    t.route[6].status=status;
+    assert.equal(state().kind,expected);
+  }
+  t.route[6].status="upcoming";
+  t.status="completed";
+  assert.equal(state().kind,"unknown");
+  t.status="cancelled";
+  assert.equal(state().kind,"skipped");
+  assert.equal(stopState(t,t.route,-1),null);
 });

@@ -7,7 +7,7 @@ Open the [interactive schema](https://railai-sentinel-x.vercel.app/docs) for con
 | GET /api/health | Application version. The environment field describes the separate lab. |
 | GET /api/live/config | Credential presence, storage mode and cache lifetime. |
 | POST /api/live/track | JSON {"number":"12002"} with optional "start" in YYYY-MM-DD. Check trip.isLive, trackingMode, lastUpdatedAt, learning.fresh and cached before interpreting a report. arrival_model can be null. |
-| GET /api/v7/search?q=GWL&destination=LAR | Up to 12 archive matches in travel order. |
+| GET /api/v7/search?q=GWL&destination=LAR&route_only=true | Up to 12 services with both stops in travel order. Each match includes the two codes in `segment`. Omit `route_only` for a train number or train name search with an optional destination filter. |
 | GET /api/v7/model | Archive revision, next-halt model, held-out errors and interval radius. |
 | POST /api/v7/arrival | Next scheduled arrival delay in minutes, lower and upper estimates, delay change, model version. |
 | GET /api/v7/history?train=12002&station=LAR | Summary windows, recent stops, platform counts and dwell histogram. Omit station for all archived stops. |

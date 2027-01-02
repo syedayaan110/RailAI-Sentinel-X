@@ -1,5 +1,14 @@
 # Release notes
 
+## Passenger tracker · 2 January 2027
+
+- Play, pause and step through the sample journey. Reaching the last stop shows the final arrival and makes the trip replayable.
+- Choose **My stop** to follow an arrival across report refreshes, see intervening calls and jump to station history.
+- Search by station pair in travel order with keyboard navigation. Suggestions show the matching station codes.
+- Follow the route on an interactive diagram when map tiles are unavailable. Updates preserve the viewed route and archive filters.
+- Updated the Indian flag, day and night train scenes, reduced motion support, web app shortcuts, offline files, documentation and screenshots.
+- The Android preview loads this dashboard from the website. The signed APK and bundled prediction model are unchanged.
+
 ## 7.0.1 preview
 
 - Android and web reject high speed spikes when precise fixes indicate no movement.

@@ -52,10 +52,10 @@ if (typeof module !== "undefined" && module.exports) {
     const get = (id) => document.getElementById(id);
     const strip = get("routeStrip");
     let previous, copyTimer;
-    function update(trip, stops) {
+    function update(trip, stops, run) {
       const progress = journeyProgress(trip, stops);
       strip.hidden = !progress;
-      const run = trip.trainNumber + "/" + trip.startDate;
+      strip.classList.toggle("same-run", previous === run);
       if (progress) {
         get("fromCode").textContent = stops[0].stationCode;
         get("toCode").textContent = stops.at(-1).stationCode;
@@ -89,6 +89,7 @@ if (typeof module !== "undefined" && module.exports) {
         }
       }
       previous = run;
+      return progress;
     }
     function trend(observations) {
       const box = get("trend");

@@ -5,6 +5,7 @@ RailAI is an independent passenger pilot. Tracking a train and measuring a devic
 | Action | What leaves the device | Storage and controls |
 | --- | --- | --- |
 | Find a train | Text queries go to the app, and number and optional origin day can go to RailRadar via the server | Five-minute server snapshots, ten-day inactive run learning expiry and aggregate error statistics. Browser bookmarks and recent searches can be cleared. |
+| Play demo or choose My stop | Playback and the destination selection run in the page. Map requests can indicate the area viewed. | The destination selection clears on reload or when switching runs. Copying a summary excludes this selection. |
 | Explore history | Train and station selections, dates and route filters go to the app. The server can request a public train file from Hugging Face. | Saved offline trip and summary are local until cleared. Saved results age and must be rechecked. |
 | Start ride | No GPS stream is sent to RailAI. The operating system may use external positioning services. Map tiles requested from OpenStreetMap can indicate the area viewed. | Web session state clears on Stop. Optional matched stops stay locally for up to seven days and can be deleted in the ride panel. Native ride state is in memory. |
 | Start journal | Local entries stay in the browser unless sharing is offered and separately chosen. | Seven-day expiry with cleanup on access. See [export, withdrawal and retry](CONTRIBUTIONS.md). |

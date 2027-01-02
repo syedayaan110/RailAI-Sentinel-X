@@ -48,6 +48,7 @@ const notice = (value) => {
 
 function tick() {
   if (document.hidden) return;
+  window.tripTools?.tick();
   text("clock", hhmm(Date.now()) + " IST");
   if (!board || board.sample) return;
   const t = board.trip;
@@ -86,6 +87,7 @@ function tick() {
   if (
     $("auto").checked &&
     active() &&
+    navigator.onLine &&
     !busy &&
     !document.hidden &&
     Date.now() >= refreshAt
@@ -129,6 +131,7 @@ $("saved").onclick = () => {
   for (const [number, name] of Object.entries(loadSaved())) {
     const b = elt("button", number + " · " + name);
     b.onclick = () => {
+      window.cancelSuggestions?.();
       $("number").value = number;
       $("start").value = "";
       $("savedDialog").close();
@@ -146,6 +149,7 @@ $("close").onclick = () => $("savedDialog").close();
 
 async function lookup(request, repeat = false) {
   if (busy) return;
+  window.tripTools?.pause();
   busy = true;
   $("lookup").setAttribute("aria-busy", "true");
   if (!repeat) $("auto").checked = false;
@@ -181,6 +185,19 @@ async function lookup(request, repeat = false) {
         ? err.message
         : "Could not refresh. Check your connection and retry.",
     );
+    const history = elt(
+      "button",
+      "Check archive for " + request.number,
+      "action",
+    );
+    history.type = "button";
+    history.onclick = () => {
+      $("pastNo").value = request.number;
+      $("showHistory").click();
+      $("pastNo").focus({ preventScroll: true });
+      $("past").scrollIntoView({ block: "start" });
+    };
+    $("message").append(history);
   } finally {
     busy = false;
     $("recall").disabled = false;
@@ -192,13 +209,12 @@ async function lookup(request, repeat = false) {
 }
 $("lookup").onsubmit = (e) => {
   e.preventDefault();
-  const n = $("number").value.trim().split(" ")[0];
+  const n = $("number").value.trim();
   if (!/^[0-9]{5,6}$/.test(n)) {
     window.findService?.(true);
     return;
   }
   window.cancelSuggestions?.();
-  $("suggest").hidden = true;
   lookup({ number: n, start: $("start").value || null });
 };
 $("refresh").onclick = () => lookup(query, true);
@@ -268,7 +284,7 @@ function render() {
   const run = [t.trainNumber, t.startDate, !!sample].join("/");
   const sameRun = run === displayRun;
   displayRun = run;
-  const scrollTop = sameRun ? $("stations").scrollTop : 0;
+  const scrollTop = sameRun && !sample ? $("stations").scrollTop : null;
   const loc = here?.stationName || here?.stationCode;
   const delay = t.delayMinutes ?? here?.delayMinutes;
   $("board").hidden = false;
@@ -293,24 +309,53 @@ function render() {
     text("stamp", "Search above for a live trip");
   } else tick();
   updateSaved();
-  window.railJourney.update(t, stops);
+  const progress = window.railJourney.update(t, stops, run);
+  const arrived =
+    t.status === "completed" && stops.at(-1)?.provenance === "observed"
+      ? stops.at(-1)
+      : null;
+  const finished = !!arrived?.actualArrival;
+  const hindi = document.documentElement.lang === "hi";
+  const caption = (id, en, hi) => {
+    const label = $(id).previousElementSibling;
+    label.dataset.en = en;
+    label.dataset.hi = hi;
+    label.textContent = hindi ? hi : en;
+  };
+  caption(
+    "next",
+    finished ? "Journey" : "Next halt",
+    finished ? "यात्रा" : "अगला स्टेशन",
+  );
+  caption(
+    "eta",
+    finished ? "Arrived" : "Expected arrival",
+    finished ? "आगमन" : "अनुमानित आगमन",
+  );
   text(
     "where",
-    t.status === "running" && loc
-      ? (here.status === "departed" ? "Past " : "") + loc
-      : "—",
+    finished
+      ? arrived.stationName
+      : t.status === "running" && loc
+        ? (here.status === "departed" ? "Past " : "") + loc
+        : "—",
   );
   text(
     "late",
-    delay == null || t.status !== "running"
+    delay == null || (t.status !== "running" && !finished)
       ? "—"
       : delay === 0
         ? "On time"
         : Math.abs(delay) + " min " + (delay > 0 ? "late" : "early"),
   );
   $("late").className = delay > 0 ? "late" : "good";
-  text("next", next?.stationName || "—");
-  const eta = next && (sample || valid()) && arrival(next)[0];
+  text(
+    "next",
+    finished ? (hindi ? "पूरी हुई" : "Complete") : next?.stationName || "—",
+  );
+  const eta = finished
+    ? arrived.actualArrival
+    : next && (sample || valid()) && arrival(next)[0];
   text(
     "eta",
     eta
@@ -386,31 +431,35 @@ function render() {
   list.replaceChildren(rows);
   if (!stops.length)
     list.append(elt("p", "No station timeline supplied.", "note"));
-  const first = list.children[Math.max(0, stops.indexOf(next) - 1)];
-  list.scrollTop = sameRun
-    ? scrollTop
-    : first
-      ? first.offsetTop - list.firstElementChild.offsetTop
-      : 0;
+  const first =
+    list.children[
+      Math.max(0, (finished ? stops.length - 1 : stops.indexOf(next)) - 1)
+    ];
+  list.scrollTop =
+    scrollTop ??
+    (first ? first.offsetTop - list.firstElementChild.offsetTop : 0);
   configureStops(stops, sameRun);
+  window.tripTools?.update(stops, progress);
   const f = next?.forecast;
   text(
     "forecast",
-    sample
-      ? "This sample illustrates estimated arrivals. Track a train to see its latest forecast."
-      : !valid() || !f || Date.parse(f.eta) <= Date.now()
-        ? "Waiting for a fresh report and an upcoming arrival time."
-        : next.stationName +
-          " · " +
-          hhmm(f.eta) +
-          " IST. " +
-          (f.adjusted
-            ? "Learned correction applied to " +
-              f.method +
-              " baseline (" +
-              hhmm(f.baseline) +
-              ")."
-            : f.method + " baseline. Learning in the background."),
+    finished
+      ? "Journey complete. No further arrivals are expected."
+      : sample
+        ? "This sample illustrates estimated arrivals. Track a train to see its latest forecast."
+        : !valid() || !f || Date.parse(f.eta) <= Date.now()
+          ? "Waiting for a fresh report and an upcoming arrival time."
+          : next.stationName +
+            " · " +
+            hhmm(f.eta) +
+            " IST. " +
+            (f.adjusted
+              ? "Learned correction applied to " +
+                f.method +
+                " baseline (" +
+                hhmm(f.baseline) +
+                ")."
+              : f.method + " baseline. Learning in the background."),
   );
   const stats = m
     ? m.count +
@@ -503,7 +552,13 @@ async function ensureMap() {
   drawnBoard = board;
   drawnFresh = fresh;
   const drawnStops = t.route.filter((s) => s.isHalt);
-  draw(drawnStops, t.status === "running" ? t.currentLocation : null, sameRun);
+  draw(
+    drawnStops,
+    t.status === "running" || (board.sample && t.status === "completed")
+      ? t.currentLocation
+      : null,
+    sameRun,
+  );
 }
 function fit() {
   if (map && points?.length && $("map").offsetWidth) {
@@ -854,6 +909,13 @@ async function init() {
     if (!board) {
       board = data;
       render();
+      // The ticket starts hidden. Restore deep links once the sample has a height.
+      if (["#board", "#past", "#onboard"].includes(location.hash)) {
+        requestAnimationFrame(() => {
+          if (board === data)
+            $(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+        });
+      }
     }
   } catch {
     if (!board) notice("Sample unavailable. Search by train number above.");

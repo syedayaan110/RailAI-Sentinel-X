@@ -1,6 +1,8 @@
 """Exercise both layouts without contacting the live train provider."""
 
+import json
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -20,6 +22,8 @@ def exercise(browser, width, motion):
     page.on("pageerror", lambda error: problems.append(str(error)))
     searches = []
     maps = []
+    lookups = []
+    reports = []
 
     def serve(route):
         url = urlsplit(route.request.url)
@@ -30,6 +34,9 @@ def exercise(browser, width, motion):
         if url.path == "/api/v7/live/config":
             return route.fulfill(json={"configured": True, "storage": "private-blob"})
         if url.path == "/api/v7/live/track":
+            lookups.append(url.path)
+            if reports:
+                return route.fulfill(json=reports.pop(0))
             return route.fulfill(status=503, json={"detail": "Test outage."})
         if url.path == "/api/v7/search":
             searches.append(url.query)
@@ -41,6 +48,7 @@ def exercise(browser, width, motion):
                             "name": "Shatabdi",
                             "from_name": "Delhi",
                             "to_name": "Bhopal",
+                            "segment": ["NDLS", "BPL"],
                         }
                     ]
                 }
@@ -55,6 +63,22 @@ def exercise(browser, width, motion):
     page.wait_for_selector("#stations .stop.next")
     assert page.inner_text("#badge") == "12002"
     assert page.inner_text("#routeDetails") == "MRA · 275 / 709 km"
+    page.select_option("#myStop", "7/LAR")
+    assert "Expected 11:30 IST" in page.inner_text("#goalTime")
+    assert "2 stops before yours" in page.inner_text("#goalState")
+    page.click("#playDemo")
+    assert page.inner_text("#playLabel") == "Pause"
+    page.click("#playDemo")
+    assert page.inner_text("#playLabel") == "Play demo"
+    page.click("#stepForward")
+    assert "Your stop is next" in page.inner_text("#goalState")
+    page.click("#stepForward")
+    assert "Reached your stop" in page.inner_text("#goalState")
+    page.click("#stepBack")
+    assert "Your stop is next" in page.inner_text("#goalState")
+    page.click("#clearGoal")
+    assert page.is_hidden("#destination")
+    assert not lookups
     page.select_option("#findStop", "7")
     assert "Lalitpur" in page.inner_text("#stopName")
     page.click("#resetStop")
@@ -67,6 +91,15 @@ def exercise(browser, width, motion):
         "(e) => getComputedStyle(e,'::after').animationName"
     )
     assert cue == ("none" if motion == "reduce" else "next-stop")
+    page.fill("#number", "NDLS → BPL")
+    page.wait_for_selector("#matches .segment")
+    assert "route_only=true" in searches[-1]
+    page.press("#number", "ArrowDown")
+    assert page.get_attribute("#number", "aria-activedescendant") == "result-0"
+    page.press("#number", "Enter")
+    assert page.input_value("#number") == "12002"
+    assert not lookups
+    searches.clear()
     page.fill("#number", "Delhi")
     page.press("#number", "Enter")
     page.wait_for_selector("#suggest button")
@@ -75,7 +108,7 @@ def exercise(browser, width, motion):
     page.click("#suggest button")
     page.click("#track")
     page.wait_for_selector("#message")
-    assert "Test outage" in page.inner_text("#message")
+    assert len(lookups) == 1 and "Test outage" in page.inner_text("#message")
     assert not page.get_attribute("#lookup", "aria-busy")
     assert page.is_enabled("#track") and page.inner_text("#badge") == "12002"
     if width < 760:
@@ -87,6 +120,37 @@ def exercise(browser, width, motion):
     assert page.locator("#map .route-sketch [role=button]").count() == 10
     page.locator("#map .route-sketch [role=button]").first.press("Enter")
     assert "New Delhi" in page.inner_text("#position")
+    # Use synthetic responses to check real report transitions without provider traffic.
+    ist = timezone(timedelta(hours=5, minutes=30))
+    now = datetime.now(ist)
+    for day_offset, fresh in [(0, True), (0, True), (0, False), (1, True)]:
+        trip = json.loads((PUBLIC / "tracker/sample.json").read_text())["trip"]
+        trip.update(
+            trainNumber="12003",
+            isLive=True,
+            trackingMode="real-time",
+            startDate=(now.date() + timedelta(days=day_offset)).isoformat(),
+            lastUpdatedAt=(now - timedelta(minutes=1 if fresh else 20)).isoformat(),
+        )
+        station = trip["route"][6]
+        station["scheduledArrival"] = (now + timedelta(hours=2)).isoformat()
+        station["actualArrival"] = (now + timedelta(hours=2, minutes=9)).isoformat()
+        reports.append({"trip": trip, "learning": {"fresh": fresh, "count": 0}})
+    page.fill("#number", "12003")
+    page.click("#track")
+    page.wait_for_function("document.getElementById('badge').textContent === '12003'")
+    assert page.is_hidden("#demo")
+    page.select_option("#myStop", "7/LAR")
+    assert "Expected" in page.inner_text("#goalTime")
+    for _ in range(3):
+        page.click("#refresh")
+        page.wait_for_function("!document.getElementById('refresh').disabled")
+        if len(reports) == 2:
+            assert page.input_value("#myStop") == "7/LAR"
+        elif len(reports) == 1:
+            assert "Scheduled" in page.inner_text("#goalTime")
+            assert "PF " not in page.inner_text("#goalState")
+    assert not reports and page.is_hidden("#destination")
     assert not problems, problems
     print("PASS tracker, motion, suggestions and failed lookup recovery", width, motion)
     page.close()

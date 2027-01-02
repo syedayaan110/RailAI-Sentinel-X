@@ -4,6 +4,14 @@ The first screen displays an illustrative journey. It spends no RailRadar reques
 
 Select a station to focus the map. A train marker requires coordinates from the provider. A line joining stations is schematic when track geometry is unavailable. A missing signal, simulated run or report older than 15 minutes is labelled separately. The platform and ETA can change. Confirm travel details with [Indian Railways](https://enquiry.indianrail.gov.in/mntes/).
 
+## Replay and destination tracking
+
+**Play demo** uses the ten local sample stops, advances every 3.2 seconds and pauses when the tab is hidden or a lookup begins. The sample timeline, marker and delay chart use the same step. Playback never sends the example to the live tracker.
+
+**My stop** follows a station code and sequence on a single train number and departure date. The remaining count excludes the destination and skipped stops. Saved or stale reports fall back to the timetable for upcoming stops. The amber diamond marks the destination. **Stop history** opens the loaded archive for that stop when available. There are no background destination notifications.
+
+For a route search, type **NDLS to BPL** or **New Delhi → Bhopal**. The two station codes in the suggestion identify the matching portion of the archived route. Select the result and press **Track train** to request a current report. A missing archive match can reflect incomplete records.
+
 ## Connect the data source
 
 1. Obtain a personal noncommercial key from [RailRadar](https://railradar.in/pricing). Check the [terms](https://railradar.in/terms) and permissions before public use or retaining observations for training.

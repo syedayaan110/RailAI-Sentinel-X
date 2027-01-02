@@ -379,3 +379,30 @@ def test_indexed_search_obeys_direction_and_preserves_cached_routes():
     assert p.search("delhi", "")["matches"]
     assert p.search("shatbdi", "")["matches"]
     assert p._search_index.cache_info().hits > 0
+
+
+def test_archive_route_separates_station_pair_from_destination_in_train_name():
+    matches = p.search(" New  Delhi ", "Bhopal", route_only=True)["matches"]
+    assert any(m["number"] == "12002" for m in matches)
+    assert all(m["number"] != "12625" for m in matches)
+    for m in matches:
+        a, b = m["segment"]
+        assert m["via"].index(a) < m["via"].index(b)
+        assert "new delhi" in p.names()[a].lower()
+        assert "bhopal" in p.names()[b].lower()
+    assert not p.search("Shatabdi", "BPL", route_only=True)["matches"]
+    assert p.search("Shatabdi", "BPL")["matches"]
+    assert not p.search("NDLS", "NDLS", route_only=True)["matches"]
+    assert not p.search("NDLS", "", route_only=True)["matches"]
+    assert not any(m["number"] == "12003" for m in p.search("Delhi", "Lucknow")["matches"])
+
+
+def test_route_search_shows_exact_codes_in_both_directions():
+    for origin, dest in (("NDLS", "BPL"), ("BPL", "NDLS")):
+        matches = client.get(
+            "/api/v7/search", params={"q": origin, "destination": dest, "route_only": "true"}
+        ).json()["matches"]
+        assert matches
+        assert all(m["segment"] == [origin, dest] for m in matches)
+    assert client.get("/tracker/trip.js").status_code == 200
+    assert '"trip.js"' in client.get("/sw.js").text

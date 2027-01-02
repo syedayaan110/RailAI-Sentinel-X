@@ -143,6 +143,7 @@ def tracker_asset(asset: str) -> FileResponse:
         "tracker.js",
         "client.js",
         "journey.js",
+        "trip.js",
         "tracker.css",
         "express.svg",
         "india.svg",
