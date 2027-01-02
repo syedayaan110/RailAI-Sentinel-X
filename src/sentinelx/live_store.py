@@ -100,32 +100,8 @@ def transaction():
         if isinstance(exc, httpx.HTTPStatusError):
             # Never log a storage URL, response body, token or passenger data.
             operation = "read" if exc.request.method == "GET" else "write"
-            message = exc.response.text[:2048].lower()
-            reason = next(
-                (
-                    term
-                    for term in (
-                        "suspended",
-                        "blocked",
-                        "quota",
-                        "limit",
-                        "bandwidth",
-                        "not authorized",
-                        "token",
-                        "access denied",
-                        "disabled",
-                        "forbidden",
-                        "conflict",
-                    )
-                    if term in message
-                ),
-                "unspecified",
-            )
             logger.warning(
-                "Tracking storage %s failed (HTTP %d, %s)",
-                operation,
-                exc.response.status_code,
-                reason,
+                "Tracking storage %s failed (HTTP %d)", operation, exc.response.status_code
             )
         else:
             logger.warning("Tracking transaction failed (%s)", type(exc).__name__)

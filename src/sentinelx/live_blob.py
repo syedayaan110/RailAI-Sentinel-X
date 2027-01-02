@@ -23,7 +23,9 @@ def restore(db: sqlite3.Connection) -> str | None:
     store, path, auth = endpoint()
     response = httpx.get(
         f"https://{store}.private.blob.vercel-storage.com/{path}?cache=0",
-        headers={"Authorization": auth},
+        # Compressed representations can have a weak or rewritten ETag. The
+        # conditional PUT must refer to the original, uncompressed snapshot.
+        headers={"Authorization": auth, "Accept-Encoding": "identity", "Cache-Control": "no-cache"},
         timeout=6,
         follow_redirects=False,
     )
@@ -33,6 +35,21 @@ def restore(db: sqlite3.Connection) -> str | None:
     etag = response.headers.get("etag")
     if not etag or len(response.content) > MAX_BYTES:
         raise ValueError("Unreadable snapshot")
+    if etag.startswith("W/"):
+        # Never turn a weak ETag into permission to overwrite a different revision.
+        # Only use the canonical tag if it identifies the same underlying snapshot.
+        metadata = httpx.get(
+            "https://vercel.com/api/blob",
+            params={"url": path},
+            headers={"Authorization": auth, "x-api-version": "13"},
+            timeout=6,
+            follow_redirects=False,
+        )
+        metadata.raise_for_status()
+        details = metadata.json()
+        if details.get("pathname") != path or details.get("etag") != etag[2:]:
+            raise ValueError("Snapshot changed during read")
+        etag = details["etag"]
     snapshot = response.json()
     if snapshot["version"] != 1 or not isinstance(snapshot["rows"], list):
         raise ValueError("Unknown snapshot")

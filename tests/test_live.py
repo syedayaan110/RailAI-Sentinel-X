@@ -217,6 +217,8 @@ def test_private_snapshot_round_trip_and_conflict(monkeypatch):
     request = httpx.Request("GET", "https://example.org")
 
     def read(url, **kwargs):
+        assert kwargs["headers"]["Accept-Encoding"] == "identity"
+        assert kwargs["headers"]["Cache-Control"] == "no-cache"
         assert url.endswith("/railai/preview/live-v1.json?cache=0")
         assert kwargs["follow_redirects"] is False
         if not writes:
@@ -376,6 +378,48 @@ def test_storage_http_failure_redacts_response_and_url(monkeypatch, caplog):
     monkeypatch.setattr(httpx, "get", blocked)
     result = client.get("/api/live/storage")
     assert result.status_code == 503
-    assert "Tracking storage read failed (HTTP 403, token)" in caplog.text
+    assert "Tracking storage read failed (HTTP 403)" in caplog.text
     assert "private-body" not in result.text + caplog.text
     assert "private-url" not in result.text + caplog.text
+
+
+@pytest.mark.parametrize("changed", [True, False])
+def test_weak_snapshot_tag_requires_matching_store_metadata(monkeypatch, changed):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_Store_test")
+    name = "railai/preview/live-v1.json"
+    writes = []
+
+    def read(url, **kwargs):
+        request = httpx.Request("GET", url)
+        if url == "https://vercel.com/api/blob":
+            assert kwargs["params"] == {"url": name}
+            return httpx.Response(
+                200, request=request, json={"pathname": name, "etag": '"b"' if changed else '"a"'}
+            )
+        return httpx.Response(
+            200,
+            request=request,
+            headers={"etag": 'W/"a"'},
+            json={"version": 1, "rows": [["schema", "1", None]]},
+        )
+
+    def write(url, headers, **kwargs):
+        assert headers["x-if-match"] == '"a"'
+        writes.append(1)
+        return httpx.Response(
+            200, request=httpx.Request("PUT", url), json={"pathname": name, "etag": '"c"'}
+        )
+
+    monkeypatch.setattr(httpx, "get", read)
+    monkeypatch.setattr(httpx, "put", write)
+    if changed:
+        with pytest.raises(HTTPException), transaction() as state:
+            state.put("test", 1)
+        assert not writes
+    else:
+        with transaction() as state:
+            assert state.get("schema") == 1
+            state.put("test", 1)
+        assert len(writes) == 1
