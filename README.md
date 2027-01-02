@@ -1,6 +1,6 @@
 # RailAI Sentinel X 7.0.1
 
-[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Download Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.1-preview1/RailAI-7.0.1-Android.apk) · [7.0.1 release and checksum](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.1-preview1) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
+[Open the tracker](https://railai-sentinel-x.vercel.app/) · [Ask RailAI](https://railai-sentinel-x.vercel.app/#ask) · [Download Android preview](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/download/v7.0.1-preview1/RailAI-7.0.1-Android.apk) · [7.0.1 release and checksum](https://github.com/syedayaan110/RailAI-Sentinel-X/releases/tag/v7.0.1-preview1) · [API explorer](https://railai-sentinel-x.vercel.app/docs) · [Beginner guide](docs/BEGINNER_GUIDE.md) · [Privacy](docs/PRIVACY.md)
 
 [![CI](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml/badge.svg)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml) · [![Python coverage gate](https://img.shields.io/badge/Python_coverage_gate-95%25-087f8c)](https://github.com/syedayaan110/RailAI-Sentinel-X/actions/workflows/ci.yml)
 
@@ -9,6 +9,14 @@ If a train leaves a station 20 minutes late, will it still be 20 minutes late at
 [![RailAI demo for 12002 with Lalitpur selected, two intervening stops and the interactive route diagram](assets/passenger.jpg?v=4)](https://railai-sentinel-x.vercel.app/#board)
 
 [Mobile night view](assets/phone.jpg?v=4) · [Archived Kerala Express report, 21 December 2026](assets/kerala.jpg?v=2)
+
+## Ask RailAI
+
+Type **Kerala Express** or tap the microphone and say **one two zero zero four**. Pick the direction if several trains match. Read the report or tap **Listen**. You can follow up with “Where is it now?”, “Which platform?” or “कितनी लेट है?” Switch to **हिन्दी** for Hindi speech and replies.
+
+[![Ask RailAI answers a question about Lalitpur using the sample journey](assets/ask-railai.jpg)](https://railai-sentinel-x.vercel.app/#ask)
+
+A small classifier in your browser recognizes ten types of questions. Replies use timetable, tracking and archive data, including the report time and any service notices. Voice features depend on browser support. See the [walkthrough](docs/BEGINNER_GUIDE.md#ask-about-a-train) and [privacy guide](docs/PRIVACY.md).
 
 ## Try it without a live lookup
 

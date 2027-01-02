@@ -4,6 +4,17 @@
 
 RailAI helps you follow an Indian train, check when it may reach the next station and see how often it ran late on previous journeys. You can try it in your browser without installing anything, signing in or sharing your location.
 
+## Ask about a train
+
+1. [Open Ask RailAI](https://railai-sentinel-x.vercel.app/#ask). For a free practice run, keep the sample and type **When will it reach Lalitpur?**. The answer shows the planned arrival at 11:21 and the sample estimate at 11:30 IST.
+2. For a real trip, type **Kerala Express** or **12004**. Choose the right train number and direction when prompted. For an overnight service, select the date it left its first station in the tracker above.
+3. Tap **Listen** to hear the answer. To speak, tap the microphone and say each digit separately. Switch to **हिन्दी** before saying **ट्रेन कहाँ है?** If voice input is unavailable, use the keyboard.
+4. Try **Which platform?**, **Running days**, **How late is it?** or **Show the route**. Use a station name or code to ask about a particular arrival. **Explain trip** returns to the summary for the displayed train.
+
+![Sample response about Lalitpur](../assets/ask-railai.jpg)
+
+Check the source label. If a lookup fails, the previous trip stays on the tracker. Confirm platforms and coach positions at the station. Never enter a PNR, contact details or payment information.
+
 ## Read your first train report
 
 Imagine you're meeting someone at **Gwalior Junction**. When should you expect their train?

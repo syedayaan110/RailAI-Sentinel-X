@@ -150,6 +150,7 @@ $("close").onclick = () => $("savedDialog").close();
 async function lookup(request, repeat = false) {
   if (busy) return;
   window.tripTools?.pause();
+  window.railAsk?.beforeLookup(request, repeat);
   busy = true;
   $("lookup").setAttribute("aria-busy", "true");
   if (!repeat) $("auto").checked = false;
@@ -178,6 +179,7 @@ async function lookup(request, repeat = false) {
     refreshAt = Date.now() + 300000;
     if (!active()) $("auto").checked = false;
     render();
+    return data;
   } catch (err) {
     $("auto").checked = false;
     notice(
@@ -198,6 +200,8 @@ async function lookup(request, repeat = false) {
       $("past").scrollIntoView({ block: "start" });
     };
     $("message").append(history);
+    window.railAsk?.failed(request.number, $("message").firstChild.textContent);
+    return null;
   } finally {
     busy = false;
     $("recall").disabled = false;
@@ -211,7 +215,8 @@ $("lookup").onsubmit = (e) => {
   e.preventDefault();
   const n = $("number").value.trim();
   if (!/^[0-9]{5,6}$/.test(n)) {
-    window.findService?.(true);
+    if (window.railAsk?.accepts(n)) window.railAsk.ask(n);
+    else window.findService?.(true);
     return;
   }
   window.cancelSuggestions?.();
@@ -493,6 +498,7 @@ function render() {
   window.onboardTrip?.(board);
   window.researchTrip?.(board);
   window.journeyChanged?.(board);
+  window.railAsk?.onReport(board);
 }
 $("copyTrip").onclick = () => {
   if (!board) return;
@@ -910,7 +916,7 @@ async function init() {
       board = data;
       render();
       // The ticket starts hidden. Restore deep links once the sample has a height.
-      if (["#board", "#past", "#onboard"].includes(location.hash)) {
+      if (["#board", "#past", "#onboard", "#ask"].includes(location.hash)) {
         requestAnimationFrame(() => {
           if (board === data)
             $(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });

@@ -47,6 +47,13 @@ def test_contract_cache_and_safe_projection(monkeypatch):
     data["route"].reverse()
     data["geometry"] = {"format": "coordinates", "coordinates": [[25.1, 78], [28.22, 77.1]]}
     data["other"] = "server-only-test"
+    data["train"] = {
+        "type": "Express",
+        "runDays": ["mon", "tue"],
+        "returnTrain": "01234",
+        "coachPosition": "ENG-S1-S2",
+        "private": "server-only-test",
+    }
     count = 0
 
     def get(url, params, headers, timeout):
@@ -62,6 +69,12 @@ def test_contract_cache_and_safe_projection(monkeypatch):
     monkeypatch.setattr(httpx, "get", get)
     result = client.post(track, json=query)
     assert result.status_code == 200 and "server-only-test" not in result.text
+    assert result.json()["trip"]["train"] == {
+        "type": "Express",
+        "runDays": ["mon", "tue"],
+        "returnTrain": "01234",
+        "coachPosition": "ENG-S1-S2",
+    }
     assert result.json()["trip"]["route"][0]["stationCode"] == "NDLS"
     assert result.json()["trip"]["geometry"]["coordinates"][0] == [25.1, 78]
     assert not result.json()["learning"]["fresh"]
@@ -423,3 +436,103 @@ def test_weak_snapshot_tag_requires_matching_store_metadata(monkeypatch, changed
             assert state.get("schema") == 1
             state.put("test", 1)
         assert len(writes) == 1
+
+
+def test_unusable_optional_service_fields_leave_the_report_intact():
+    data = json.loads(sample.read_text())["trip"]
+    assert live.Trip.model_validate(data | {"train": False}).train is None
+    service = live.Trip.model_validate(
+        data | {"train": {"type": "Express", "runDays": "unknown", "returnTrain": "bad"}}
+    ).train
+    assert service and service.type == "Express" and service.runDays is None
+    assert service.returnTrain is None
+    assert live.Trip.model_validate(data | {"train": service}).train == service
+
+
+names = "/api/v7/live/names"
+
+
+def test_name_resolver_projects_caches_and_shares_quota(monkeypatch):
+    calls = []
+
+    def get(url, params, headers, timeout):
+        calls.append(url)
+        assert url == "https://api.railradar.in/v1/lookup/search/trains"
+        assert params == {"q": "kerala express", "limit": 12, "lang": "en"}
+        assert headers["Authorization"] == "Bearer server-only-test"
+        train = {
+            "number": "01234",
+            "name": " Kerala Express ",
+            "sourceName": "New Delhi",
+            "dest": "TVC",
+            "secret": "server-only-test",
+        }
+        data = [
+            train,
+            train,
+            None,
+            {},
+            {"number": "12345", "name": " "},
+            {"number": 12345, "name": "Another"},
+            {"number": "123x5", "name": "Invalid"},
+        ]
+        return httpx.Response(
+            200, json={"success": True, "data": data}, request=httpx.Request("GET", url)
+        )
+
+    monkeypatch.setattr(httpx, "get", get)
+    response = client.post(names, json={"name": " Kerala    Express "})
+    assert response.status_code == 200
+    assert response.json() == {
+        "cached": False,
+        "matches": [
+            {
+                "number": "01234",
+                "name": "Kerala Express",
+                "from_name": "New Delhi",
+                "to_name": "TVC",
+            },
+            {"number": "12345", "name": "Another", "from_name": "", "to_name": ""},
+        ],
+    }
+    assert client.post("/api/live/names", json={"name": "kerala express"}).json()["cached"]
+    assert len(calls) == 1
+    with transaction() as state:
+        assert len(state.get("requests")) == 1
+    monkeypatch.setattr(live, "REQUEST_LIMIT", 1)
+    assert client.post(track, json=query).status_code == 429
+
+
+@pytest.mark.parametrize(("status", "expected"), [(429, 429), (200, 502), (503, 502), (0, 502)])
+def test_directory_outages(monkeypatch, status, expected):
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        if not status:
+            raise httpx.TimeoutException("server-only-test")
+        return httpx.Response(
+            status,
+            json={"success": True, "data": {"error": "server-only-test"}},
+            request=httpx.Request("GET", url),
+        )
+
+    monkeypatch.setattr(httpx, "get", get)
+    for _ in range(2):
+        response = client.post(names, json={"name": "Rajdhani"})
+        assert response.status_code == expected
+        assert "server-only-test" not in response.text
+    assert len(calls) == 1
+
+
+def test_directory_input_and_unconfigured():
+    for name in ["", "ab", " - - ", "Kerala 1234567890", "user@example.com", "A" * 77]:
+        assert client.post(names, json={"name": name}).status_code == 422
+    assert client.post(names, json={"name": "Kerala", "token": "any"}).status_code == 422
+    body = {"name": "केरल एक्सप्रेस"}
+    assert (
+        client.post(names, json=body, headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        patch.delenv("RAILRADAR_API_KEY")
+        assert client.post(names, json=body).status_code == 503

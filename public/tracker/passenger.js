@@ -86,6 +86,7 @@
     });
     text("language", hi ? "EN" : "हिन्दी");
     window.tripTools?.translate();
+    window.railAsk?.translate();
     if (
       board?.trip.status === "completed" &&
       board.trip.route.at(-1)?.actualArrival
@@ -169,6 +170,17 @@
       );
       if (id !== searchSeq) return;
       if (!r.matches.length && !explicit) return;
+      if (
+        explicit &&
+        !destination &&
+        !r.matches.length &&
+        q.length >= 3 &&
+        !/^\d+$/.test(q) &&
+        window.railAsk
+      ) {
+        window.railAsk.ask(q);
+        return;
+      }
       showTrains(
         r.matches,
         r.matches.length

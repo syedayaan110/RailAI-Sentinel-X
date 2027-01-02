@@ -1,5 +1,6 @@
 """HTTP routes and quota reservations for on-demand train lookups."""
 
+import hashlib
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -8,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Response
 from .arrival import annotate, scorecard
 from .live_store import storage_mode, transaction
 from .passenger import next_prediction
-from .railradar import Query, fetch_trip
+from .railradar import NameQuery, Query, fetch_names, fetch_trip
 from .railradar import Trip as Trip
 
 router = APIRouter(prefix="/live", tags=["Train tracker"])
@@ -52,6 +53,30 @@ def reserve(cache: str) -> dict | None:
         state.put("requests", hits + [state.now])
         state.put(cache, {"error": [409, "Already checking this train. Retry shortly."]}, 45)
     return None
+
+
+@router.post("/names")
+def train_names(query: NameQuery, response: Response):
+    """Resolve a submitted name with the same request budget as a live report."""
+    response.headers["Cache-Control"] = "private, no-store"
+    token = os.getenv("RAILRADAR_API_KEY", "").strip()
+    if not token:
+        raise HTTPException(503, "Train directory is offline. Try a train number.")
+    name = " ".join(query.name.split()).casefold()
+    cache = "names:" + hashlib.sha256(name.encode()).hexdigest()
+    cached = reserve(cache)
+    if cached:
+        return cached
+    try:
+        matches = fetch_names(name, token)
+    except HTTPException as exc:
+        with transaction() as state:
+            state.put(cache, {"error": [exc.status_code, exc.detail]}, 60)
+        raise
+    result = {"matches": matches, "cached": False}
+    with transaction() as state:
+        state.put(cache, result, 3600 if matches else 300)
+    return result
 
 
 @router.get("/accuracy")

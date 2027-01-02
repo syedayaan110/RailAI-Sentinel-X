@@ -4,6 +4,14 @@
 
 Use the [tracker](https://railai-sentinel-x.vercel.app) for RailRadar status, opt-in refresh, route and station timeline, visible freshness, the next-stop model, bookmarks, saved trips, history filters, platform frequencies and optional research journals. The web speedometer and SHIELD run with location permission. The native Android preview provides a foreground ride service. Hindi labels are partial. See [privacy](PRIVACY.md) and [device support](GPS_TRACKING.md).
 
+### Ask RailAI
+
+The [assistant](https://railai-sentinel-x.vercel.app/#ask) takes text, spoken numbers and train names. A nearest-neighbour classifier uses word and character TF-IDF features from English, Hindi and Hinglish examples. It recognizes summary, location, arrival, delay, platform, stops, speed, history, running days and coach order. It chooses which part of the report to explain. Arrival predictions use the existing models.
+
+Submitting a name checks the train directory. If that fails, RailAI tries the local archive index. When several services match, choose one by number and direction. Submitting a number goes straight to the tracker. Selecting a topic reuses the displayed report. **History** reads archived arrivals. **Listen** uses the browser's speech engine.
+
+Check the source label before using an answer. The sample is fictional. Reports can be stale and the running days and coach order can change. Ask RailAI cannot check a ticket, fare, PNR or available berths.
+
 ### Following a journey on the web
 
 Use **Play demo** to move through the ten sample stops. Switch to another tab to pause automatically. **My stop** follows a destination while **Find a stop** lets you inspect any station. When the archive covers your selection, **Stop history** opens that station’s reports. The progress marker uses the latest reported distance or the last confirmed halt. **Diagram** connects stops with straight lines and works without map tiles. Select a dot to inspect a station. The station list stays available even when coordinates are missing.

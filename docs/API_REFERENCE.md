@@ -6,6 +6,7 @@ Open the [interactive schema](https://railai-sentinel-x.vercel.app/docs) for con
 | --- | --- |
 | GET /api/health | Application version. The environment field describes the separate lab. |
 | GET /api/live/config | Credential presence, storage mode and cache lifetime. |
+| POST /api/v7/live/names | JSON `{"name":"kerala"}` returns up to 12 matches with `number`, `name`, `from_name` and `to_name`, plus a top-level `cached` flag. |
 | POST /api/live/track | JSON {"number":"12002"} with optional "start" in YYYY-MM-DD. Check trip.isLive, trackingMode, lastUpdatedAt, learning.fresh and cached before interpreting a report. arrival_model can be null. |
 | GET /api/v7/search?q=GWL&destination=LAR&route_only=true | Up to 12 services with both stops in travel order. Each match includes the two codes in `segment`. Omit `route_only` for a train number or train name search with an optional destination filter. |
 | GET /api/v7/model | Archive revision, next-halt model, held-out errors and interval radius. |
@@ -54,7 +55,10 @@ The same handlers serve `/api/v7/live` and `/api/live`. They share the quota led
 | GET | /config | Credential presence, storage mode and refresh interval |
 | GET | /storage | Check the state marker across transactions |
 | GET | /accuracy | Aggregate baseline and candidate mean absolute error in minutes, overall and over the last 50 matched observations |
+| POST | /names | Submit a train name of 3–76 characters with at least three letters. Matches are cached for one hour, empty results for five minutes and provider errors for a minute. Name searches and reports share the same rate limits. |
 | POST | /track | Send a JSON object with a five or six digit `number` string and optional ISO departure date `start`. The body limit is 2 KiB. |
+
+The optional `trip.train` fields are `type`, `runDays`, `returnTrain` and `coachPosition`. Values may be missing or null. Coach order is a service-level hint. The API does not determine the exact point on the platform where a coach will stop.
 
 The accuracy report measures the adaptive arrival correction on revisited stops. It excludes simulated reports. Only a later observed arrival can label a stored forecast. A null error means there are no matched observations. Older deployments have lifetime statistics only. The correction stays off until at least 20 recent labels exist and improves on the baseline in both windows. This sample depends on which trains passengers revisit. It cannot establish systemwide accuracy or validate the separate LightGBM predictor.
 

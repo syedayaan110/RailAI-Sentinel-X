@@ -301,3 +301,45 @@ test("My stop excludes skipped stations and handles changed and cancelled servic
   assert.equal(state().kind,"skipped");
   assert.equal(stopState(t,t.route,-1),null);
 });
+
+const questions = require("../public/tracker/questions.js");
+test("Ask RailAI reads typed and spoken numbers, including leading zeroes", () => {
+  for(const [raw,number] of [
+    ["Where is train 12004?", "12004"], ["train no. 1 2 0 0 4", "12004"],
+    ["zero one two three four", "01234"], ["one two double zero four", "12004"], ["एक दो शून्य शून्य चार कहाँ है", "12004"],
+    ["१२३४५ कहाँ है", "12345"], ["123456", "123456"]
+  ]) assert.equal(questions.parse(raw).number,number,raw);
+  for(const raw of ["1234","train 1200","12002 and 12004","1234567890","12002 12004"])
+    assert.equal(questions.parse(raw).error,"number",raw);
+  for(const raw of ["seat availability","PNR 1234567890","ticket price","OTP 123456","ई टिकट","me@example.org"])
+    assert.equal(questions.parse(raw).error,"unsupported",raw);
+});
+
+test("Local intent classifier distinguishes current reports from history and directions", () => {
+  for(const [intent,examples] of Object.entries({
+    overview:["Tell me all about 12345", "केरल एक्सप्रेस", "What is 12002?","Gomti Express"],
+    timing:["When will it reach Lalitpur?", "What is the timing of 12002?", "कब आएगी?", "next station"],
+    coaches:["coach order","कोच क्रम"], service:["which days does it run", "return train", "How long does it take?"],
+    location:["Where is it now?", "अभी कहाँ है?", "kahan hai"],
+    delay:["How late is the train?", "How much delay?", "What is the delay?", "कितनी देर है", "is it on time?"],
+    platform:["Which platform at Agra?", "कौन सा प्लेटफॉर्म", "PF"],
+    history:["Average delay at LAR", "past journeys","औसत देरी"],
+    speed:["How fast is it going?", "गति"], route:["all stations","train route", "कितनी दूरी"]
+  })) for (const raw of examples) {
+    assert.equal(questions.parse(raw).intent,intent,raw);
+  }
+  assert.equal(questions.parse("केरल एक्सप्रेस कहाँ है?").name,"kerala");
+  assert.equal(questions.parse("Where is Vande Bharat Express?").name,"vande bharat");
+  const q=questions.parse("When will Bhopal Shatabdi Express reach Lalitpur?");
+  assert.equal(q.name,"bhopal shatabdi");
+  assert.equal(q.stop,"lalitpur");
+  assert.equal(questions.parse("Where is 12002 tomorrow").dateWord,"tomorrow");
+});
+
+test("Station mentions must match exactly one halt",()=>{
+  const stops=[{stationCode:"LAR",stationName:"Lalitpur Jn"},{stationCode:"NDLS",stationName:"New Delhi"},{stationCode:"DLI",stationName:"Delhi Junction"}];
+  for(const name of ["LAR","Lalitpur Junction","Lalitpur", questions.parse("ललितपुर कब आएगी").rest])
+    assert.equal(questions.station(stops,name),stops[0]);
+  assert.equal(questions.station(stops,"Delhi"),null);
+  assert.equal(questions.station(stops,"Pune"),null);
+});

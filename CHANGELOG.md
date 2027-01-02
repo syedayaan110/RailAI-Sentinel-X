@@ -1,5 +1,12 @@
 # Release notes
 
+## Ask RailAI · 2 January 2027
+
+- Look up a name or number by text or voice, choose the correct direction and listen to the result in English or Hindi.
+- Ask about a stop, delay, location, trip duration, route or platform. The assistant uses the displayed report for follow-ups and separates estimates from archived observations.
+- Show running days, return service and coach order when the report provides them. The directory shares the live tracking budget and caches matching names.
+- Added browser tests for speech, microphone denial, stale reports and multiple matches. Updated the offline app files and passenger guides.
+
 ## Passenger tracker · 2 January 2027
 
 - Play, pause and step through the sample journey. Reaching the last stop shows the final arrival and makes the trip replayable.

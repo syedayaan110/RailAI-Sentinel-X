@@ -55,7 +55,12 @@ async def validation_failure(request: Request, error: RequestValidationError):
 
 @app.middleware("http")
 async def response_policy(request: Request, call_next):
-    if request.method == "POST" and request.url.path in ("/api/live/track", "/api/v7/live/track"):
+    if request.method == "POST" and request.url.path in (
+        "/api/live/track",
+        "/api/v7/live/track",
+        "/api/live/names",
+        "/api/v7/live/names",
+    ):
         if request.headers.get("sec-fetch-site") == "cross-site":
             return JSONResponse({"detail": "Open the tracker to request a live report."}, 403)
         if (
@@ -144,6 +149,9 @@ def tracker_asset(asset: str) -> FileResponse:
         "client.js",
         "journey.js",
         "trip.js",
+        "assistant.js",
+        "questions.js",
+        "assistant.css",
         "tracker.css",
         "express.svg",
         "india.svg",

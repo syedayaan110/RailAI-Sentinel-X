@@ -22,6 +22,9 @@
     <script defer src="/tracker/onboard.js"></script>
     <script defer src="/tracker/research.js"></script>
     <script defer src="/tracker/passenger.js"></script>
+    <link rel="stylesheet" href="/tracker/assistant.css" />
+    <script defer src="/tracker/questions.js"></script>
+    <script defer src="/tracker/assistant.js"></script>
   </head>
   <body>
     <svg
@@ -85,6 +88,16 @@
         <path
           d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2v6m-3-3h6"
         />
+      </symbol>
+      <symbol id="micIcon" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="13" rx="3" />
+        <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6" />
+      </symbol>
+      <symbol id="sendIcon" viewBox="0 0 24 24">
+        <path d="M12 20V4M5 11l7-7 7 7" />
+      </symbol>
+      <symbol id="speaker" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
       </symbol>
       <symbol id="mapIcon" viewBox="0 0 24 24">
         <path d="M3 5l6-2 6 2 6-2 6 2v16l-6-2-6 2-6-2ZM9 7v14m6-16v14" />
@@ -177,6 +190,64 @@
       <p id="offline" hidden>
         Offline · Saved reports may be out of date. GPS can still work.
       </p>
+      <section id="ask" aria-labelledby="askTitle" hidden>
+        <div class="ask-row">
+          <h2 id="askTitle">
+            <span class="ask-mark" aria-hidden="true"
+              ><svg><use href="#spark" /></svg><i></i></span
+            ><span data-hi="RailAI से पूछें">Ask RailAI</span>
+          </h2>
+          <form id="askForm" role="search" aria-label="Ask RailAI">
+            <input
+              id="question"
+              maxlength="144"
+              type="text"
+              autocomplete="off"
+              placeholder="Train name, number or question…"
+              aria-label="Train name, number or question"
+            />
+            <button
+              id="talk"
+              aria-label="Speak a question"
+              aria-describedby="voiceNote"
+              type="button"
+              title="Speak a question"
+              aria-pressed="false"
+            >
+              <svg aria-hidden="true"><use href="#micIcon" /></svg>
+            </button>
+            <button id="askSend" aria-label="Ask RailAI" title="Ask RailAI">
+              <svg aria-hidden="true"><use href="#sendIcon" /></svg>
+            </button>
+          </form>
+          <button type="button" id="explain">
+            <svg aria-hidden="true"><use href="#train" /></svg
+            ><span data-hi="यात्रा समझें">Explain trip</span>
+          </button>
+        </div>
+        <div id="voiceNote" hidden></div>
+        <div id="askPanel" hidden>
+          <div class="ask-head">
+            <strong id="askSource"></strong>
+            <button id="hear" type="button" hidden>
+              <svg aria-hidden="true"><use href="#speaker" /></svg
+              ><span id="hearText">Listen</span>
+            </button>
+            <button id="askClose" type="button" aria-label="Close answer">
+              ×
+            </button>
+          </div>
+          <div
+            id="answer"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          ></div>
+          <div id="choices"></div>
+          <div id="topics"></div>
+          <small id="voiceStatus" role="status"></small>
+        </div>
+      </section>
       <p id="message" role="alert" hidden></p>
       <noscript>Enable JavaScript to view trains and maps.</noscript>
       <article id="board" hidden aria-labelledby="name">

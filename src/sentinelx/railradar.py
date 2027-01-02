@@ -1,16 +1,74 @@
 """RailRadar transport and validated wire types. This module never opens storage."""
 
+import re
 from datetime import date
 from typing import Annotated
 
 import httpx
 from fastapi import HTTPException
-from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat, ValidationError
+from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat, ValidationError, field_validator
 
 
 class Query(BaseModel, extra="forbid"):
     number: str = Field(pattern=r"^[0-9]{5,6}$")
     start: date | None = None
+
+
+class NameQuery(BaseModel, extra="forbid"):
+    name: str = Field(min_length=3, max_length=76)
+
+    @field_validator("name")
+    @classmethod
+    def train_words(cls, value: str) -> str:
+        if sum(ch.isalpha() for ch in value) < 3 or re.search(
+            r"[^a-zA-Z\u0900-\u097f0-9 .()'-]|[0-9]{5}", value
+        ):
+            raise ValueError("Enter a train name")
+        return value
+
+
+def fetch_names(name: str, token: str) -> list[dict[str, str]]:
+    """Expose only the train labels needed to distinguish services."""
+    try:
+        response = httpx.get(
+            "https://api.railradar.in/v1/lookup/search/trains",
+            params={"q": name, "limit": 12, "lang": "en"},
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=7,
+        )
+        if response.status_code == 429:
+            raise HTTPException(429, "Train directory request limit reached.")
+        response.raise_for_status()
+        body = response.json()
+        if (
+            not isinstance(body, dict)
+            or body.get("success") is not True
+            or not isinstance(body.get("data"), list)
+        ):
+            raise ValueError
+        matches: dict[str, dict[str, str]] = {}
+        for item in body["data"][:12]:
+            if not isinstance(item, dict):
+                continue
+            number = str(item.get("number", ""))
+            title = item.get("name")
+            if (
+                not re.fullmatch(r"[0-9]{5,6}", number)
+                or not isinstance(title, str)
+                or not title.strip()
+            ):
+                continue
+            source = item.get("sourceName") or item.get("source")
+            destination = item.get("destName") or item.get("destination") or item.get("dest")
+            matches[number] = {
+                "number": number,
+                "name": title.strip()[:160],
+                "from_name": source[:80] if isinstance(source, str) else "",
+                "to_name": destination[:80] if isinstance(destination, str) else "",
+            }
+        return list(matches.values())
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(502, "Train directory unavailable. Try the five-digit number.") from exc
 
 
 class Coordinates(BaseModel):
@@ -58,7 +116,32 @@ class Notice(BaseModel):
     message: str
 
 
+class Service(BaseModel):
+    """Optional timetable information from the same provider response."""
+
+    type: str | None = Field(default=None, max_length=100)
+    runDays: list[str] | None = Field(default=None, max_length=7)
+    returnTrain: str | None = Field(default=None, pattern="^[0-9]{5,6}$")
+    coachPosition: str | None = Field(default=None, max_length=500)
+
+
 class Trip(BaseModel):
+    train: Service | None = None
+
+    @field_validator("train", mode="before")
+    @classmethod
+    def optional_service(cls, value: object) -> Service | None:
+        if isinstance(value, Service):
+            return value
+        if not isinstance(value, dict):
+            return None
+        # Optional metadata must not prevent a valid live report from loading.
+        try:
+            return Service.model_validate(value)
+        except ValidationError as error:
+            invalid = {detail["loc"][0] for detail in error.errors() if detail["loc"]}
+            return Service.model_validate({k: v for k, v in value.items() if k not in invalid})
+
     trainNumber: str
     trainName: str
     startDate: date

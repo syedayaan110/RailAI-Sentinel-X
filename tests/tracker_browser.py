@@ -24,6 +24,22 @@ def exercise(browser, width, motion):
     maps = []
     lookups = []
     reports = []
+    directory = []
+    page.add_init_script("""
+      window.spoken = [];
+      window.SpeechRecognition = class {
+        start() {
+          if(window.deny) this.onerror({error:'not-allowed'});
+          else this.onresult({results:[[{transcript:window.testPhrase}]]});
+        }
+        abort(){}
+      };
+      Object.defineProperty(window,"speechSynthesis",{value:{
+          speak(voice){window.spoken.push([voice.lang,voice.text]);voice.onend()},
+          cancel(){}
+      }});
+      window.SpeechSynthesisUtterance = class {constructor(text){this.text=text}};
+    """)
 
     def serve(route):
         url = urlsplit(route.request.url)
@@ -33,6 +49,26 @@ def exercise(browser, width, motion):
             return route.abort()
         if url.path == "/api/v7/live/config":
             return route.fulfill(json={"configured": True, "storage": "private-blob"})
+        if url.path == "/api/v7/live/names":
+            directory.append(route.request.post_data_json)
+            return route.fulfill(
+                json={
+                    "matches": [
+                        {
+                            "number": "12003",
+                            "name": "Shatabdi Express",
+                            "from_name": "Delhi",
+                            "to_name": "Lucknow",
+                        },
+                        {
+                            "number": "12004",
+                            "name": "Shatabdi Express",
+                            "from_name": "Lucknow",
+                            "to_name": "Delhi",
+                        },
+                    ]
+                }
+            )
         if url.path == "/api/v7/live/track":
             lookups.append(url.path)
             if reports:
@@ -63,6 +99,38 @@ def exercise(browser, width, motion):
     page.wait_for_selector("#stations .stop.next")
     assert page.inner_text("#badge") == "12002"
     assert page.inner_text("#routeDetails") == "MRA · 275 / 709 km"
+    page.click("#explain")
+    assert "Sample only" in page.inner_text("#askSource")
+    assert "Morena" in page.inner_text("#answer")
+    page.fill("#question", "When will it reach Lalitpur?")
+    page.press("#question", "Enter")
+    assert "11:30 IST" in page.inner_text("#answer")
+    page.fill("#question", "Which platform?")
+    page.press("#question", "Enter")
+    assert "Lalitpur" in page.inner_text("#answer") and "platform 2" in page.inner_text("#answer")
+    page.click("#language")
+    page.evaluate("window.testPhrase = 'अभी कहाँ है?'")
+    page.click("#talk")
+    assert page.input_value("#question") == "अभी कहाँ है?"
+    assert page.evaluate("window.spoken[0][0]") == "hi-IN"
+    assert "Morena" in page.inner_text("#answer")
+    page.click("#language")
+    page.evaluate("window.deny = true")
+    page.click("#talk")
+    assert "Microphone access is off" in page.inner_text("#answer")
+    page.fill("#question", "PNR 1234567890")
+    page.press("#question", "Enter")
+    assert "booking details private" in page.inner_text("#answer")
+    page.fill("#question", "Shatabdi Express")
+    assert not directory
+    page.press("#question", "Enter")
+    page.wait_for_selector("#choices button")
+    assert directory == [{"name": "shatabdi"}]
+    assert page.locator("#choices button").count() == 2
+    assert page.is_visible("#choices") and not lookups
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.press("#question", "Escape")
+    assert page.is_hidden("#askPanel")
     page.select_option("#myStop", "7/LAR")
     assert "Expected 11:30 IST" in page.inner_text("#goalTime")
     assert "2 stops before yours" in page.inner_text("#goalState")
@@ -109,6 +177,7 @@ def exercise(browser, width, motion):
     page.click("#track")
     page.wait_for_selector("#message")
     assert len(lookups) == 1 and "Test outage" in page.inner_text("#message")
+    assert "Test outage" in page.inner_text("#answer") and page.is_hidden("#hear")
     assert not page.get_attribute("#lookup", "aria-busy")
     assert page.is_enabled("#track") and page.inner_text("#badge") == "12002"
     if width < 760:
@@ -127,6 +196,7 @@ def exercise(browser, width, motion):
         trip = json.loads((PUBLIC / "tracker/sample.json").read_text())["trip"]
         trip.update(
             trainNumber="12003",
+            train={"runDays": ["mon", "wed"], "returnTrain": "12004", "coachPosition": "ENG-S1-S2"},
             isLive=True,
             trackingMode="real-time",
             startDate=(now.date() + timedelta(days=day_offset)).isoformat(),
@@ -136,10 +206,28 @@ def exercise(browser, width, motion):
         station["scheduledArrival"] = (now + timedelta(hours=2)).isoformat()
         station["actualArrival"] = (now + timedelta(hours=2, minutes=9)).isoformat()
         reports.append({"trip": trip, "learning": {"fresh": fresh, "count": 0}})
-    page.fill("#number", "12003")
-    page.click("#track")
+    page.evaluate("window.deny=false;window.testPhrase='one two zero zero three'")
+    if width == 390:
+        page.fill("#question", "Shatabdi Express")
+        page.press("#question", "Enter")
+        page.locator("#choices button").first.click()
+    elif width == 360:
+        page.click("#talk")
+    else:
+        page.fill("#number", "12003")
+        page.click("#track")
     page.wait_for_function("document.getElementById('badge').textContent === '12003'")
     assert page.is_hidden("#demo")
+    assert "Live report" in page.inner_text("#askSource")
+    assert page.input_value("#number") == "12003"
+    if width == 360:
+        assert page.evaluate("window.spoken.at(-1)[0]") == "en-IN"
+    page.locator("#topics button", has_text="Running days").click()
+    assert "Mon, Wed" in page.inner_text("#answer") and "12004" in page.inner_text("#answer")
+    page.locator("#topics button", has_text="Coaches").click()
+    assert "ENG → S1 → S2" in page.inner_text("#answer")
+    page.locator("#topics button", has_text="Arrival").click()
+    assert len(lookups) == 2
     page.select_option("#myStop", "7/LAR")
     assert "Expected" in page.inner_text("#goalTime")
     for _ in range(3):
@@ -149,6 +237,8 @@ def exercise(browser, width, motion):
             assert page.input_value("#myStop") == "7/LAR"
         elif len(reports) == 1:
             assert "Scheduled" in page.inner_text("#goalTime")
+            assert "out of date" in page.inner_text("#answer")
+            assert "expected" not in page.inner_text("#answer")
             assert "PF " not in page.inner_text("#goalState")
     assert not reports and page.is_hidden("#destination")
     assert not problems, problems
