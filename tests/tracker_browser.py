@@ -99,6 +99,13 @@ def exercise(browser, width, motion):
     page.wait_for_selector("#stations .stop.next")
     assert page.inner_text("#badge") == "12002"
     assert page.inner_text("#routeDetails") == "MRA · 275 / 709 km"
+    assert "434 km" in page.inner_text("#factTiles")
+    page.select_option("#legEnd", "6")
+    assert "501 km · 5 h 21 min" in page.inner_text("#legResult")
+    assert "94 km/h" in page.inner_text("#legResult")
+    page.select_option("#legStart", "7")
+    assert int(page.input_value("#legEnd")) > 7
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.click("#explain")
     assert "Sample only" in page.inner_text("#askSource")
     assert "Morena" in page.inner_text("#answer")
@@ -108,6 +115,20 @@ def exercise(browser, width, motion):
     page.fill("#question", "Which platform?")
     page.press("#question", "Enter")
     assert "Lalitpur" in page.inner_text("#answer") and "platform 2" in page.inner_text("#answer")
+    for question, expected in [
+        ("When will it reach the destination?", "Rani Kamlapati"),
+        ("How far to Bina?", "289 km"),
+        ("Delay at Lalitpur", "9 min late"),
+        ("time from New Delhi to Lalitpur", "501 km"),
+        ("how many stops left", "6 stops ahead"),
+        ("What is its average speed?", "86 km/h"),
+        ("Delay at Pune", "couldn't match"),
+        ("history for 15 days", "365 days"),
+    ]:
+        page.fill("#question", question)
+        page.press("#question", "Enter")
+        assert expected in page.inner_text("#answer"), (question, page.inner_text("#answer"))
+    assert not directory and not lookups
     page.click("#language")
     page.evaluate("window.testPhrase = 'अभी कहाँ है?'")
     page.click("#talk")
@@ -178,6 +199,9 @@ def exercise(browser, width, motion):
     page.wait_for_selector("#message")
     assert len(lookups) == 1 and "Test outage" in page.inner_text("#message")
     assert "Test outage" in page.inner_text("#answer") and page.is_hidden("#hear")
+    page.fill("#question", "Where is it?")
+    page.press("#question", "Enter")
+    assert "No new report" in page.inner_text("#answer")
     assert not page.get_attribute("#lookup", "aria-busy")
     assert page.is_enabled("#track") and page.inner_text("#badge") == "12002"
     if width < 760:
@@ -228,6 +252,7 @@ def exercise(browser, width, motion):
     assert "ENG → S1 → S2" in page.inner_text("#answer")
     page.locator("#topics button", has_text="Arrival").click()
     assert len(lookups) == 2
+    assert len(directory) == 1
     page.select_option("#myStop", "7/LAR")
     assert "Expected" in page.inner_text("#goalTime")
     for _ in range(3):
@@ -239,6 +264,8 @@ def exercise(browser, width, motion):
             assert "Scheduled" in page.inner_text("#goalTime")
             assert "out of date" in page.inner_text("#answer")
             assert "expected" not in page.inner_text("#answer")
+            assert "PF " not in page.inner_text("#platformLive")
+            assert page.locator("#stations .stop.next > span").last.inner_text() == "—"
             assert "PF " not in page.inner_text("#goalState")
     assert not reports and page.is_hidden("#destination")
     assert not problems, problems

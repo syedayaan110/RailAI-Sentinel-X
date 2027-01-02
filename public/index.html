@@ -9,7 +9,7 @@
     <title>RailAI Sentinel X · Train tracker</title>
     <meta
       name="description"
-      content="Follow Indian trains, check arrival estimates and platform reports, and explore past journeys by station with RailAI Sentinel X."
+      content="Ask about an Indian train by name or number. Check delay recovery, compare stops, see arrival estimates and explore past journeys."
     />
     <link rel="stylesheet" href="/tracker/tracker.css" />
     <script defer src="/tracker/client.js"></script>
@@ -439,7 +439,12 @@
                 <svg><use href="#spark" /></svg>RailAI arrival forecast
               </h3>
               <p id="forecast"></p>
-              <p id="range"></p>
+              <details id="modelDetails" hidden>
+                <summary data-hi="पिछले प्रस्थान से अनुमान">
+                  Compare with the departure forecast
+                </summary>
+                <p id="range"></p>
+              </details>
               <details>
                 <summary>How RailAI learns</summary>
                 <p id="learning"></p>
@@ -447,17 +452,53 @@
             </section>
           </div>
         </div>
+        <section
+          class="panel insight"
+          id="journeyFacts"
+          aria-labelledby="factsTitle"
+          hidden
+        >
+          <div class="factsHead">
+            <h3 id="factsTitle" data-hi="यात्रा की जानकारी">Journey details</h3>
+            <small id="factsSource"></small>
+          </div>
+          <div class="factTiles" id="factTiles"></div>
+          <div class="legHead">
+            <h4 data-hi="दो स्टेशनों की तुलना">Compare stops</h4>
+            <span data-hi="समय सारिणी · भारतीय समय">Timetable · IST</span>
+          </div>
+          <div class="legPick">
+            <label
+              ><span data-hi="से">From</span
+              ><select id="legStart"></select
+            ></label>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12h18m-6-6 6 6-6 6" />
+            </svg>
+            <label
+              ><span data-hi="तक">To</span
+              ><select id="legEnd"></select
+            ></label>
+          </div>
+          <div id="legResult" role="status"></div>
+        </section>
         <div class="intel">
           <section class="panel insight" id="why">
             <h3 data-hi="मेरी ट्रेन लेट क्यों है?">Why is my train late?</h3>
             <p id="delta"></p>
             <div id="trend" hidden aria-label="Arrival delays in minutes"></div>
+            <p id="changes"></p>
             <small id="cause"></small>
           </section>
           <section class="panel insight">
             <h3 data-hi="प्लेटफ़ॉर्म">Platform guide</h3>
             <p id="platformLive"></p>
             <small id="platformHint"></small>
+            <div id="nextArchive" hidden>
+              <b id="pastLabel"></b>
+              <div id="pastStats"></div>
+              <small id="pastHalt"></small>
+            </div>
           </section>
         </div>
         <div class="tools">

@@ -1,5 +1,13 @@
 # Release notes
 
+## Journey details and more precise answers · 3 January 2027
+
+- Compare two stops on the same service, including overnight sections. See distance left, stops ahead, peak arrival delay and time recovered on the displayed run.
+- Ask about individual station delays, stopping times, average speed and running days. Follow-ups can refer to the next stop, a chosen station or the destination.
+- Show the current estimate first. The separate departure forecast and its interval are available on demand. Withhold expired predictions and stale upcoming platforms.
+- Reuse the dated report for current-run lookups, reuse recently matched names in memory and avoid loading sharing settings until the journal opens.
+- Added tests for multilingual questions, service changes, missed stops, conflicting dates, historical summaries and report expiry.
+
 ## Ask RailAI · 2 January 2027
 
 - Look up a name or number by text or voice, choose the correct direction and listen to the result in English or Hindi.

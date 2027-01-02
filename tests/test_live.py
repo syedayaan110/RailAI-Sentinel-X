@@ -536,3 +536,40 @@ def test_directory_input_and_unconfigured():
     with pytest.MonkeyPatch.context() as patch:
         patch.delenv("RAILRADAR_API_KEY")
         assert client.post(names, json=body).status_code == 503
+
+
+def test_undated_and_dated_snapshots_share_one_payload(monkeypatch):
+    now = datetime.now(live.IST)
+    report = trip(now)
+    monkeypatch.setattr(live, "fetch_trip", lambda *_: report)
+    first = client.post(track, json=query).json()
+    with transaction() as state:
+        key = f"trip:12002:{report.startDate}"
+        assert state.get("trip:12002:None") == {"run_key": key}
+        assert state.get(key)["trip"] == first["trip"]
+        assert len(state.get("requests")) == 1
+        state.put(
+            key, {**first, "arrival_model": {"eta": (now - timedelta(minutes=1)).isoformat()}}, 300
+        )
+    for body in (query, dict(query, start=str(report.startDate))):
+        again = client.post(track, json=body).json()
+        assert again["cached"] and again["learning"]["fresh"] and again["arrival_model"] is None
+        assert again["trip"] == first["trip"]
+    with transaction() as state:
+        assert len(state.get("requests")) == 1
+        state.put(key, {}, ttl=0)
+    assert not client.post(track, json=query).json()["cached"]
+
+
+def test_inactive_services_skip_solving(monkeypatch):
+    now = datetime.now(live.IST)
+    t = trip(now)
+
+    def unexpected(*args):
+        raise AssertionError("Inactive trains do not need forecast weights")
+
+    monkeypatch.setattr("numpy.linalg.solve", unexpected)
+    for status in ("not-started", "cancelled", "completed"):
+        t.status = status
+        update(t, now)
+        assert not t.route[0].forecast

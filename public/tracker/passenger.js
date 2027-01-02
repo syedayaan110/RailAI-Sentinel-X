@@ -3,8 +3,10 @@
   const cache = (key, value) => {
     try {
       if (value === null) localStorage.removeItem("rx7-" + key);
-      else if (value !== undefined)
+      else if (value !== undefined) {
         localStorage.setItem("rx7-" + key, JSON.stringify(value));
+        return value;
+      }
       return JSON.parse(localStorage.getItem("rx7-" + key) || "null");
     } catch {
       return null;
@@ -28,6 +30,11 @@
     connection();
     tick();
     if (current) loadHistory(current.train, $("stationChoice").value);
+    else if (board)
+      loadHistory(
+        board.trip.trainNumber,
+        railFacts.analyze(board.trip).next?.stationCode,
+      );
   });
   function applyTheme(dark) {
     document.body.classList.toggle("dark", dark);
@@ -87,6 +94,14 @@
     text("language", hi ? "EN" : "हिन्दी");
     window.tripTools?.translate();
     window.railAsk?.translate();
+    if (board) {
+      if (window.archiveFor) platformSummary();
+      window.railJourney.factsPanel();
+      text(
+        "changes",
+        window.railJourney.delayText(railFacts.analyze(board.trip)),
+      );
+    }
     if (
       board?.trip.status === "completed" &&
       board.trip.route.at(-1)?.actualArrival
@@ -430,13 +445,51 @@
     );
   }
   function platformSummary() {
-    const next = board?.trip?.route.find(
-      (s) => s.isHalt && s.status === "upcoming",
-    );
-    const s =
-      next &&
-      current?.train === board.trip.trainNumber &&
-      current?.stops[next.stationCode];
+    const next =
+      board?.trip.status === "running" && railFacts.analyze(board.trip).next;
+    const archive = next && window.archiveFor(board.trip.trainNumber);
+    const s = archive?.stops?.[next?.stationCode];
+    const panel = $("nextArchive");
+    panel.hidden = !s?.windows?.["30"];
+    if (!panel.hidden) {
+      const w = s.windows["30"];
+      const dwell = railFacts.dwellStats(s.dwell);
+      text(
+        "pastLabel",
+        next.stationCode +
+          " · " +
+          languageText("30 days through ", "30 दिन, अंतिम दिन ") +
+          archive.end +
+          " · " +
+          w[0] +
+          languageText(" reports", " रिपोर्ट"),
+      );
+      const row = $("pastStats");
+      row.replaceChildren(
+        ...[
+          [languageText("Median delay", "मध्य देरी"), w[2]],
+          [languageText("90th percentile", "90वाँ प्रतिशतक"), w[5]],
+          [languageText("Worst delay", "सबसे अधिक देरी"), w[3]],
+        ].map(([label, value]) => {
+          const v = elt("div", "");
+          v.append(
+            elt("small", label),
+            elt("b", value + languageText(" min", " मिनट")),
+          );
+          return v;
+        }),
+      );
+      text(
+        "pastHalt",
+        dwell
+          ? languageText("All dates · Median halt ", "सभी दिन · मध्य ठहराव ") +
+              dwell.median +
+              languageText(" min across ", " मिनट · ") +
+              dwell.count +
+              languageText(" visits.", " पड़ाव।")
+          : "",
+      );
+    }
     const favorite = s?.platform_signal?.favorite;
     const pf = favorite ? [favorite, s.platforms[favorite]] : null;
     text(
@@ -456,6 +509,8 @@
           : "") + "Check station boards for confirmation.",
     );
   }
+  window.archiveFor = (n) =>
+    current?.train === n ? current : window.railClient.cachedHistory(n);
   async function loadHistory(n, code) {
     const id = ++historySeq;
     $("historyBody").replaceChildren();
@@ -470,7 +525,7 @@
     let data;
     try {
       data = await readJSON("/api/v7/history?train=" + encodeURIComponent(n));
-    } catch (err) {
+    } catch {
       const local = cache("history");
       if (local?.train === n) data = local;
       else if (id === historySeq) {
@@ -583,9 +638,16 @@
   $("queryDates").onclick = () => records(1);
 
   function updateButtons() {
-    $("recall").hidden = !cache("trip");
-    $("forget").hidden =
-      !cache("trip") && !cache("history") && !cache("recent");
+    try {
+      const saved = localStorage.getItem("rx7-trip") !== null;
+      $("recall").hidden = !saved;
+      $("forget").hidden =
+        !saved &&
+        !localStorage.getItem("rx7-history") &&
+        !localStorage.getItem("rx7-recent");
+    } catch {
+      $("recall").hidden = $("forget").hidden = true;
+    }
   }
   $("keep").onclick = () => {
     const ok = cache("trip", board);
@@ -606,6 +668,7 @@
     render();
   };
   $("forget").onclick = () => {
+    window.railClient.clearDirectory();
     ["trip", "history", "recent"].forEach((k) => cache(k, null));
     window.cancelSuggestions();
     updateButtons();
@@ -613,7 +676,10 @@
   };
   window.journeyChanged = (data) => {
     const t = data.trip;
-    const upcoming = t.route.find((s) => s.isHalt && s.status === "upcoming");
+    const facts = railFacts.analyze(t);
+    const upcoming = t.status === "running" ? facts.next : null;
+    const platform = platformAt(upcoming);
+    window.railJourney.factsPanel();
     const old =
       previousSample === !!data.sample &&
       previousTrip?.trainNumber === t.trainNumber &&
@@ -625,16 +691,13 @@
     )?.platform;
     text(
       "updates",
-      oldPF &&
-        upcoming?.platform &&
-        oldPF !== upcoming.platform &&
-        !data.offline
+      oldPF && platform && oldPF !== platform && !data.offline
         ? "RailRadar changed " +
             upcoming.stationName +
             " from PF " +
             oldPF +
             " to PF " +
-            upcoming.platform +
+            platform +
             " · " +
             hhmm(t.lastUpdatedAt) +
             " IST. Check station announcements."
@@ -642,7 +705,7 @@
     );
     previousTrip = t;
     previousSample = !!data.sample;
-    if (!data.sample && !data.offline)
+    if (!old && !data.sample && !data.offline)
       cache(
         "recent",
         [
@@ -653,60 +716,37 @@
     $("keep").hidden = !!(data.offline || data.sample);
     updateButtons();
     const model = data.arrival_model;
+    const compareModel =
+      model &&
+      valid() &&
+      model.next === upcoming?.stationCode &&
+      Date.parse(model.eta) > Date.now();
+    $("modelDetails").hidden = !compareModel;
     text(
       "range",
-      model && valid()
-        ? "From departure at " +
+      compareModel
+        ? "At departure from " +
             model.previous +
             ", RailAI estimated " +
             model.next +
             " at " +
-            hhmm(model.eta) +
-            " IST. Historical 80% interval " +
-            hhmm(model.earliest) +
-            "–" +
-            hhmm(model.latest) +
-            ". " +
-            model.recovery +
-            "."
+            localTime(model.eta) +
+            ". Historical 80% interval " +
+            localTime(model.earliest) +
+            " – " +
+            localTime(model.latest) +
+            ". This estimate uses the earlier departure. See the current report above for updates."
         : "",
     );
-    const observations = t.route
-      .filter(
-        (s) =>
-          s.isHalt &&
-          s.provenance === "observed" &&
-          s.actualArrival &&
-          s.scheduledArrival,
-      )
-      .map((s) => ({
-        name: s.stationName,
-        code: s.stationCode,
-        delay: Math.round(
-          (Date.parse(s.actualArrival) - Date.parse(s.scheduledArrival)) /
-            60000,
-        ),
-      }));
+    const { observations } = facts;
     window.railJourney.trend(observations);
-    const first = observations.find((o) => o.delay > 0),
-      last = observations.at(-1);
-    let line = first
-      ? "First recorded late arrival · " +
-        first.name +
-        " (" +
-        first.delay +
-        " min). "
-      : "No late arrival in the observed stops. ";
-    if (last && first !== last)
-      line += "At " + last.name + " the delay was " + last.delay + " min.";
     text(
       "delta",
       data.sample
         ? "Sample arrival delays in minutes. Positive numbers mean late."
-        : observations.length
-          ? line
-          : "Too few reported times to locate the change.",
+        : "Arrival delay in minutes at reported stops. Negative numbers mean early.",
     );
+    text("changes", window.railJourney.delayText(facts));
     text(
       "cause",
       "Cause unknown. Stop times alone cannot establish an operational cause.",
@@ -721,16 +761,11 @@
               : "RailRadar · ") +
             upcoming.stationName +
             " · " +
-            (upcoming.platform
-              ? "PF " + upcoming.platform
-              : "No assignment reported")
+            (platform ? "PF " + platform : "No assignment reported")
         : "No upcoming halt.",
     );
     platformSummary();
-    if (
-      !old ||
-      (!data.sample && !current && !$("historyBody").hasAttribute("aria-busy"))
-    ) {
+    if (!old) {
       loadHistory(t.trainNumber, upcoming?.stationCode);
     }
     queueHighlight();

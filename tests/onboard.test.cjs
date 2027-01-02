@@ -343,3 +343,201 @@ test("Station mentions must match exactly one halt",()=>{
   assert.equal(questions.station(stops,"Delhi"),null);
   assert.equal(questions.station(stops,"Pune"),null);
 });
+
+// Fixed regression examples check both the topic and residual lookup words.
+test("Ask RailAI preserves train and station context across common phrasings", () => {
+  const checks = [
+    ["Show me the live status of train 12002", "overview", ""],
+    ["Is it cancelled?", "overview", ""],
+    ["Where is my train right now?", "location", ""],
+    ["which station is it at now?", "location", ""],
+    ["अभी कहाँ है?", "location", ""],
+    ["Is it on time?", "delay", ""],
+    ["How much time has it recovered so far?", "delay", ""],
+    ["What was the biggest delay?", "delay", ""],
+    ["How late is it at Agra?", "delay", "agra"],
+    ["How late will it be at Gwalior?", "delay", "gwalior"],
+    ["आज ट्रेन कितनी लेट चल रही है?", "delay", ""],
+    ["train 12002 kitna late hai", "delay", ""],
+    ["What's the usual delay at Gwalior?", "history", "gwalior"],
+    ["Last 7 days at Lalitpur", "history", "lalitpur"],
+    ["Average delay at Agra over the last 90 days", "history", "agra"],
+    ["पिछले ७ दिन में कितनी देरी हुई", "history", ""],
+    ["Timings at New Delhi", "timing", "new delhi"],
+    ["What time does it depart Agra?", "timing", "agra"],
+    ["ग्वालियर पहुँचने में कितना समय है", "timing", "gwalior"],
+    ["next station kaun sa hai", "timing", ""],
+    ["What about my stop?", "timing", ""],
+    ["Where is the last stop?", "timing", ""],
+    ["How far is Bina?", "progress", "bina"],
+    ["How many stops left before BPL?", "progress", "bpl"],
+    ["How many km are left?", "progress", ""],
+    ["कितनी दूरी बाकी है", "progress", ""],
+    ["how long does it stay at Gwalior?", "dwell", "gwalior"],
+    ["How long will it halt at Jhansi?", "dwell", "jhansi"],
+    ["ललितपुर में कितनी देर रुकेगी", "dwell", "lalitpur"],
+    ["List all the stops", "route", ""],
+    ["route of 12002", "route", ""],
+    ["what is its average speed?", "speed", ""],
+    ["Which platform is it coming on?", "platform", ""],
+    ["ललितपुर का प्लेटफॉर्म बताओ", "platform", "lalitpur"],
+    ["Lalitpur ka platform kya hai", "platform", "lalitpur"],
+    ["Is it running on Sundays?", "service", ""],
+    ["Return train number", "service", ""],
+    ["Show coach order", "coaches", ""],
+    ["New Delhi से Gwalior तक", "section", "new delhi gwalior"],
+    ["distance from Agra to Lalitpur", "section", "agra lalitpur"],
+  ];
+  for (const [raw, intent, rest] of checks) {
+    const p = questions.parse(raw);
+    assert.deepEqual([p.intent, p.rest], [intent, rest], raw);
+  }
+  assert.equal(questions.parse("When will we reach my stop?").focus, "mine");
+  assert.equal(
+    questions.parse("when does it reach the destination?").focus,
+    "last",
+  );
+  assert.equal(questions.parse("first station").focus, "first");
+  assert.deepEqual(questions.parse("How far from New Delhi to Bina?").leg, [
+    "new delhi",
+    "bina",
+  ]);
+  assert.equal(questions.parse("average delay last 365 days").window, "365");
+  assert.equal(questions.parse("पिछले ७ दिन में कितनी देरी हुई").window, "7");
+  assert.equal(questions.parse("history for 15 days").error, "period");
+  assert.equal(questions.parse("does it run on Thursday?").weekday, "thu");
+});
+const { railFacts } = require("../public/tracker/journey.js");
+test("Delay changes use recorded arrivals only and cap recovery at the peak", () => {
+  const sample = require("../public/tracker/sample.json");
+  const initial = railFacts.analyze(sample.trip);
+  assert.equal(initial.peak.delay, 12);
+  assert.equal(initial.worst.change, 4);
+  assert.equal(initial.recovered, 0);
+  assert.equal(initial.progress.remaining, 434);
+  assert.equal(initial.upcoming, 6);
+  assert.equal(railFacts.analyze(sample.trip), initial);
+  const replay = sampleAt(sample, 6).trip;
+  const later = railFacts.analyze(replay);
+  assert.equal(later.recovered, 3);
+  assert.equal(later.gain.change, -2);
+  const early = structuredClone(replay);
+  early.route[6].actualArrival = "2026-11-02T11:15:00+05:30";
+  assert.equal(railFacts.analyze(early).recovered, 12);
+  const suspect = structuredClone(early);
+  suspect.lastUpdatedAt = "2026-11-02T09:01:00+05:30";
+  suspect.route[2].status = "cancelled";
+  assert.deepEqual(
+    railFacts.analyze(suspect).observations.map((s) => s.code),
+    ["MTJ", "MRA"],
+  );
+  assert.equal(
+    railFacts.analyze({ status: "cancelled", route: [] }).full,
+    null,
+  );
+});
+test("Sections cross midnight and ignore skipped intermediate halts", () => {
+  const a = {
+    distance: 10,
+    scheduledDeparture: "2027-01-02T23:50:00+05:30",
+    actualDeparture: "2027-01-03T00:05:00+05:30",
+    provenance: "observed",
+    status: "departed",
+  };
+  const b = {
+    distance: 100,
+    scheduledArrival: "2027-01-03T01:20:00+05:30",
+    actualArrival: "2027-01-03T01:26:00+05:30",
+    provenance: "observed",
+    status: "at-station",
+  };
+  const stops = [
+    a,
+    { status: "cancelled" },
+    { status: "diverted" },
+    { status: "departed" },
+    b,
+  ];
+  assert.deepEqual(railFacts.section(stops, a, b), {
+    km: 90,
+    planned: 90,
+    speed: 60,
+    elapsed: 81,
+    stopsBetween: 1,
+  });
+  assert.equal(railFacts.section(stops, b, a), null);
+  assert.equal(railFacts.section(stops, a, stops[1]), null);
+  delete a.scheduledDeparture;
+  assert.equal(railFacts.section(stops, a, b).planned, null);
+  assert.equal(railFacts.section(stops, a, b).speed, null);
+  assert.equal(railFacts.dwell({}), null);
+  assert.equal(
+    railFacts.dwell({
+      scheduledArrival: b.scheduledArrival,
+      scheduledDeparture: "2027-01-03T01:25:00+05:30",
+    }),
+    5,
+  );
+});
+test("Reported times survive expiry while estimates and future platforms do not", () => {
+  const data = { trip: { status: "running" } };
+  const now = Date.parse("2027-01-02T15:00:00Z");
+  const s = {
+    provenance: "predicted",
+    status: "upcoming",
+    platform: "2",
+    scheduledArrival: "2027-01-02T14:52:00Z",
+    actualArrival: "2027-01-02T15:01:00Z",
+  };
+  assert.equal(railFacts.estimate(s, data, true, now)[0], s.actualArrival);
+  assert.equal(railFacts.estimate(s, data, true, now + 60000)[0], null);
+  assert.equal(railFacts.estimate(s, data, false, now)[0], null);
+  assert.equal(railFacts.platform(s, data, false), null);
+  const past = { ...s, provenance: "observed", status: "departed" };
+  assert.equal(
+    railFacts.estimate(past, data, false, now + 120000)[0],
+    past.actualArrival,
+  );
+  assert.equal(railFacts.platform(past, data, false), "2");
+  data.trip.status = "cancelled";
+  assert.equal(railFacts.platform(s, data, true), null);
+  assert.equal(railFacts.estimate(s, data, true, now)[0], null);
+});
+test("Archive halt medians handle even, odd and empty histograms", () => {
+  assert.equal(railFacts.dwellStats({}), null);
+  assert.deepEqual(railFacts.dwellStats({ 1: 1, 3: 1, 6: 2 }), {
+    count: 4,
+    median: 4.5,
+  });
+  assert.deepEqual(railFacts.dwellStats({ 0: 2, 3: 1, 5: 2 }), {
+    count: 5,
+    median: 3,
+  });
+});
+test("The directory reuses successful results and expires them without storing requests on disk", async () => {
+  const { runInNewContext } = require("node:vm");
+  const { readFileSync } = require("node:fs");
+  let calls = 0,
+    now = 0;
+  const context = {
+    window: {},
+    Date: { now: () => now },
+    async fetch() {
+      calls++;
+      return Response.json({ matches: [{ number: "12345" }] });
+    },
+  };
+  runInNewContext(
+    readFileSync(require.resolve("../public/tracker/client.js"), "utf8"),
+    context,
+  );
+  const { findTrains, clearDirectory } = context.window.railClient;
+  await findTrains("kerala");
+  await findTrains("kerala");
+  assert.equal(calls, 1);
+  now = 300001;
+  await findTrains("kerala");
+  clearDirectory();
+  await findTrains("kerala");
+  assert.equal(calls, 3);
+});

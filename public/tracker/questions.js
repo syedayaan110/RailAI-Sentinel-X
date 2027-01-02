@@ -6,6 +6,13 @@ const railQuestions = (() => {
   const examples = {
     overview: [
       "train status",
+      "cancelled",
+      "cancelation",
+      "diversion",
+      "is it cancelled",
+      "train cancelled",
+      "is it running today",
+      "रद्द",
       "tell me everything",
       "full details",
       "all",
@@ -31,7 +38,9 @@ const railQuestions = (() => {
     location: [
       "where is the train now",
       "current location",
-      "last station",
+      "which station is it at",
+      "previous station",
+      "last reported stop",
       "where are we",
       "where is it",
       "train position",
@@ -44,6 +53,18 @@ const railQuestions = (() => {
     ],
     timing: [
       "arrival time",
+      "depart",
+      "departure from",
+      "when is the last stop",
+      "destination arrival",
+      "last station",
+      "last stop",
+      "time left to reach",
+      "arrival at destination",
+      "when will it get there",
+      "रवाना",
+      "कब निकलेगी",
+      "कब आएगा",
       "timing",
       "timings",
       "what time",
@@ -81,6 +102,19 @@ const railQuestions = (() => {
     ],
     delay: [
       "is it late",
+      "time lost",
+      "how much time did it recover",
+      "delay trend",
+      "biggest delay",
+      "maximum delay",
+      "recover time",
+      "has it made up time",
+      "time recovered",
+      "time gained",
+      "why is it so late",
+      "कितनी देरी हुई",
+      "देरी कम हुई",
+      "समय की भरपाई",
       "delay",
       "how much delay",
       "reason for delay",
@@ -100,6 +134,33 @@ const railQuestions = (() => {
       "कितनी लेट",
       "is it delayed",
       "समय पर है",
+    ],
+    progress: [
+      "journey progress",
+      "progress",
+      "remaining distance",
+      "how far left",
+      "km left",
+      "how many stops left",
+      "how many more stations",
+      "stops remaining",
+      "how far have we travelled",
+      "how far to go",
+      "कितनी दूरी बाकी है",
+      "कितने स्टेशन बाकी हैं",
+      "kitna door",
+    ],
+    dwell: [
+      "dwell time",
+      "halt duration",
+      "how long is the stop",
+      "how long will it stop",
+      "how long does it halt",
+      "stop duration",
+      "halt time",
+      "कितनी देर रुकेगी",
+      "कितनी देर रुकेगा",
+      "kitni der rukegi",
     ],
     route: [
       "route",
@@ -159,6 +220,8 @@ const railQuestions = (() => {
     ],
     speed: [
       "speed",
+      "average speed",
+      "current speed",
       "how fast is it going",
       "how fast",
       "km per hour",
@@ -168,6 +231,15 @@ const railQuestions = (() => {
     ],
     history: [
       "history",
+      "previous runs",
+      "delay history",
+      "on time percentage",
+      "past week",
+      "average lateness",
+      "usual delay",
+      "historical delay",
+      "punctuality rate",
+      "अक्सर कितनी लेट होती है",
       "average delay",
       "typical delay",
       "punctuality",
@@ -208,6 +280,19 @@ const railQuestions = (() => {
     नौ: 9,
   };
   const aliases = {
+    मथुरा: "mathura",
+    मुरैना: "morena",
+    मोरेना: "morena",
+    इटारसी: "itarsi",
+    बीना: "bina",
+    चेन्नई: "chennai",
+    जयपुर: "jaipur",
+    कोलकाता: "kolkata",
+    हावड़ा: "howrah",
+    प्रयागराज: "prayagraj",
+    अयोध्या: "ayodhya",
+    गोंडा: "gonda",
+    जंक्शन: "junction",
     ताज: "taj",
     पुष्पक: "pushpak",
     गोरखधाम: "gorakhdham",
@@ -299,38 +384,51 @@ const railQuestions = (() => {
     for (const [t, w] of weights) weights.set(t, w / Math.sqrt(norm));
     return weights;
   };
-  const index = training.map(([label, set]) => [label, vector(set)]);
+  // Index example weights by feature. Check only examples sharing a complete word.
+  const index = new Map();
+  const references = training.map(([label, terms], i) => {
+    const v = vector(terms);
+    for (const key of v.keys())
+      if (key.startsWith("w")) {
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push(i);
+      }
+    return [label, v];
+  });
   function classify(q) {
     const v = vector(features(q));
+    const candidates = new Set();
+    for (const key of v.keys())
+      for (const i of index.get(key) || []) candidates.add(i);
     let best = 0,
-      answer = "overview";
-    for (const [label, ref] of index) {
-      let score = 0,
-        match = false;
-      for (const [key, w] of ref)
-        if (v.has(key)) {
-          if (key.startsWith("w")) match = true;
-          score += w * v.get(key);
-        }
-      if (match && score > best) {
+      winner = Infinity;
+    for (const i of candidates) {
+      let score = 0;
+      for (const [key, w] of references[i][1]) score += w * (v.get(key) || 0);
+      if (score > best || (score === best && i < winner)) {
         best = score;
-        answer = label;
+        winner = i;
       }
     }
-    return best >= 0.26 ? answer : "overview";
+    return best >= 0.26 ? references[winner][0] : "overview";
   }
   const fillers = new Set(
     Object.values(examples)
       .flat()
       .flatMap(words)
       .concat(
-        "latest updates need want get know check find review track detail info live today yesterday tomorrow currently from at reaching arriving destination by jn junction will would could there here should any has have hey hi hello railai kindly pls s h starts start end ends kab ayegi aayegi pahuchegi kaha kitni btao kaunsa kitna aaj कहाँ कहां आज कल कब कितनी स्टेशन किस नंबर बताना चाहिए इस अभी कितने बजे जाएगी आएगी पहुंचेगी पहुँचेगी बताएं दिखाओ बारे में जानकारी लाइव स्टेटस चेक गाड़ी कहिए बताइये कितना".split(
+        "stay stays stopping be before beyond still after for by left runs operates operate along far yet enough destination arrives departing early weekdays till first highest since month recovery improvements longest changed over during compared compare with earlier बचे पहुंचने पहुँचने आपका किसका मेरे कितना हुआ पहला अंतिम तक lagbhag si sa aega aayega baki bache hain aur weeks months dates lifetime fastest source exactly leaving entry coming canceled cancel diverted cause behind later estimated railway any latest updates need want know check find review track detail info was come final still origin terminal happened between called taking happen mile miles kilometres kilometers away also gonna actually sunday sundays monday mondays tuesday tuesdays wednesday wednesdays thursday thursdays friday fridays saturday saturdays चल रही रहा आखिरी गंतव्य शुरू आज yesterday tomorrow currently reaching jn junction would could here should hey hi hello railai kindly pls s h starts start end ends ayegi btao aaj कल नंबर बताना चाहिए इस जाएगी बताएं दिखाओ बारे में लाइव स्टेटस चेक गाड़ी कहिए बताइये".split(
           " ",
         ),
       ),
   );
   const canonical = (word) =>
     Object.hasOwn(aliases, word) ? aliases[word] : word;
+  const lookupWords = (phrase) =>
+    words(phrase)
+      .filter((w) => !fillers.has(w))
+      .map(canonical)
+      .join(" ");
   function parse(raw) {
     const q = clean(raw);
     if (!q) return { error: "empty" };
@@ -341,7 +439,17 @@ const railQuestions = (() => {
       raw.includes("@")
     )
       return { error: "unsupported" };
-    const spoken = q
+    const period = q.match(/(?:^| )(\d{1,3}) (?:days?|दिन)(?: |$)/);
+    const window =
+      period?.[1] ||
+      (/\b(?:week|weekly)\b/.test(q) && !q.includes("of the week")
+        ? "7"
+        : /\b(?:all time|all dates|lifetime)\b/.test(q)
+          ? "all"
+          : "30");
+    if (period && !["7", "30", "90", "365"].includes(window))
+      return { error: "period" };
+    const spoken = (period ? q.replace(period[0], " ") : q)
       .split(" ")
       .map((w) => (Object.hasOwn(digitWords, w) ? String(digitWords[w]) : w))
       .join(" ")
@@ -360,12 +468,86 @@ const railQuestions = (() => {
       (groups.some((n) => n.length > 2) || /^\d[\d ]*$/.test(spoken))
     )
       return { error: "number" };
-    const prompt = spoken.replace(/\d+/g, " ").trim();
-    const intent = classify(prompt);
-    const rest = words(prompt)
-      .filter((w) => !fillers.has(w))
-      .map(canonical)
-      .join(" ");
+    const prompt = spoken.replace(/\d+/g, " ").replace(/ +/g, " ").trim();
+    const weekday = prompt
+      .match(/\b(mon|tues|wednes|thurs|fri|satur|sun)days?\b/)?.[0]
+      ?.slice(0, 3);
+    const pair = prompt.match(
+      /\bfrom (.+?) to (.+)$|\bbetween (.+?) and (.+)$|^(.+?) से (.+?) तक/,
+    );
+    const leg = pair
+      ? [pair[1] || pair[3] || pair[5], pair[2] || pair[4] || pair[6]].map(
+          lookupWords,
+        )
+      : null;
+    let intent = classify(prompt);
+    if (leg?.every(Boolean)) intent = "section";
+    else if (
+      weekday &&
+      /\b(?:run|runs|running|operates?|available|days?)\b/.test(prompt)
+    )
+      intent = "service";
+    else if (
+      period ||
+      /\b(?:history|historical|punctuality|average delay|typical delay|usual delay|median delay|last week|past week|last month|all time)\b|इतिहास|औसत देरी/.test(
+        prompt,
+      )
+    )
+      intent = "history";
+    else if (/\b(?:platform|pf)\b|प्लेटफ/.test(prompt)) intent = "platform";
+    else if (
+      /\b(?:recover\w*|gained|made up|late|delayed|delay)\b|लेट|देरी/.test(prompt)
+    )
+      intent = "delay";
+    else if (
+      /\b(?:dwell|halt time|halt duration|stop duration|how long .* (?:halt|stop))\b|रुकेग/.test(
+        prompt,
+      )
+    )
+      intent = "dwell";
+    else if (
+      /\b(?:progress|distance left|remaining|stops? left|how far|km left|stations left)\b|बाकी/.test(
+        prompt,
+      )
+    )
+      intent = "progress";
+    else if (
+      /\b(?:all (?:of the |the )?stops|all stations|list stops|stop list|route)\b/.test(
+        prompt,
+      )
+    )
+      intent = "route";
+    else if (
+      /\b(?:first station|first stop|start|start time|how long till|how long until)\b|पहला स्टेशन|कब आएगी/.test(
+        prompt,
+      )
+    )
+      intent = "timing";
+    else if (/\b(?:average speed|speed)\b/.test(prompt)) intent = "speed";
+    else if (
+      /\b(?:last stop|last station|final stop|destination|next stop|next station|depart|leaving)\b/.test(
+        prompt,
+      )
+    )
+      intent = "timing";
+    else if (/\b(?:cancelled|canceled|cancel|diverted)\b|रद्द/.test(prompt))
+      intent = "overview";
+    const focus =
+      /\b(?:destination|last stop|last station|final stop|terminal)\b|गंतव्य|आखिरी/.test(
+        prompt,
+      )
+        ? "last"
+        : /\b(?:origin|first station|first stop|starting station|start|departure time of the train)\b|पहला स्टेशन/.test(
+              prompt,
+            )
+          ? "first"
+          : /\bnext\b|अगला|अगले/.test(prompt)
+            ? "next"
+            : /\bmy (?:stop|station)\b|मेरा स्टेशन/.test(prompt)
+              ? "mine"
+              : "";
+
+    const rest = lookupWords(prompt);
     // Preserve a station when a name and a destination are spoken together.
     const named = rest.match(
       /^(.*\b(?:express|exp|mail|shatabdi|duronto|rajdhani|vande bharat)) (.+)$/,
@@ -377,7 +559,24 @@ const railQuestions = (() => {
     const dateWord = prompt.match(
       /\b(yesterday|tomorrow|today|aaj)\b|आज|कल/,
     )?.[0];
-    return { number, intent, rest, name, stop, dateWord, prompt };
+    const namedTrain =
+      /\b(?:express|exp|shatabdi|vande bharat|rajdhani|duronto|superfast|mail)\b/.test(
+        rest,
+      );
+    return {
+      number,
+      intent,
+      rest,
+      name,
+      stop,
+      dateWord,
+      prompt,
+      focus,
+      leg,
+      window,
+      namedTrain,
+      weekday,
+    };
   }
   function station(stops, query) {
     const normalize = (s) =>
@@ -387,13 +586,11 @@ const railQuestions = (() => {
         .trim();
     const term = normalize(query);
     if (!term) return null;
+    const exact = stops.filter((s) => clean(s.stationCode) === term);
+    if (exact.length) return exact.length === 1 ? exact[0] : null;
     const found = stops.filter((s) => {
       const name = normalize(s.stationName);
-      return (
-        clean(s.stationCode) === term ||
-        name === term ||
-        (" " + name + " ").includes(" " + term + " ")
-      );
+      return name === term || (" " + name + " ").includes(" " + term + " ");
     });
     return found.length === 1 ? found[0] : null;
   }

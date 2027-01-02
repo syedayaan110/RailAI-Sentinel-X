@@ -27,6 +27,7 @@ let board,
   query,
   busy = false,
   refreshAt = 0,
+  expireAt = Infinity,
   storage;
 let map,
   points,
@@ -36,17 +37,24 @@ let map,
   displayRun;
 const mobile = matchMedia("(max-width:760px)");
 const active = () => board && !board.sample && board.trip.status === "running";
-const valid = () =>
-  active() &&
-  !board.offline &&
-  board.learning.fresh &&
-  Date.now() - Date.parse(board.trip.lastUpdatedAt) <= 900000;
+function valid(now = Date.now()) {
+  if (
+    !active() ||
+    board.offline ||
+    !board.trip.isLive ||
+    board.trip.trackingMode !== "real-time" ||
+    !board.learning?.fresh
+  )
+    return false;
+  const age = now - Date.parse(board.trip.lastUpdatedAt);
+  return age >= -60000 && age <= 900000;
+}
 const notice = (value) => {
   text("message", value);
   $("message").hidden = !value;
 };
 
-function tick() {
+function tick(rendering = false) {
   if (document.hidden) return;
   window.tripTools?.tick();
   text("clock", hhmm(Date.now()) + " IST");
@@ -80,9 +88,13 @@ function tick() {
         ? "Reported " + day(when) + " " + hhmm(when) + " IST"
         : "Checked " + hhmm(board.fetched) + " IST"),
   );
-  if (active() && board.learning.fresh && !live) {
+  if (active() && board.learning?.fresh && !live) {
     board.learning.fresh = false;
-    render();
+    if (rendering !== true) return render();
+  }
+  if (rendering !== true && Date.now() >= expireAt) {
+    drawnBoard = undefined;
+    return render();
   }
   if (
     $("auto").checked &&
@@ -238,31 +250,18 @@ mobile.addEventListener("change", () => {
   mapReady = ensureMap();
 });
 
-function arrival(stop) {
-  const dep = !stop.scheduledArrival && stop.scheduledDeparture;
-  const actual = dep ? stop.actualDeparture : stop.actualArrival;
-  if (
-    stop.status === "cancelled" ||
-    stop.status === "diverted" ||
-    board.trip.status === "cancelled"
-  )
-    return [null, "Skipped"];
-  if (stop.provenance === "observed" && actual)
-    return [actual, board.sample ? "Sample" : "Reported"];
-  if (valid() && stop.forecast && Date.parse(stop.forecast.eta) > Date.now())
-    return [stop.forecast.eta, stop.forecast.adjusted ? "RailAI" : "Estimate"];
-  if (
-    stop.status === "upcoming" &&
-    !board.sample &&
-    Date.parse(actual) <= Date.now()
-  )
-    return [null, "Pending"];
-  if (stop.provenance === "predicted" && actual)
-    return [
-      actual,
-      board.sample ? "Estimate" : valid() ? "Provider" : "Prior est.",
-    ];
-  return [null, ""];
+function arrival(stop, current = valid()) {
+  return railFacts.estimate(stop, board, current);
+}
+function platformAt(stop, current = valid()) {
+  return railFacts.platform(stop, board, current);
+}
+function localTime(iso) {
+  return (
+    hhmm(iso) +
+    (day(iso) !== day(board.trip.startDate) ? " " + day(iso) : "") +
+    " IST"
+  );
 }
 function timeCell(time, kind) {
   const box = elt("span", hhmm(time));
@@ -282,9 +281,12 @@ function coordinates(s) {
 }
 function render() {
   const { trip: t, sample, learning: m } = board;
-  const stops = t.route.filter((s) => s.isHalt);
-  const next =
-    t.status === "running" ? stops.find((s) => s.status === "upcoming") : null;
+  const facts = railFacts.analyze(t);
+  const stops = facts.stops;
+  const next = t.status === "running" ? facts.next : null;
+  const current = valid();
+  const modelTime = current && Date.parse(board.arrival_model?.eta);
+  expireAt = modelTime > Date.now() ? modelTime : Infinity;
   const here = t.currentLocation;
   const run = [t.trainNumber, t.startDate, !!sample].join("/");
   const sameRun = run === displayRun;
@@ -312,7 +314,7 @@ function render() {
     $("mode").classList.remove("live");
     text("mode", "Sample data");
     text("stamp", "Search above for a live trip");
-  } else tick();
+  } else tick(true);
   updateSaved();
   const progress = window.railJourney.update(t, stops, run);
   const arrived =
@@ -360,7 +362,7 @@ function render() {
   );
   const eta = finished
     ? arrived.actualArrival
-    : next && (sample || valid()) && arrival(next)[0];
+    : next && (sample || current) && arrival(next, current)[0];
   text(
     "eta",
     eta
@@ -368,7 +370,7 @@ function render() {
       : "—",
   );
   const alerts = (t.exceptions || []).map((e) => e.message);
-  if (active() && !valid())
+  if (active() && !current)
     alerts.unshift(
       "No fresh real-time signal. Times and position may be estimated or outdated.",
     );
@@ -399,12 +401,14 @@ function render() {
         s === next ? "good" : "",
       ),
     );
-    const prediction = arrival(s);
+    const prediction = arrival(s, current);
+    if (current && prediction[0] && s.status === "upcoming")
+      expireAt = Math.min(expireAt, Date.parse(prediction[0]));
     row.append(
       station,
       timeCell(s.scheduledArrival || s.scheduledDeparture),
       timeCell(...prediction),
-      elt("span", s.platform || "—"),
+      elt("span", platformAt(s, current) || "—"),
     );
     const scheduled = s.scheduledArrival || s.scheduledDeparture;
     const when = prediction[0];
@@ -419,13 +423,8 @@ function render() {
           : Math.abs(minutes) + " min " + (minutes > 0 ? "late" : "early"),
       );
     }
-    if (s.scheduledArrival && s.scheduledDeparture)
-      more.push(
-        Math.round(
-          (Date.parse(s.scheduledDeparture) - Date.parse(s.scheduledArrival)) /
-            60000,
-        ) + " min stop",
-      );
+    const halt = railFacts.dwell(s);
+    if (halt !== null) more.push(halt + " min stop");
     if (end != null && s.distance != null)
       more.push(Math.round(end - s.distance) + " km left");
     if (more.length) station.append(elt("small", more.join(" · ")));
@@ -452,12 +451,12 @@ function render() {
       ? "Journey complete. No further arrivals are expected."
       : sample
         ? "This sample illustrates estimated arrivals. Track a train to see its latest forecast."
-        : !valid() || !f || Date.parse(f.eta) <= Date.now()
+        : !current || !f || Date.parse(f.eta) <= Date.now()
           ? "Waiting for a fresh report and an upcoming arrival time."
           : next.stationName +
             " · " +
-            hhmm(f.eta) +
-            " IST. " +
+            localTime(f.eta) +
+            ". " +
             (f.adjusted
               ? "Learned correction applied to " +
                 f.method +
@@ -504,10 +503,7 @@ $("copyTrip").onclick = () => {
   if (!board) return;
   tick();
   const trip = board.trip;
-  const next =
-    trip.status === "running"
-      ? trip.route.find((s) => s.isHalt && s.status === "upcoming")
-      : null;
+  const next = trip.status === "running" ? railFacts.analyze(trip).next : null;
   const eta = $("eta").textContent;
   window.railJourney.copy([
     trip.trainNumber + " · " + trip.trainName,
@@ -557,7 +553,7 @@ async function ensureMap() {
     drawnBoard.sample === board.sample;
   drawnBoard = board;
   drawnFresh = fresh;
-  const drawnStops = t.route.filter((s) => s.isHalt);
+  const drawnStops = railFacts.analyze(t).stops;
   draw(
     drawnStops,
     t.status === "running" || (board.sample && t.status === "completed")
@@ -590,16 +586,13 @@ function showSelection(stop, row) {
   const [time, kind] = arrival(stop),
     due = stop.scheduledArrival || stop.scheduledDeparture;
   text("stopName", stop.stationName + " · " + stop.stationCode);
-  const at = (t) =>
-    hhmm(t) +
-    (day(t) !== day(board.trip.startDate) ? " " + day(t) : "") +
-    " IST";
+  const pf = platformAt(stop);
   text(
     "stopTimes",
     [
-      due ? "Scheduled " + at(due) : "",
-      time ? kind + " " + at(time) : kind,
-      stop.platform ? "PF " + stop.platform : "No platform reported",
+      due ? "Scheduled " + localTime(due) : "",
+      time ? kind + " " + localTime(time) : kind,
+      pf ? "PF " + pf : "No platform reported",
     ]
       .filter(Boolean)
       .join(" · "),
@@ -734,7 +727,7 @@ function draw(stops, here, sameRun) {
           : valid()
             ? "RailRadar position"
             : "Last or simulated position") +
-        (here.speedKmh != null
+        ((board.sample || valid()) && Number.isFinite(here.speedKmh)
           ? " · " + Math.round(here.speedKmh) + " km/h"
           : "")) + (!geometry?.length ? " · Schematic route" : "");
   text("position", caption);
@@ -757,7 +750,7 @@ function draw(stops, here, sameRun) {
       [
         s.stationName,
         time ? kind + " " + hhmm(time) + " IST" : kind,
-        s.platform ? "PF " + s.platform : "",
+        platformAt(s) ? "PF " + s.platform : "",
       ]
         .filter(Boolean)
         .join(" · "),
@@ -853,7 +846,7 @@ function draw(stops, here, sameRun) {
     popup.append(
       elt(
         "small",
-        kind + " " + hhmm(time) + (s.platform ? " · PF " + s.platform : ""),
+        kind + " " + hhmm(time) + (platformAt(s) ? " · PF " + s.platform : ""),
       ),
     );
     marker.bindPopup(popup);
@@ -916,7 +909,16 @@ async function init() {
       board = data;
       render();
       // The ticket starts hidden. Restore deep links once the sample has a height.
-      if (["#board", "#past", "#onboard", "#ask"].includes(location.hash)) {
+      if (
+        [
+          "#board",
+          "#past",
+          "#onboard",
+          "#ask",
+          "#journeyFacts",
+          "#why",
+        ].includes(location.hash)
+      ) {
         requestAnimationFrame(() => {
           if (board === data)
             $(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });

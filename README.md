@@ -16,7 +16,15 @@ Type **Kerala Express** or tap the microphone and say **one two zero zero four**
 
 [![Ask RailAI answers a question about Lalitpur using the sample journey](assets/ask-railai.jpg)](https://railai-sentinel-x.vercel.app/#ask)
 
-A small classifier in your browser recognizes ten types of questions. Replies use timetable, tracking and archive data, including the report time and any service notices. Voice features depend on browser support. See the [walkthrough](docs/BEGINNER_GUIDE.md#ask-about-a-train) and [privacy guide](docs/PRIVACY.md).
+A small classifier in your browser recognizes questions about the train, stops, progress and delays. Replies use timetable, tracking and archive data, including the report time and any service notices. Voice features depend on browser support. See the [walkthrough](docs/BEGINNER_GUIDE.md#ask-about-a-train) and [privacy guide](docs/PRIVACY.md).
+
+## Compare stops and track delay recovery
+
+Open [Journey details](https://railai-sentinel-x.vercel.app/#journeyFacts) and choose two stations in travel order. The sample from New Delhi to Lalitpur covers **501 km in 5 h 21 min** on the timetable. The comparison also shows intermediate stops, scheduled average speed and actual travel time when both timestamps are available.
+
+[![Journey details, stop comparison and the delay history at Gwalior](assets/journey-details.jpg)](https://railai-sentinel-x.vercel.app/#journeyFacts)
+
+Try “How far to Bina?”, “Delay at Lalitpur”, “ग्वालियर में कितनी देर रुकेगी?” or “Average delay at LAR over the last 7 days”. The assistant distinguishes the current report, recorded stops and historical averages. Open **Compare with the departure forecast** when available to see the earlier model estimate.
 
 ## Try it without a live lookup
 

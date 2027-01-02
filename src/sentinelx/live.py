@@ -43,6 +43,9 @@ def configuration():
 def reserve(cache: str) -> dict | None:
     with transaction() as state:
         result = state.get(cache)
+        # An undated request shares the dated snapshot, including its geometry.
+        if result and "run_key" in result:
+            result = state.get(result["run_key"])
         if result:
             if "error" in result:
                 raise HTTPException(*result["error"])
@@ -101,11 +104,17 @@ def track(query: Query, response: Response):
         # A report near the freshness cutoff can expire during the five minute cache.
         report = cached["trip"]
         updated = report.get("lastUpdatedAt")
-        if updated and (datetime.now(IST) - datetime.fromisoformat(updated)).total_seconds() > 900:
+        now = datetime.now(IST)
+        if updated and (now - datetime.fromisoformat(updated)).total_seconds() > 900:
             cached["learning"]["fresh"] = False
             cached["arrival_model"] = None
             for stop in report["route"]:
                 stop["forecast"] = None
+        elif (
+            cached.get("arrival_model")
+            and datetime.fromisoformat(cached["arrival_model"]["eta"]) <= now
+        ):
+            cached["arrival_model"] = None
         return cached
     try:
         trip = fetch_trip(query, token)
@@ -123,8 +132,8 @@ def track(query: Query, response: Response):
             "fetched": now.isoformat(),
             "cached": False,
         }
-        state.put(cache, result, CACHE_SECONDS)
         dated_cache = f"trip:{query.number}:{trip.startDate}"
+        state.put(dated_cache, result, CACHE_SECONDS)
         if dated_cache != cache:
-            state.put(dated_cache, result, CACHE_SECONDS)
+            state.put(cache, {"run_key": dated_cache}, CACHE_SECONDS)
         return result

@@ -46,7 +46,7 @@ class Store:
             "INSERT INTO railai_live(id,value,expiry) VALUES(?,?,?) "
             "ON CONFLICT(id) DO UPDATE SET value=excluded.value,expiry=excluded.expiry",
             key,
-            json.dumps(value, allow_nan=False),
+            json.dumps(value, allow_nan=False, separators=(",", ":")),
             self.now + ttl if ttl is not None else None,
         )
 

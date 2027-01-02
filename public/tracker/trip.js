@@ -122,6 +122,7 @@ if (typeof module !== "undefined" && module.exports) {
       "diagram",
       "myStop",
       "goalHistory",
+      "journeyFacts",
     ]) {
       $(id).addEventListener("focusin", pause);
       $(id).addEventListener("pointerdown", pause);
@@ -183,12 +184,8 @@ if (typeof module !== "undefined" && module.exports) {
           " IST"
         : "";
       const detail = [status];
-      if (
-        stop.platform &&
-        !skipped &&
-        (fresh || stop.provenance === "observed")
-      )
-        detail.push("PF " + stop.platform);
+      const platform = platformAt(stop);
+      if (platform) detail.push("PF " + platform);
       if (shown && due && state.kind === "ahead") {
         const delta = Math.round((Date.parse(shown) - Date.parse(due)) / 60000);
         if (Number.isFinite(delta))
@@ -257,14 +254,18 @@ if (typeof module !== "undefined" && module.exports) {
       playbackControls();
       updateDestination();
     }
-    picker.onchange = updateDestination;
+    function changeStop() {
+      updateDestination();
+      window.railAsk?.destinationChanged();
+    }
+    picker.onchange = changeStop;
     $("goalHistory").onclick = () => {
       const s = rows.find((s) => stopKey(s) === picker.value);
       if (s) window.stopHistory?.(s.stationCode, true);
     };
     $("clearGoal").onclick = () => {
       picker.value = "";
-      updateDestination();
+      changeStop();
       picker.focus();
     };
     return Object.freeze({
@@ -279,7 +280,7 @@ if (typeof module !== "undefined" && module.exports) {
     });
   })();
   if (board) {
-    const halts = board.trip.route.filter((s) => s.isHalt);
-    window.tripTools.update(halts, journeyProgress(board.trip, halts));
+    const { stops, progress } = railFacts.analyze(board.trip);
+    window.tripTools.update(stops, progress);
   }
 }

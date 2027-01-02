@@ -60,7 +60,8 @@ def scorecard(model: dict | None) -> dict:
 
 def annotate(store, trip, now):
     """Score first forecasts once per run/stop, then predict using prior observations."""
-    model = store.get("model", _empty())
+    model = store.get("model") or _empty()
+    before = model["count"]
     run = f"run:{trip.trainNumber}:{trip.startDate}"
     history = store.get(run, {})
     source = trip.lastUpdatedAt
@@ -71,7 +72,7 @@ def annotate(store, trip, now):
     def stop_id(stop):
         return f"{stop.sequence}:{stop.stationCode}:{stop.scheduledArrival}"
 
-    if live and source and trip.status in ("running", "completed"):
+    if history and live and source and trip.status in ("running", "completed"):
         for stop in trip.route:
             saved = history.get(stop_id(stop))
             observed = stop.actualArrival
@@ -89,6 +90,13 @@ def annotate(store, trip, now):
                 history[stop_id(stop)] = {"scored": True}
 
     report = scorecard(model)
+    if model["count"] != before:
+        store.put("model", model)
+    if not running:
+        if model["count"] != before:
+            store.put(run, history, ttl=10 * 86400)
+        return {"fresh": fresh, **report}
+
     weights = np.linalg.solve(model["gram"], model["rhs"])
     enabled = report["enabled"]
     last_eta = now
@@ -96,7 +104,7 @@ def annotate(store, trip, now):
     if delay is None and trip.currentLocation:
         delay = trip.currentLocation.delayMinutes
     for stop in trip.route:
-        if not running or stop.status != "upcoming" or not stop.isHalt:
+        if stop.status != "upcoming" or not stop.isHalt:
             continue
         scheduled = stop.scheduledArrival
         if not scheduled or stop.provenance == "observed":
@@ -134,6 +142,4 @@ def annotate(store, trip, now):
         }
     if history:
         store.put(run, history, ttl=10 * 86400)
-    if report["count"]:
-        store.put("model", model)
     return {"fresh": fresh, **report}

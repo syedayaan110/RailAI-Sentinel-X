@@ -361,3 +361,194 @@
     }
   }
 }
+
+/* Journey observations and timetable comparison */
+#journeyFacts {
+  margin-top: 18px;
+  padding: 21px 23px;
+}
+.factsHead,
+.legHead,
+.legPick,
+#legResult {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.factsHead,
+.legHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+#journeyFacts h3,
+#journeyFacts h4,
+#journeyFacts small {
+  margin: 0;
+}
+#factsSource,
+.legHead span,
+#legResult span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.factTiles {
+  margin: 16px 0 20px;
+  border-radius: 14px;
+  background: var(--soft);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 16px 0;
+}
+.factTiles div {
+  display: grid;
+  align-content: start;
+  padding: 0 18px;
+  border-left: 1px solid color-mix(in srgb, var(--teal) 19%, transparent);
+  overflow-wrap: anywhere;
+}
+.factTiles div:first-child {
+  border: 0;
+}
+.factTiles b {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+  color: var(--teal);
+}
+.factTiles span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.factTiles small {
+  font-size: 12px;
+}
+.legHead h4 {
+  font-size: 16px;
+}
+.legPick {
+  margin: 12px 0;
+}
+.legPick svg {
+  stroke: var(--teal);
+  stroke-width: 2;
+  fill: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.legPick label {
+  min-width: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  color: var(--muted);
+  font-size: 13px;
+}
+.legPick label span {
+  flex: none;
+}
+.legPick select {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  text-overflow: ellipsis;
+  height: 38px;
+  cursor: pointer;
+}
+#legResult {
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+#legResult b {
+  color: var(--teal);
+}
+#legResult span {
+  font-size: 14px;
+}
+#changes:empty {
+  display: none;
+}
+#changes {
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  #journeyFacts {
+    padding: 15px;
+  }
+  .factTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+    padding: 12px 0;
+    margin: 12px 0 15px;
+  }
+  .factTiles div {
+    padding: 0 11px;
+  }
+  .factTiles span {
+    font-size: 12px;
+  }
+  .factTiles div:nth-child(odd) {
+    border: 0;
+  }
+  .factTiles b {
+    font-size: 20px;
+  }
+  .legPick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .legPick label span {
+    width: 38px;
+    flex: none;
+  }
+  .legPick svg {
+    display: none;
+  }
+  .legPick select {
+    font-size: 16px;
+  }
+  #legResult {
+    gap: 3px 12px;
+  }
+  #legResult b {
+    width: 100%;
+  }
+}
+#nextArchive {
+  border-top: 1px solid var(--line);
+  margin-top: 13px;
+  padding-top: 11px;
+}
+#pastLabel {
+  font-size: 13px;
+  color: var(--teal);
+}
+#pastStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+#pastStats div {
+  display: grid;
+  align-content: space-between;
+}
+#pastStats small,
+#pastHalt {
+  font-size: 12px;
+  margin: 0;
+  display: block;
+}
+#pastStats b {
+  font-size: 16px;
+}

@@ -10,6 +10,8 @@
     location: ["Location", "स्थान"],
     timing: ["Arrival", "आगमन"],
     delay: ["Delay", "देरी"],
+    progress: ["Progress", "दूरी बाकी"],
+    dwell: ["Halt time", "ठहराव"],
     platform: ["Platform", "प्लेटफ़ॉर्म"],
     route: ["Stops", "स्टेशन"],
     speed: ["Speed", "गति"],
@@ -17,6 +19,16 @@
     service: ["Running days", "चलने के दिन"],
     coaches: ["Coaches", "कोच"],
   };
+  const { delayText, segmentText, remainingText, duration } =
+    window.railJourney;
+  const stationTopics = new Set([
+    "history",
+    "timing",
+    "platform",
+    "dwell",
+    "delay",
+    "progress",
+  ]);
   const synth = window.speechSynthesis;
   let requestId = 0,
     active,
@@ -26,7 +38,8 @@
     speaking,
     utterance,
     speechText = "",
-    lastRun;
+    lastRun,
+    failedTrain;
   const overview = () => ({ intent: "overview", station: "" });
   const stopSpeech = () => {
     if (speaking) {
@@ -189,13 +202,7 @@
       .filter(Boolean)
       .join(" · ");
   }
-  function time(iso) {
-    return (
-      hhmm(iso) +
-      (day(iso) !== day(board.trip.startDate) ? " " + day(iso) : "") +
-      " IST"
-    );
-  }
+  const time = localTime;
   function lateness(n) {
     if (!Number.isFinite(n))
       return say("Delay unavailable", "देरी की जानकारी नहीं है");
@@ -205,48 +212,89 @@
       (n < 0 ? say(" min early", " मिनट पहले") : say(" min late", " मिनट देरी से"))
     );
   }
-  function stopInfo(s, canEstimate) {
+  function stopInfo(s) {
     if (!s) return say("No upcoming stop is confirmed.", "अगला स्टेशन तय नहीं है।");
-    if (
-      ["diverted", "cancelled"].includes(s.status) ||
-      board.trip.status === "cancelled"
-    )
+    if (railFacts.skipped(s) || board.trip.status === "cancelled")
       return (
         s.stationName + say(" · This stop is skipped.", " · यहाँ नहीं रुकेगी।")
       );
     const due = s.scheduledArrival || s.scheduledDeparture;
-    const [actual] = arrival(s);
-    const observed = s.provenance === "observed";
-    const shown = observed || canEstimate ? actual : null;
-    const label = observed
+    const [actual, kind] = arrival(s);
+    const label = railFacts.observed(s)
       ? s.scheduledArrival
         ? say("arrived", "आगमन")
         : say("departed", "प्रस्थान")
       : say("expected", "अनुमानित");
+    const pf = platformAt(s);
+    const delta = railFacts.minutes(due, actual);
     return (
       [
         s.stationName,
         due ? say("scheduled ", "निर्धारित ") + time(due) : "",
-        shown
-          ? label + " " + time(shown)
+        actual
+          ? label + " " + time(actual)
           : say("no confirmed update", "नई पुष्टि नहीं"),
-        s.platform && (canEstimate || observed)
-          ? say("platform ", "प्लेटफ़ॉर्म ") + s.platform
-          : "",
+        delta !== null ? lateness(delta) : "",
+        kind === "RailAI"
+          ? say("RailAI estimate", "RailAI अनुमान")
+          : kind === "Estimate" && !board.sample
+            ? say("Based on current delay", "वर्तमान देरी पर आधारित")
+            : "",
+        pf ? say("platform ", "प्लेटफ़ॉर्म ") + pf : "",
       ]
         .filter(Boolean)
         .join(" · ") + "."
     );
+  }
+  function departure(s) {
+    if (
+      !s ||
+      !s.scheduledArrival ||
+      railFacts.skipped(s) ||
+      board.trip.status === "cancelled"
+    )
+      return "";
+    const actual =
+      railFacts.observed(s) && s.status === "departed"
+        ? s.actualDeparture
+        : null;
+    const halt = railFacts.dwell(s);
+    const dwell = railFacts.minutes(s.actualArrival, actual);
+    const [eta] = arrival(s);
+    const missed =
+      eta &&
+      s.status === "upcoming" &&
+      Date.parse(eta) >= Date.parse(s.scheduledDeparture);
+    return [
+      s.scheduledDeparture
+        ? say("Scheduled departure ", "निर्धारित प्रस्थान ") +
+          time(s.scheduledDeparture)
+        : "",
+      halt !== null
+        ? say("Planned halt ", "निर्धारित ठहराव ") + duration(halt)
+        : "",
+      actual ? say("Departed ", "प्रस्थान ") + time(actual) : "",
+      dwell !== null && dwell >= 0
+        ? say("Recorded halt ", "दर्ज ठहराव ") + duration(dwell)
+        : "",
+      missed
+        ? say(
+            "The arrival estimate has reached or passed the scheduled departure. Check for a new departure time.",
+            "अनुमानित आगमन तक प्रस्थान का निर्धारित समय हो जाएगा। नया समय जाँचें।",
+          )
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
   }
   function serviceInfo(service, first, last) {
     const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
     const weekdays = ["सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"];
     const reported = (service?.runDays || []).map((d) => d.toLowerCase());
     const runs = days.filter((d) => reported.includes(d));
-    const length = Math.round(
-      (Date.parse(last?.scheduledArrival) -
-        Date.parse(first?.scheduledDeparture)) /
-        60000,
+    const length = railFacts.minutes(
+      first?.scheduledDeparture,
+      last?.scheduledArrival,
     );
     const frequency =
       runs.length === 7
@@ -259,12 +307,7 @@
     return [
       service?.type,
       frequency,
-      length > 0
-        ? Math.floor(length / 60) +
-          say(" h ", " घंटे ") +
-          (length % 60) +
-          say(" min scheduled", " मिनट निर्धारित")
-        : "",
+      length > 0 ? duration(length) + say(" scheduled", " निर्धारित") : "",
       service?.returnTrain
         ? say("Return train ", "वापसी की ट्रेन ") + service.returnTrain
         : "",
@@ -282,19 +325,19 @@
         ),
       );
     const id = reset();
+    failedTrain = null;
     active = q;
     const data = board,
       t = data.trip;
     lastRun = [t.trainNumber, t.startDate, !!data.sample].join("/");
-    const stops = t.route.filter((s) => s.isHalt);
-    const first = stops[0],
-      last = stops.at(-1);
-    const next = stops.find((s) => s.status === "upcoming");
+    const facts = railFacts.analyze(t);
+    const { stops, first, last, next } = facts;
     const mine = stops.find(
       (s) => s.sequence + "/" + s.stationCode === $("myStop").value,
     );
     const asked = q.station ? railQuestions.station(stops, q.station) : null;
-    const target = asked || mine || next || last;
+    const focus = { next, last, first, mine }[q.focus];
+    const target = asked || (q.focus ? focus : mine || next || last);
     const fresh = !!data.sample || valid();
     const running = t.status === "running";
     const place =
@@ -326,14 +369,7 @@
             : say("No running update.", "लाइव जानकारी नहीं है।");
     const lines = [];
     const name = t.trainName + (data.sample ? "" : " · " + t.startDate);
-    const distance =
-      first &&
-      last &&
-      Number.isFinite(first.distance) &&
-      Number.isFinite(last.distance) &&
-      last.distance > first.distance
-        ? Math.round(last.distance - first.distance) + say(" km", " किमी")
-        : "";
+    const distance = facts.full?.km ? facts.full.km + say(" km", " किमी") : "";
     const details = serviceInfo(t.train, first, last);
     const route = [
       first && last ? first.stationName + " → " + last.stationName : "",
@@ -349,15 +385,60 @@
           "ताज़ा रिपोर्ट नहीं है। पिछली जानकारी पुरानी हो सकती है।",
         ),
       );
-    if (q.station && !asked) {
+    if (q.intent === "section") {
+      const [from, to] = q.leg.map((s) => railQuestions.station(stops, s));
+      lines.push(name);
+      if (t.status === "cancelled") lines.push(status);
+      else if (!from || !to)
+        lines.push(
+          say(
+            "I couldn't identify both stops on this route. Try their station codes.",
+            "दोनों स्टेशन नहीं मिले। स्टेशन कोड डालें।",
+          ),
+        );
+      else
+        lines.push(
+          from.stationName + " → " + to.stationName,
+          segmentText(stops, from, to).join(" · "),
+        );
+    } else if (q.station && !asked) {
       lines.push(
         say(
           "I couldn't match that station to a single stop on this route. Choose My stop or try its station code.",
           "स्टेशन की पहचान नहीं हुई। मेरा स्टेशन चुनें या स्टेशन कोड लिखें।",
         ),
       );
+    } else if (q.focus === "mine" && !mine) {
+      lines.push(
+        say(
+          "Select My stop first, or ask with a station name.",
+          "पहले मेरा स्टेशन चुनें या स्टेशन का नाम लिखें।",
+        ),
+      );
+    } else if (q.intent === "progress") {
+      lines.push(name, route, status);
+      if (running && fresh) lines.push(remainingText(facts, asked || focus));
+      else if (running)
+        lines.push(
+          say(
+            "Distance remaining needs a recent report.",
+            "दूरी के लिए ताज़ा जानकारी चाहिए।",
+          ),
+        );
     } else if (q.intent === "service") {
       lines.push(name, route, details);
+      if (q.weekday && t.train?.runDays?.length) {
+        const runs = t.train.runDays.some((d) => d.toLowerCase() === q.weekday);
+        lines.push(
+          q.weekday.toUpperCase() +
+            (runs
+              ? say(" · Scheduled to run.", " · चलने का निर्धारित दिन है।")
+              : say(
+                  " · Not a scheduled running day.",
+                  " · चलने का निर्धारित दिन नहीं है।",
+                )),
+        );
+      }
       if (!t.train?.runDays?.length)
         lines.push(
           say(
@@ -399,41 +480,96 @@
             )
             .join(" → "),
         );
-    } else if (q.intent === "timing" || q.intent === "platform") {
-      lines.push(name, stopInfo(target, fresh));
-      if (
-        target?.scheduledArrival &&
-        target.scheduledDeparture &&
-        !["cancelled", "diverted"].includes(target.status) &&
-        t.status !== "cancelled"
-      )
-        lines.push(
-          say("Scheduled departure ", "निर्धारित प्रस्थान ") +
-            time(target.scheduledDeparture) +
-            ".",
-        );
-      if (
-        q.intent === "platform" &&
-        (!target?.platform || (!fresh && target.provenance !== "observed"))
-      )
+    } else if (["timing", "platform", "dwell"].includes(q.intent)) {
+      lines.push(name, stopInfo(target), departure(target));
+      if (target && !railFacts.skipped(target) && t.status !== "cancelled") {
+        if (q.intent === "dwell") {
+          if (railFacts.dwell(target) === null)
+            lines.push(
+              say(
+                "No scheduled halt duration is available here.",
+                "यहाँ ठहराव का समय उपलब्ध नहीं है।",
+              ),
+            );
+          const archive = window.archiveFor(t.trainNumber);
+          const dwell = railFacts.dwellStats(
+            archive?.stops[target.stationCode]?.dwell,
+          );
+          if (dwell)
+            lines.push(
+              say("Archive through ", "इतिहास, अंतिम दिन ") +
+                archive.end +
+                say(" · Median halt ", " · मध्य ठहराव ") +
+                duration(dwell.median) +
+                say(" across ", " · ") +
+                dwell.count +
+                say(
+                  " visits. Confirm departure locally.",
+                  " पड़ाव। प्रस्थान की पुष्टि स्टेशन पर करें।",
+                ),
+            );
+        } else if (
+          !target.scheduledDeparture &&
+          /depart|leave|छूट|निकलेगी|रवाना/.test(q.prompt || "")
+        ) {
+          lines.push(
+            say(
+              "No departure time was provided for this stop.",
+              "इस स्टेशन के लिए प्रस्थान का समय नहीं मिला।",
+            ),
+          );
+        }
+      }
+      if (q.intent === "platform" && !platformAt(target))
         lines.push(
           say(
             "No current platform is available.",
             "प्लेटफ़ॉर्म की ताज़ा पुष्टि नहीं है।",
           ),
         );
-      lines.push(
-        say(
-          "Confirm the platform on station displays.",
-          "प्लेटफ़ॉर्म की पुष्टि स्टेशन पर करें।",
-        ),
-      );
+      if (
+        target &&
+        fresh &&
+        running &&
+        !data.sample &&
+        target.status === "upcoming"
+      ) {
+        const [when] = arrival(target);
+        const etaMinutes = railFacts.minutes(t.lastUpdatedAt, when);
+        if (
+          etaMinutes > 0 &&
+          /left|until|how long|time to|कितना समय/.test(q.prompt || "")
+        )
+          lines.push(
+            say("From the report time · ", "रिपोर्ट के समय से · ") +
+              duration(etaMinutes),
+          );
+      }
+      if (platformAt(target) || q.intent === "platform")
+        lines.push(
+          say(
+            "Confirm the platform on station displays.",
+            "प्लेटफ़ॉर्म की पुष्टि स्टेशन पर करें।",
+          ),
+        );
     } else if (q.intent === "location") {
       lines.push(name, status);
       if (!place && running)
         lines.push(say("No position reported.", "स्थान नहीं मिला।"));
       if (running && next)
-        lines.push(say("Next · ", "अगला · ") + stopInfo(next, fresh));
+        lines.push(say("Next · ", "अगला · ") + stopInfo(next));
+    } else if (q.intent === "speed" && /average|औसत/.test(q.prompt || "")) {
+      lines.push(
+        name,
+        facts.full?.speed
+          ? say(
+              "Scheduled average including stops · ",
+              "ठहराव सहित निर्धारित औसत · ",
+            ) +
+              facts.full.speed +
+              say(" km/h", " किमी/घंटा")
+          : say("Scheduled average speed unavailable.", "औसत गति उपलब्ध नहीं है।"),
+      );
     } else if (q.intent === "speed") {
       lines.push(
         name,
@@ -447,9 +583,21 @@
             ),
       );
     } else if (q.intent === "delay") {
-      lines.push(name, status);
-      if (running && next) lines.push(stopInfo(next, fresh));
-      if (running && n > 0)
+      lines.push(name);
+      if (asked || q.focus) lines.push(stopInfo(target));
+      else lines.push(status);
+      if (!(asked || q.focus) && running && next)
+        lines.push(say("Next · ", "अगला · ") + stopInfo(next));
+
+      if (running || t.status === "completed") lines.push(delayText(facts));
+      if (/recover|future|आगे/.test(q.prompt || "") && running)
+        lines.push(
+          say(
+            "Past changes cannot guarantee a future recovery.",
+            "पहले के सुधार से आगे का समय तय नहीं होता।",
+          ),
+        );
+      if (running && n > 0 && /why|cause|reason|क्यों|वजह/.test(q.prompt || ""))
         lines.push(
           say(
             "A late arrival alone does not establish the cause.",
@@ -457,37 +605,23 @@
           ),
         );
     } else if (q.intent === "history" && target) {
-      return historical(target, id, readAloud);
+      return historical(target, id, readAloud, q.window || "30");
     } else {
       lines.push(name, route, status, details);
+      if (running && fresh) lines.push(remainingText(facts));
       if (first?.scheduledDeparture && t.status !== "cancelled")
         lines.push(
           say("Scheduled departure · ", "निर्धारित प्रस्थान · ") +
             time(first.scheduledDeparture),
         );
       if (running && next)
-        lines.push(say("Next · ", "अगला · ") + stopInfo(next, fresh));
+        lines.push(say("Next · ", "अगला · ") + stopInfo(next));
       if (mine && mine !== next && mine !== last)
-        lines.push(say("Your stop · ", "आपका स्टेशन · ") + stopInfo(mine, fresh));
+        lines.push(say("Your stop · ", "आपका स्टेशन · ") + stopInfo(mine));
       if (last && last !== next && last !== first && t.status !== "cancelled")
-        lines.push(say("Destination · ", "गंतव्य · ") + stopInfo(last, fresh));
+        lines.push(say("Destination · ", "गंतव्य · ") + stopInfo(last));
     }
-    const model = data.arrival_model;
-    if (
-      valid() &&
-      model?.eta &&
-      Date.parse(model.eta) > Date.now() &&
-      ["timing", "overview", "delay"].includes(q.intent) &&
-      (!asked || asked.stationCode === model.next)
-    ) {
-      lines.push(
-        say("RailAI forecast for ", "RailAI का अनुमान ") +
-          model.next +
-          " · " +
-          time(model.eta) +
-          ".",
-      );
-    }
+    // Keep the current report primary. A separate model comparison lives on the dashboard.
     for (const note of (t.exceptions || []).slice(0, 3))
       if (note.message) lines.push(note.message);
     display(stamp(data), lines, true);
@@ -502,29 +636,35 @@
         input.value = "";
         describe({
           intent: key,
-          station: ["history", "timing", "platform"].includes(key)
-            ? q.station
-            : "",
+          focus: stationTopics.has(key) ? q.focus : "",
+          station: stationTopics.has(key) ? q.station : "",
         });
       });
       b.setAttribute("aria-pressed", key === q.intent);
     }
   }
-  async function historical(stop, id, read) {
+  async function historical(stop, id, read, period) {
     const train = board.trip.trainNumber;
+    const label =
+      period === "all"
+        ? say("All dates", "सभी दिन")
+        : period + say(" days", " दिन");
     wait(say("Reading archived arrivals…", "पुरानी यात्राएँ देख रहे हैं…"));
     try {
-      const data = await window.railClient.readJSON(
-        "/api/v7/history?train=" + encodeURIComponent(train),
-      );
+      const data =
+        window.archiveFor(train) ||
+        (await window.railClient.readJSON(
+          "/api/v7/history?train=" + encodeURIComponent(train),
+        ));
       if (requestId !== id) return;
       const s = data.stops[stop.stationCode];
-      const w = s?.windows?.["30"];
+      const w = s?.windows?.[period];
       if (!w?.[0]) throw Error();
       display(
         say("Archive", "इतिहास") + " · " + train + " · " + stop.stationName,
         [
-          say("30 days through ", "30 दिन, अंतिम तारीख ") +
+          label +
+            say(" through ", ", अंतिम तारीख ") +
             data.end +
             " · " +
             w[0] +
@@ -534,6 +674,28 @@
             say(". Average · ", "। औसत · ") +
             lateness(w[1]) +
             ".",
+          w[4] +
+            say(
+              "% arrived no more than five minutes late.",
+              "% ट्रेनें पाँच मिनट से ज़्यादा लेट नहीं थीं।",
+            ),
+          say("90th percentile · ", "90वाँ प्रतिशतक · ") +
+            lateness(w[5]) +
+            say(". Worst · ", "। सबसे अधिक · ") +
+            lateness(w[3]) +
+            ".",
+          s.platform_signal?.favorite
+            ? say(
+                "Most frequent platform across all dates · ",
+                "सभी दिनों में सबसे आम प्लेटफ़ॉर्म · ",
+              ) +
+              s.platform_signal.favorite +
+              " (" +
+              s.platforms[s.platform_signal.favorite] +
+              "/" +
+              s.pf_count +
+              ")."
+            : "",
           say(
             "Past arrivals cannot confirm today's ETA.",
             "पिछले समय से आज के आगमन की पुष्टि नहीं होती।",
@@ -545,10 +707,9 @@
     } catch {
       if (id !== requestId) return;
       info(
-        say(
-          "No 30-day history available for ",
-          "30 दिन का रिकॉर्ड नहीं मिला · ",
-        ) +
+        label +
+          " · " +
+          say("No history available for ", "रिकॉर्ड नहीं मिला · ") +
           train +
           " · " +
           stop.stationName +
@@ -602,14 +763,7 @@
       archive = false,
       unavailable = false;
     try {
-      const res = await fetch("/api/v7/live/names", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
-        signal,
-      });
-      if (!res.ok) throw Error();
-      matches = (await res.json()).matches;
+      matches = await window.railClient.findTrains(name, signal);
     } catch {
       unavailable = true;
     } finally {
@@ -633,7 +787,10 @@
     const q = {
       intent: parsed.intent,
       station: parsed.stop,
+      focus: parsed.focus,
+      window: parsed.window,
       prompt: parsed.prompt,
+      weekday: parsed.weekday,
     };
     if (matches.length === 1 && !archive)
       return submitNumber(matches[0].number, q, voice, start);
@@ -661,7 +818,14 @@
         ),
       ],
     );
-    for (const match of matches) {
+    const score = (m) =>
+      railQuestions
+        .clean(m.name)
+        .replace(/\b(?:express|exp)$/, "")
+        .trim() === name
+        ? 0
+        : 1;
+    for (const match of [...matches].sort((a, b) => score(a) - score(b))) {
       const b = button($("choices"), "", () =>
         submitNumber(match.number, q, voice, start),
       );
@@ -680,7 +844,7 @@
   }
   function ask(raw, voice = false) {
     if (busy) return;
-    const previous = active?.station;
+    const previous = active;
     reset();
     window.tripTools?.pause();
     window.cancelSuggestions?.();
@@ -690,6 +854,13 @@
         say(
           "I can explain train status, stops, delays and platforms. I can't check PNRs, fares or seat availability. Keep booking details private.",
           "मैं ट्रेन का हाल, समय और प्लेटफ़ॉर्म बता सकता हूँ। PNR, टिकट या सीट की जानकारी न डालें।",
+        ),
+      );
+    } else if (p.error === "period") {
+      info(
+        say(
+          "Choose 7, 30, 90 or 365 days of history, or ask for all dates.",
+          "7, 30, 90, 365 दिन या सभी दिनों में से चुनें।",
         ),
       );
     } else if (p.error === "number") {
@@ -715,48 +886,47 @@
     } else {
       const start = startDay(p.dateWord);
       if (p.dateWord) $("start").value = start;
-      const stations = board?.trip.route.filter((s) => s.isHalt) || [];
-      const locationQuestion = ["timing", "platform", "history"].includes(
-        p.intent,
-      );
-      const station = locationQuestion
-        ? p.stop ||
-          (/\b(express|exp|mail|shatabdi|vande bharat|rajdhani|duronto)\b/.test(
-            p.rest,
-          )
-            ? ""
-            : p.rest)
-        : "";
+      const stations = board ? railFacts.analyze(board.trip).stops : [];
+      const specific = stationTopics.has(p.intent);
       const followUp =
+        specific &&
         !p.number &&
         !p.rest &&
         !p.dateWord &&
-        locationQuestion &&
-        !/\b(next|my stop)\b|अगला|मेरा/.test(p.prompt)
-          ? previous
-          : "";
+        !p.focus &&
+        (!["delay", "progress"].includes(p.intent) ||
+          /there|वहाँ/.test(p.prompt));
+      const station = specific ? p.stop || (p.namedTrain ? "" : p.rest) : "";
       const q = {
         intent: p.intent,
-        station: station || followUp || "",
         prompt: p.prompt,
+        window: p.window,
+        leg: p.leg,
+        weekday: p.weekday,
+        focus: p.focus || (followUp ? previous?.focus : ""),
+        station: station || (followUp ? previous?.station : "") || "",
       };
       if (p.number) submitNumber(p.number, q, voice, start);
-      else if (p.rest && railQuestions.station(stations, p.rest))
-        describe(
-          {
-            intent: p.intent === "overview" ? "timing" : p.intent,
-            station: p.rest,
-          },
-          voice,
-        );
       else if (
-        p.name &&
-        (!locationQuestion ||
-          /\b(?:express|shatabdi|vande bharat|rajdhani|duronto|superfast|mail)\b/i.test(
-            p.rest,
-          ))
-      )
-        names(p, voice, start);
+        failedTrain &&
+        !p.namedTrain &&
+        (!p.rest || specific || p.intent === "section")
+      ) {
+        info(
+          say("No new report for ", "इस ट्रेन की रिपोर्ट नहीं मिली · ") +
+            failedTrain +
+            say(
+              ". Retry the number or use Explain trip for the report still on screen.",
+              "। दोबारा नंबर लिखें या मौजूदा रिपोर्ट के लिए यात्रा समझें चुनें।",
+            ),
+        );
+      } else if (p.intent === "section") describe(q, voice);
+      else if (p.rest && railQuestions.station(stations, p.rest)) {
+        q.station = p.rest;
+        if (q.intent === "overview") q.intent = "timing";
+        if (p.dateWord) submitNumber(board.trip.trainNumber, q, voice, start);
+        else describe(q, voice);
+      } else if (p.name && (!specific || p.namedTrain)) names(p, voice, start);
       else if (p.dateWord && board)
         submitNumber(board.trip.trainNumber, q, voice, start);
       else describe(q, voice);
@@ -764,6 +934,7 @@
     showPanel();
   }
   function beforeLookup(request, repeat) {
+    failedTrain = null;
     const context = pending;
     pending = null;
     if (repeat && !active) {
@@ -782,6 +953,7 @@
     );
   }
   function failed(number, message) {
+    failedTrain = number;
     if (panel.hidden) return;
     reset();
     display(number + " · " + say("No new report", "नई रिपोर्ट नहीं मिली"), [
@@ -831,6 +1003,7 @@
     if (busy) return;
     window.tripTools?.pause();
     input.value = "";
+    failedTrain = null;
     describe(overview());
     showPanel();
   };
@@ -945,6 +1118,9 @@
     beforeLookup,
     failed,
     onReport,
+    destinationChanged() {
+      if (active && !busy && !active.station && !panel.hidden) describe(active);
+    },
     translate,
   });
   root.hidden = false;

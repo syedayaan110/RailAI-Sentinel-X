@@ -522,15 +522,26 @@
   setInterval(() => {
     if (session) expired();
   }, 30000);
-  call("config", null, null, "GET")
-    .then((config) => {
+  // Existing journal sync and withdrawals still run at startup. Only the
+  // optional sharing controls need a capability check on first expansion.
+  const journal = panel.querySelector("details");
+  let checked = false;
+  async function loadOptions() {
+    if (!journal.open || checked || !navigator.onLine) return;
+    checked = true;
+    try {
+      const config = await call("config", null, null, "GET");
       sharing = config.sharing === true;
       id("jrShareOpt").hidden = !sharing;
       if (sharing)
         id("jrMode").textContent =
           "Sharing is optional. Keep this browser’s journal to withdraw shared reports. Exported copies are yours to delete.";
-    })
-    .catch(() => {});
+    } catch {
+      checked = false;
+    }
+  }
+  journal.addEventListener("toggle", loadOptions);
+  window.addEventListener("online", loadOptions);
   show();
   if (navigator.onLine) online();
 })();

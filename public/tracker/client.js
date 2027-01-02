@@ -1,5 +1,5 @@
 "use strict";
-// Only public, immutable archive summaries are cached. Never retain a location or live report.
+// Keep public archive summaries and short-lived directory results in memory only.
 window.railClient = (() => {
   const cache = new Map();
   const pending = new Map();
@@ -38,6 +38,25 @@ window.railClient = (() => {
     }
     return r.json();
   }
+  const directory = new Map();
+  async function findTrains(name, signal) {
+    const hit = directory.get(name);
+    if (hit && hit.until > Date.now()) return hit.matches;
+    const res = await fetch("/api/v7/live/names", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+      signal,
+    });
+    if (!res.ok) throw Error("Directory unavailable");
+    const { matches } = await res.json();
+    if (!Array.isArray(matches)) throw Error("Invalid train directory");
+    if (directory.size >= 8) directory.delete(directory.keys().next().value);
+    directory.set(name, { matches, until: Date.now() + 300000 });
+    return matches;
+  }
+  const cachedHistory = (n) =>
+    cache.get("/api/v7/history?train=" + encodeURIComponent(n));
   let loading;
   function loadMaps() {
     if (window.L) return Promise.resolve(true);
@@ -71,5 +90,11 @@ window.railClient = (() => {
     ]).then((results) => results.every(Boolean) && !!window.L);
     return loading;
   }
-  return Object.freeze({ readJSON, loadMaps });
+  return Object.freeze({
+    readJSON,
+    loadMaps,
+    findTrains,
+    cachedHistory,
+    clearDirectory: () => directory.clear(),
+  });
 })();

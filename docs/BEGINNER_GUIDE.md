@@ -15,6 +15,14 @@ RailAI helps you follow an Indian train, check when it may reach the next statio
 
 Check the source label. If a lookup fails, the previous trip stays on the tracker. Confirm platforms and coach positions at the station. Never enter a PNR, contact details or payment information.
 
+## Compare two stations
+
+Open [Journey details](https://railai-sentinel-x.vercel.app/#journeyFacts) on the sample. Leave **From** at New Delhi and change **To** to Lalitpur. The train is scheduled to leave at **06:00 IST** and arrive at **11:21 IST**. The sample estimate of **11:30 IST** is nine minutes later.
+
+Press **Play demo** and pause at Lalitpur. The highest recorded delay was 12 minutes and the latest delay is nine minutes. **Time recovered** therefore reads three minutes. You can ask “How much time has it recovered?” to hear the same comparison.
+
+For previous journeys, ask “Average delay at Lalitpur over the last 7 days”. Check the date and report count in the answer. The archive window ends on the last recorded journey.
+
 ## Read your first train report
 
 Imagine you're meeting someone at **Gwalior Junction**. When should you expect their train?
